@@ -62,6 +62,20 @@ def prepare(config: dict, output: Path, *, class_routing=False) -> dict:
     if not names or len(names) > 65534 or any(not isinstance(n, str) or not n for n in names) or len(names) != len(set(names)):
         raise ValueError('Node names must be nonempty, unique strings (at most 65534)')
     node_ids = {name: i for i, name in enumerate(names)}
+    ground_nodes = {
+        node_ids[gs[0]]
+        for gs in config.get('ground_stations', [])
+        if gs[0] in node_ids
+    }
+    links_cfg = config.get('links', {})
+    access_delay = float(positive(links_cfg.get('ground_access_delay_s', 0.0), 'ground_access_delay_s', zero=True))
+    jitter_median = float(positive(links_cfg.get('ground_jitter_median_s', 0.0), 'ground_jitter_median_s', zero=True))
+    jitter_sigma = float(positive(links_cfg.get('ground_jitter_sigma', 0.0), 'ground_jitter_sigma', zero=True))
+    jitter_step = float(positive(links_cfg.get('ground_jitter_step_s', 0.02), 'ground_jitter_step_s'))
+    up_loss = float(positive(links_cfg.get('ground_uplink_loss_rate', 0.0), 'ground_uplink_loss_rate', zero=True))
+    down_loss = float(positive(links_cfg.get('ground_downlink_loss_rate', 0.0), 'ground_downlink_loss_rate', zero=True))
+    if up_loss >= 1.0 or down_loss >= 1.0:
+        raise ValueError('ground loss rates must be strictly less than 1.0')
     if not raw_snapshots or raw_snapshots[0]['time_s'] != 0:
         raise ValueError('Topology must start with a snapshot at time 0')
     links_by_pair = {}
@@ -83,6 +97,8 @@ def prepare(config: dict, output: Path, *, class_routing=False) -> dict:
             if delay is None:
                 delay = positive(edge['distance_km'], 'distance_km') / C_KM_S
             delay = float(positive(delay, 'delay_s'))
+            if access_delay > 0 and ((pair[0] in ground_nodes) ^ (pair[1] in ground_nodes)):
+                delay += access_delay
             edge_rate = integer(edge.get('capacity_bps', rate), 'link capacity', 1, 10**12)
             edge_queue = integer(edge.get('queue_packets', queue), 'link queue', 1, 1000000)
             if qos and edge_queue < 3:
@@ -158,8 +174,22 @@ def prepare(config: dict, output: Path, *, class_routing=False) -> dict:
             'source_scenario': config}
     weights = [qos['weights'][name] for name in CLASSES] if qos else [4, 2, 1]
     quantum = qos['quantum_bytes'] if qos else 1500
-    lines = [f'LEO4 {len(names)} {len(links)} {len(flows)} {len(snapshots)} {duration} {seed} {mtu} {ttl} {int(qos is not None)} ' + ' '.join(map(str, [*weights, quantum, int(class_routing)]))]
-    lines += [f'{l["a"]} {l["b"]} {l["capacity_bps"]} {l["queue_packets"]}' for l in links]
+    calibrated_channel = any(v > 0 for v in (jitter_median, up_loss, down_loss)) and bool(ground_nodes)
+    magic = 'LEO5' if calibrated_channel else 'LEO4'
+    lines = [f'{magic} {len(names)} {len(links)} {len(flows)} {len(snapshots)} {duration} {seed} {mtu} {ttl} {int(qos is not None)} ' + ' '.join(map(str, [*weights, quantum, int(class_routing)]))]
+    if calibrated_channel:
+        for l in links:
+            is_udl = (l['a'] in ground_nodes) ^ (l['b'] in ground_nodes)
+            if is_udl:
+                loss0 = up_loss if l['a'] in ground_nodes else down_loss
+                loss1 = down_loss if l['a'] in ground_nodes else up_loss
+                j_med, j_sig, j_step = jitter_median, jitter_sigma, jitter_step
+            else:
+                loss0 = loss1 = j_med = j_sig = 0.0
+                j_step = jitter_step
+            lines.append(f'{l["a"]} {l["b"]} {l["capacity_bps"]} {l["queue_packets"]} {loss0:.17g} {loss1:.17g} {j_med:.17g} {j_sig:.17g} {j_step:.17g}')
+    else:
+        lines += [f'{l["a"]} {l["b"]} {l["capacity_bps"]} {l["queue_packets"]}' for l in links]
     lines += [' '.join(str(f[key]) for key in ('id','src','dst','protocol','start','end','rate','size','max_bytes','class_id')) for f in flows]
     for snap in snapshots:
         lines.append(f'{snap["time_s"]} {len(snap["links"])}')

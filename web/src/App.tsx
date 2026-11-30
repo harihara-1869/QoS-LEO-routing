@@ -142,6 +142,7 @@ function App() {
       { id: string; name: string; scenario: Scenario }[]
     >([]),
     [policy, setPolicy] = useState("predictive"),
+    [calibration, setCalibration] = useState(""),
     [busy, setBusy] = useState(false),
     [toast, setToast] = useState(""),
     [launchOpen, setLaunchOpen] = useState(false),
@@ -409,6 +410,9 @@ function App() {
       name: record.name,
       status: record.status,
       policy: record.policy,
+      calibration: record.calibration,
+      calibration_name: record.calibration_name,
+      calibration_sha256: record.calibration_sha256,
       scenario: config,
       nodes: [],
       duration_s: config.duration_s,
@@ -444,6 +448,9 @@ function App() {
             name: record.name,
             status: s.run.status,
             policy: record.policy,
+            calibration: s.run.calibration,
+            calibration_name: s.run.calibration_name,
+            calibration_sha256: s.run.calibration_sha256,
             scenario: config,
             nodes: s.nodes ?? previous?.nodes ?? [],
             duration_s: config.duration_s,
@@ -508,6 +515,7 @@ function App() {
         policy,
         name.trim() || "Untitled mission",
         checkpoint || undefined,
+        calibration || undefined,
       );
       setLaunchOpen(false);
       setView("mission");
@@ -1348,6 +1356,11 @@ function App() {
                   <span className="badge">
                     {activeLive ? "Live telemetry" : "Saved replay"}
                   </span>
+                  {run.calibration && (
+                    <span className="badge">
+                      Calibrated · {run.calibration}
+                    </span>
+                  )}
                 </h1>
                 <p className="sub">
                   {run.name}, running on the {policyLabel} policy.
@@ -1685,6 +1698,24 @@ function App() {
                   ))}
               </select>
             </label>
+            {(cap?.calibrations?.length ?? 0) > 0 && (
+              <label className="field-label" style={{ marginBottom: "14px" }}>
+                <span>Physical calibration</span>
+                <select
+                  className="sel"
+                  aria-label="Calibration profile"
+                  value={calibration}
+                  onChange={(e) => setCalibration(e.target.value)}
+                >
+                  <option value="">None (uncalibrated stress assumptions)</option>
+                  {cap!.calibrations!.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({c.calibration_sha256.slice(0, 8)})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {policies.find((p) => p.id === policy)?.checkpoint_required && (
               <label className="field-label" style={{ marginBottom: "14px" }}>
                 <span>Checkpoint manifest ID</span>

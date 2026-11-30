@@ -130,8 +130,15 @@ def main(directory):
             frame="ECEF",
             units="km",
             scenario_hash=job["scenario_hash"],
+            calibration=job.get("calibration"),
+            calibration_name=job.get("calibration_name"),
+            calibration_sha256=job.get("calibration_sha256"),
             summary=result.get("qos"),
-            source="Recorded ns-3 packet simulation",
+            source=(
+                f"Calibrated ns-3 simulation ({job.get('calibration')})"
+                if job.get("calibration")
+                else "Recorded ns-3 packet simulation"
+            ),
             capabilities=dict(
                 metrics=True, geometry=True, forecast="prediction" in result
             ),

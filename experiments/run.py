@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from packet_backend.build import ROOT, build_engine
+from packet_backend.calibration import apply_calibration, load_calibration
 from packet_backend.controller import (
     execute,
     policy_name,
@@ -27,12 +28,23 @@ def _run(
     policy=shortest_routes,
     timeout_s=120,
     observer=None,
+    calibration=None,
 ):
     config = (
         json.loads(Path(scenario).read_text())
         if not isinstance(scenario, dict)
         else scenario
     )
+    calibration_meta = None
+    if calibration:
+        artifact = load_calibration(calibration)
+        config = apply_calibration(config, artifact)
+        calibration_meta = {
+            "id": Path(calibration).stem if Path(calibration).exists() else str(calibration),
+            "name": artifact.get("calibration_name"),
+            "version": artifact.get("version"),
+            "calibration_sha256": artifact.get("calibration_sha256"),
+        }
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=True)
     from packet_backend.predictive import MODES, PredictivePolicy
@@ -76,6 +88,11 @@ def _run(
             else "Conventional policy; no predictive fallback."
         )
     result["routing_policy"] = policy_name(policy)
+    if calibration_meta is not None:
+        result["calibration"] = calibration_meta
+        result["assumptions"]["calibration"] = (
+            f"{calibration_meta['name']} ({calibration_meta['calibration_sha256'][:12]})"
+        )
     # The raw event log already lives in events.tsv; duplicating it here made
     # congested runs tens of megabytes each. Keep it in the returned dict for
     # in-process consumers, but not in the serialized result.
@@ -123,6 +140,7 @@ def _run(
         "engine_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "engine_wall_seconds": elapsed,
         "controller_wall_seconds": control["controller_wall_seconds"],
+        **({"calibration": calibration_meta} if calibration_meta is not None else {}),
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return result
@@ -136,6 +154,7 @@ def run(
     policy=shortest_routes,
     timeout_s=120,
     observer=None,
+    calibration=None,
 ):
     """Overwrite generated results in output; a failed run never retains stale success files."""
     output = Path(output).resolve()
@@ -152,6 +171,7 @@ def run(
             policy=policy,
             timeout_s=timeout_s,
             observer=observer,
+            calibration=calibration,
         )
     except Exception as exc:
         status.write_text(json.dumps({"status": "failed", "error": str(exc)}) + "\n")
@@ -179,6 +199,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--ns3-python", help="Python executable in the pinned ns-3 environment"
     )
+    parser.add_argument(
+        "--calibration",
+        help="Optional verified calibration profile ID (under calibrations/) or JSON path",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -187,6 +211,7 @@ if __name__ == "__main__":
                 args.output,
                 ns3_python=args.ns3_python,
                 policy=args.policy,
+                calibration=args.calibration,
             )["flows"],
             indent=2,
         )

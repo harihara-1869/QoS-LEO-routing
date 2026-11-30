@@ -120,6 +120,9 @@ export interface Replay {
   source: string;
   scenario_hash?: string;
   result_hash?: string;
+  calibration?: string | null;
+  calibration_name?: string | null;
+  calibration_sha256?: string | null;
   source_hashes?: Record<string, string>;
   frame: string;
   units: string;
@@ -142,6 +145,9 @@ export interface RunRecord {
   policy: string;
   created_at: string;
   scenario_hash?: string;
+  calibration?: string | null;
+  calibration_name?: string | null;
+  calibration_sha256?: string | null;
   duration_s: number;
   metrics: Metrics | null;
   error?: string;
@@ -158,8 +164,16 @@ export interface Policy {
   observation_version: number;
   action_version: number;
 }
+export interface CalibrationProfile {
+  id: string;
+  name: string;
+  version: string;
+  calibration_sha256: string;
+  validation_passed: boolean;
+}
 export interface Capabilities {
   policies: Policy[];
+  calibrations?: CalibrationProfile[];
   engine_available: boolean;
   training_available: boolean;
   version: string;

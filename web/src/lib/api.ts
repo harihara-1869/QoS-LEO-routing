@@ -49,10 +49,11 @@ export const api = {
     policy: string,
     name: string,
     checkpoint_id?: string,
+    calibration?: string,
   ) =>
     request<RunRecord>("/runs", {
       method: "POST",
-      body: JSON.stringify({ scenario, policy, name, checkpoint_id }),
+      body: JSON.stringify({ scenario, policy, name, checkpoint_id, calibration }),
     }),
   command: (id: string, command: string) =>
     request<RunRecord>(`/runs/${id}/commands`, {

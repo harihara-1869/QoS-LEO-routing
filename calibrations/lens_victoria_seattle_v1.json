@@ -1,0 +1,217 @@
+{
+  "version": "1.0.0",
+  "calibration_name": "LENS Victoria -> Seattle (sttlwax1) Starlink rev3_proto2",
+  "source_split": "calibration.csv",
+  "source_sha256": "80a9eec0ffa107afc83565511ab1c6d9c8117f5f4449a92201a7943b2845a538",
+  "sample_count": 36000,
+  "observable_parameters": {
+    "ground_acquisition_s": 0.079,
+    "ground_hysteresis_deg": 0.5,
+    "ground_min_dwell_s": 0.5,
+    "ground_access_delay_s": 0.001112,
+    "ground_jitter_median_s": 0.001967,
+    "ground_jitter_sigma": 0.9,
+    "ground_jitter_step_s": 0.02,
+    "ground_uplink_loss_rate": 0.000431,
+    "ground_downlink_loss_rate": 0.00125,
+    "empirical_rtt_ms": {
+      "count": 35879,
+      "min_ms": 13.944,
+      "p25_ms": 20.65,
+      "median_ms": 24.171,
+      "p75_ms": 29.524,
+      "p95_ms": 42.34,
+      "p99_ms": 66.363,
+      "max_ms": 146.927,
+      "mean_ms": 26.619,
+      "stddev_ms": 9.699
+    },
+    "empirical_loss_rate_pct": 0.3361,
+    "uncalibrated_sim_rtt_ms": {
+      "min_ms": 9.498,
+      "p25_ms": 9.729,
+      "median_ms": 9.928,
+      "p75_ms": 9.953,
+      "p95_ms": 9.985,
+      "p99_ms": 9.991,
+      "max_ms": 9.991,
+      "mean_ms": 9.842,
+      "stddev_ms": 0.15
+    },
+    "calibrated_fit_sim_rtt_ms": {
+      "min_ms": 15.364,
+      "p25_ms": 19.892,
+      "median_ms": 23.53,
+      "p75_ms": 28.915,
+      "p95_ms": 43.81,
+      "p99_ms": 66.303,
+      "max_ms": 138.257,
+      "mean_ms": 26.175,
+      "stddev_ms": 10.223
+    }
+  },
+  "simulation_overrides": {
+    "links": {
+      "ground_acquisition_s": 0.079,
+      "ground_hysteresis_deg": 0.5,
+      "ground_min_dwell_s": 0.5,
+      "ground_access_delay_s": 0.001112,
+      "ground_jitter_median_s": 0.001967,
+      "ground_jitter_sigma": 0.9,
+      "ground_jitter_step_s": 0.02,
+      "ground_uplink_loss_rate": 0.000431,
+      "ground_downlink_loss_rate": 0.00125
+    }
+  },
+  "architectural_limits": [
+    "Fitted strictly on observable Victoria -> Seattle (sttlwax1) endpoint RTT and directional loss.",
+    "Does not infer internal Starlink ISL queues, beam scheduling algorithms, or proprietary gateway routing.",
+    "Constellation shell (10x20 at 550 km, 53 deg) is a synthetic Walker proxy rather than live Starlink TLE snapshots.",
+    "Validates clear-sky / winter trace conditions (2026-01-15 00:00 UTC); heavy rain fade or congested scenarios are outside fit scope."
+  ],
+  "validation_report": {
+    "split_file": "validation.csv",
+    "split_sha256": "92c455cbfb65f62db32355df5487a4a9770bac01a938d3159d62e861f58655a4",
+    "empirical_sample_count": 12000,
+    "simulated_probe_pairs": 2440,
+    "empirical_rtt_ms": {
+      "count": 11979,
+      "min_ms": 14.798,
+      "p25_ms": 20.238,
+      "median_ms": 23.591,
+      "p75_ms": 27.765,
+      "p95_ms": 38.117,
+      "p99_ms": 54.84,
+      "max_ms": 147.319,
+      "mean_ms": 25.341,
+      "stddev_ms": 8.528
+    },
+    "empirical_loss_rate_pct": 0.175,
+    "uncalibrated_sim": {
+      "pair_count": 2440,
+      "delivered_pairs": 2440,
+      "loss_rate_pct": 0.0,
+      "uplink_loss_rate_pct": 0.0,
+      "downlink_loss_rate_pct": 0.0,
+      "rtt_ms": {
+        "min_ms": 8.399,
+        "p25_ms": 8.404,
+        "median_ms": 8.418,
+        "p75_ms": 8.443,
+        "p95_ms": 8.498,
+        "p99_ms": 8.511,
+        "max_ms": 8.513,
+        "mean_ms": 8.429,
+        "stddev_ms": 0.031
+      }
+    },
+    "calibrated_sim": {
+      "pair_count": 2440,
+      "delivered_pairs": 2429,
+      "loss_rate_pct": 0.4508,
+      "uplink_loss_rate_pct": 0.2459,
+      "downlink_loss_rate_pct": 0.2049,
+      "rtt_ms": {
+        "min_ms": 14.296,
+        "p25_ms": 18.856,
+        "median_ms": 22.039,
+        "p75_ms": 28.115,
+        "p95_ms": 42.296,
+        "p99_ms": 57.839,
+        "max_ms": 81.078,
+        "mean_ms": 24.853,
+        "stddev_ms": 8.916
+      }
+    },
+    "uncalibrated_errors": {
+      "min_rtt_error_ms": 6.399,
+      "median_rtt_error_ms": 15.173,
+      "p95_rtt_error_ms": 29.619,
+      "p99_rtt_error_ms": 46.329,
+      "mean_rtt_error_ms": 16.912,
+      "loss_rate_error_pct": 0.175
+    },
+    "calibrated_errors": {
+      "min_rtt_error_ms": 0.502,
+      "median_rtt_error_ms": 1.552,
+      "p95_rtt_error_ms": 4.179,
+      "p99_rtt_error_ms": 2.999,
+      "mean_rtt_error_ms": 0.488,
+      "loss_rate_error_pct": 0.2758
+    },
+    "validation_passed": true
+  },
+  "test_report": {
+    "split_file": "test.csv",
+    "split_sha256": "16a3ce27690a6d1a429bea4cab10278a461235acfbf4f76233169d7080fa5a9a",
+    "empirical_sample_count": 12000,
+    "simulated_probe_pairs": 2440,
+    "empirical_rtt_ms": {
+      "count": 11938,
+      "min_ms": 15.455,
+      "p25_ms": 19.765,
+      "median_ms": 22.326,
+      "p75_ms": 27.813,
+      "p95_ms": 39.523,
+      "p99_ms": 49.819,
+      "max_ms": 110.882,
+      "mean_ms": 24.803,
+      "stddev_ms": 7.848
+    },
+    "empirical_loss_rate_pct": 0.5167,
+    "uncalibrated_sim": {
+      "pair_count": 2440,
+      "delivered_pairs": 2440,
+      "loss_rate_pct": 0.0,
+      "uplink_loss_rate_pct": 0.0,
+      "downlink_loss_rate_pct": 0.0,
+      "rtt_ms": {
+        "min_ms": 10.34,
+        "p25_ms": 10.344,
+        "median_ms": 10.356,
+        "p75_ms": 10.401,
+        "p95_ms": 10.458,
+        "p99_ms": 10.472,
+        "max_ms": 10.476,
+        "mean_ms": 10.375,
+        "stddev_ms": 0.039
+      }
+    },
+    "calibrated_sim": {
+      "pair_count": 2440,
+      "delivered_pairs": 2436,
+      "loss_rate_pct": 0.1639,
+      "uplink_loss_rate_pct": 0.041,
+      "downlink_loss_rate_pct": 0.123,
+      "rtt_ms": {
+        "min_ms": 15.638,
+        "p25_ms": 20.85,
+        "median_ms": 24.056,
+        "p75_ms": 29.574,
+        "p95_ms": 43.238,
+        "p99_ms": 62.305,
+        "max_ms": 113.485,
+        "mean_ms": 26.677,
+        "stddev_ms": 9.25
+      }
+    },
+    "uncalibrated_errors": {
+      "min_rtt_error_ms": 5.115,
+      "median_rtt_error_ms": 11.97,
+      "p95_rtt_error_ms": 29.065,
+      "p99_rtt_error_ms": 39.347,
+      "mean_rtt_error_ms": 14.428,
+      "loss_rate_error_pct": 0.5167
+    },
+    "calibrated_errors": {
+      "min_rtt_error_ms": 0.183,
+      "median_rtt_error_ms": 1.73,
+      "p95_rtt_error_ms": 3.715,
+      "p99_rtt_error_ms": 12.486,
+      "mean_rtt_error_ms": 1.874,
+      "loss_rate_error_pct": 0.3528
+    },
+    "validation_passed": true
+  },
+  "calibration_sha256": "ce993037ad645763af9221108a78dffdf271125d16d1d69275356dc84508159e"
+}

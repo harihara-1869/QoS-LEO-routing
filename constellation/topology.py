@@ -36,6 +36,13 @@ class LogicalConfig:
     ground_hysteresis_deg: float = 0.0
     ground_min_dwell_s: float = 0.0
     initial_links_ready: bool = True
+    # Optional calibrated observable ground/access-layer parameters (0 = uncalibrated).
+    ground_access_delay_s: float = 0.0
+    ground_jitter_median_s: float = 0.0
+    ground_jitter_sigma: float = 0.0
+    ground_jitter_step_s: float = 0.02
+    ground_uplink_loss_rate: float = 0.0
+    ground_downlink_loss_rate: float = 0.0
 
 
 GROUND_STATIONS = [
@@ -127,6 +134,9 @@ class LogicalTopology:
             "isl_acquisition_s",
             "ground_hysteresis_deg",
             "ground_min_dwell_s",
+            "ground_access_delay_s",
+            "ground_jitter_median_s",
+            "ground_jitter_sigma",
         ):
             value = getattr(self.cfg, field)
             if (
@@ -136,6 +146,22 @@ class LogicalTopology:
                 or value < 0
             ):
                 raise ValueError(f"{field} must be finite and nonnegative")
+        if (
+            isinstance(self.cfg.ground_jitter_step_s, bool)
+            or not isinstance(self.cfg.ground_jitter_step_s, (int, float))
+            or not math.isfinite(self.cfg.ground_jitter_step_s)
+            or self.cfg.ground_jitter_step_s <= 0
+        ):
+            raise ValueError("ground_jitter_step_s must be finite and positive")
+        for field in ("ground_uplink_loss_rate", "ground_downlink_loss_rate"):
+            value = getattr(self.cfg, field)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or not 0 <= value < 1
+            ):
+                raise ValueError(f"{field} must be in [0, 1)")
         if not isinstance(self.cfg.initial_links_ready, bool):
             raise ValueError("initial_links_ready must be boolean")
         self.terminals = TerminalState(self.cfg)
