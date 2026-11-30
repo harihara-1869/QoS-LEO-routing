@@ -69,6 +69,24 @@ def resolve_policy(policy, plan=None, output=None):
                                         source['links'], source['ground_stations'], plan['prediction'],
                                         orbital_start_s=source.get('orbital_start_s',0), topology_step_s=source['step_s'])
         return PredictivePolicy(policy, plan['prediction'], orbital)
+    if policy == 'simpler_rl':
+        from packet_backend.learning.simpler_rl import SimplerRLPolicy
+        return SimplerRLPolicy()
+    if policy.startswith('learned:') or policy.startswith('ns_crpo:') or policy == 'ns_crpo':
+        if ':' in policy:
+            name, checkpoint = policy.split(':', 1)
+        else:
+            name, checkpoint = 'ns_crpo', 'results/learning_nscrpo/best_model.pt'
+        from packet_backend.learning.policy_adapter import LearnedPolicy
+        from packet_backend.prediction import OrbitalForecaster
+        orbital = None
+        if plan and plan.get('topology_source') == 'skyfield_sgp4':
+            from constellation.omm import get_satellite_data
+            source = plan['source_scenario']
+            orbital = OrbitalForecaster(get_satellite_data(csv_file=output/'constellation.csv'), source['epoch'],
+                                        source['links'], source['ground_stations'], plan['prediction'],
+                                        orbital_start_s=source.get('orbital_start_s',0), topology_step_s=source['step_s'])
+        return LearnedPolicy(checkpoint, plan.get('prediction', {}) if plan else {}, orbital, strict=True, name=name)
     if policy not in POLICIES:
         raise ValueError(f'Unknown routing policy: {policy}')
     return POLICIES[policy]
@@ -193,9 +211,11 @@ def execute(binary: Path, plan: dict, output: Path, policy=shortest_routes, time
                     record['links'] = [{'id':e['id'],'delay_s':e['delay_s']} for e in links]
                     if 'prediction' in record:
                         report = record['prediction']
-                        report['queue_forecasts'] = [{**{k:q[k] for k in ('link_id','direction','at_s')},
-                                                     'classes':{name:{k:v[k] for k in ('current_bytes','predicted_bytes')} for name,v in q['classes'].items()}} for q in report['queue_forecasts']]
-                        report['link_forecasts'] = [{k:e[k] for k in ('link_id','lifetime_upper_s','samples')} for e in report['link_forecasts']]
+                        if 'queue_forecasts' in report:
+                            report['queue_forecasts'] = [{**{k:q[k] for k in ('link_id','direction','at_s')},
+                                                         'classes':{name:{k:v[k] for k in ('current_bytes','predicted_bytes')} for name,v in q['classes'].items()}} for q in report['queue_forecasts']]
+                        if 'link_forecasts' in report:
+                            report['link_forecasts'] = [{k:e[k] for k in ('link_id','lifetime_upper_s','samples')} for e in report['link_forecasts']]
                 records.append(record)
             if read()!='DONE':
                 raise RuntimeError('Engine did not finish cleanly')
