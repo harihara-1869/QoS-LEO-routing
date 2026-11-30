@@ -28,6 +28,7 @@ from dashboard.data import (
     validate_bundle,
 )
 from packet_backend.build import ROOT
+from packet_backend.calibration import apply_calibration, list_calibrations, load_calibration
 
 STORE = Path(os.environ.get("LEO_DASHBOARD_DATA", ROOT / "runs/dashboard")).resolve()
 STORE.mkdir(parents=True, exist_ok=True)
@@ -213,6 +214,7 @@ def capabilities():
     return dict(
         version="1.0.0",
         policies=POLICIES,
+        calibrations=list_calibrations(),
         engine_available=Path(python).exists(),
         training_available=False,
         observation_version=1,
@@ -266,6 +268,19 @@ def get(run_id: str):
 @app.post("/api/v1/runs", status_code=202)
 def create_run(body: dict):
     c = body["scenario"]
+    calibration_id = body.get("calibration") or None
+    calibration_meta = {}
+    if calibration_id:
+        try:
+            artifact = load_calibration(calibration_id)
+        except FileNotFoundError as exc:
+            raise ValueError(str(exc)) from exc
+        c = apply_calibration(c, artifact)
+        calibration_meta = {
+            "calibration": calibration_id,
+            "calibration_name": artifact.get("calibration_name"),
+            "calibration_sha256": artifact.get("calibration_sha256"),
+        }
     check_limits(c)
     policy = body.get("policy", "predictive")
     if policy not in {p["id"] for p in POLICIES}:
@@ -286,7 +301,9 @@ def create_run(body: dict):
         progress=0,
         checkpoint=body.get("checkpoint"),
         encoder_version=body.get("encoder_version"),
-        calibration=body.get("calibration"),
+        calibration=calibration_meta.get("calibration"),
+        calibration_name=calibration_meta.get("calibration_name"),
+        calibration_sha256=calibration_meta.get("calibration_sha256"),
         source_version=body.get("source_version", "apogee-dashboard-v1"),
     )
     atomic_json(d / "job.json", {**r, "scenario": c})

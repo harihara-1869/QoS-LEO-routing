@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <random>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -46,13 +47,28 @@ public:
 class LinkError : public ErrorModel {
 public:
   bool active = false;
+  double lossRate = 0.0;
+  std::mt19937_64 rng{1};
   std::set<uint64_t> invalid;
+  bool lastChannelLoss = false;
   bool DoCorrupt(Ptr<Packet> p) override {
     TransmissionId token;
     bool stale = p->PeekPacketTag(token) && invalid.erase(token.value) != 0;
-    return !active || stale;
+    if (!active || stale) {
+      lastChannelLoss = false;
+      return true;
+    }
+    if (lossRate > 0.0 && std::uniform_real_distribution<double>(0.0, 1.0)(rng) < lossRate) {
+      lastChannelLoss = true;
+      return true;
+    }
+    lastChannelLoss = false;
+    return false;
   }
-  void DoReset() override { invalid.clear(); }
+  void DoReset() override {
+    invalid.clear();
+    lastChannelLoss = false;
+  }
 };
 
 struct PacketRecord {
@@ -76,6 +92,10 @@ struct Link {
   uint64_t rate;
   bool active = false;
   double delay = 0;
+  double appliedDelay = 0;
+  double lossRate[2]{0.0, 0.0};
+  double jitterMedian = 0.0, jitterSigma = 0.0, jitterStep = 0.02, jitterOffset = 0.0;
+  std::mt19937_64 jitterRng{1};
   Ptr<PointToPointNetDevice> dev[2];
   Ptr<LinkError> error[2]; // receiver-side error model
   uint32_t interface[2];
@@ -142,8 +162,9 @@ public:
   void RxDrop(uint32_t link, uint32_t receiver, Ptr<const Packet> p) {
     TransmissionId token;
     if (p->PeekPacketTag(token)) links[link].flying[1-receiver].erase(token.value);
-    Finish(p, "link_down_in_flight");
-    Event("drop", link, 1-receiver, p->GetUid(), p->GetSize(), "link_down_in_flight");
+    const std::string reason = links[link].error[receiver]->lastChannelLoss ? "channel_loss" : "link_down_in_flight";
+    Finish(p, reason);
+    Event("drop", link, 1-receiver, p->GetUid(), p->GetSize(), reason);
   }
   void IpDrop(const Ipv4Header&, Ptr<const Packet> p, Ipv4L3Protocol::DropReason reason,
               Ptr<Ipv4> ip, uint32_t interface) {
@@ -221,6 +242,21 @@ public:
     if (seq < f.highSequence) { f.retransmissions++; Event("tcp_retransmit", f.id, seq, -1, p->GetSize()); }
     f.highSequence = std::max(f.highSequence, seq+p->GetSize());
   }
+  void ModulateJitter(uint32_t linkIdx) {
+    auto& l = links[linkIdx];
+    double extra = l.jitterMedian * std::exp(std::normal_distribution<double>(0.0, l.jitterSigma)(l.jitterRng));
+    if (extra > 0.25) extra = 0.25;
+    double target = l.delay + extra;
+    double applied = l.appliedDelay > 0.0 ? std::max(target, l.appliedDelay - l.jitterStep * 0.9) : target;
+    l.jitterOffset = applied - l.delay;
+    l.appliedDelay = applied;
+    if (l.active) {
+      l.dev[0]->GetChannel()->SetAttribute("Delay", TimeValue(Seconds(applied)));
+    }
+    if (Now() + l.jitterStep < duration) {
+      Simulator::Schedule(Seconds(l.jitterStep), &Engine::ModulateJitter, this, linkIdx);
+    }
+  }
   void Update(uint32_t index) {
     auto& snap = snapshots[index];
     for (uint32_t i=0; i<links.size(); ++i) {
@@ -246,7 +282,12 @@ public:
       }
       if (up) {
         l.delay = snap.links.at(i);
-        l.dev[0]->GetChannel()->SetAttribute("Delay", TimeValue(Seconds(l.delay)));
+        double applied = l.delay + l.jitterOffset;
+        if (l.appliedDelay > 0.0 && l.jitterMedian > 0.0) {
+          applied = std::max(applied, l.appliedDelay - l.jitterStep * 0.9);
+        }
+        l.appliedDelay = applied;
+        l.dev[0]->GetChannel()->SetAttribute("Delay", TimeValue(Seconds(applied)));
       }
     }
     events.flush();
@@ -304,7 +345,8 @@ public:
     std::string magic;
     in >> magic >> n >> m >> f >> k >> duration >> seed >> mtu >> ttl >> qos
        >> weights[0] >> weights[1] >> weights[2] >> quantum >> classRouting;
-    if (magic!="LEO4" || !in) throw std::runtime_error("Invalid plan header");
+    if ((magic!="LEO4" && magic!="LEO5") || !in) throw std::runtime_error("Invalid plan header");
+    const bool hasChannelEffects = (magic == "LEO5");
     RngSeedManager::SetSeed(seed);
     Config::SetDefault("ns3::Ipv4L3Protocol::DefaultTtl", UintegerValue(ttl));
     Config::SetDefault("ns3::TcpL4Protocol::SocketType", TypeIdValue(TcpLinuxReno::GetTypeId()));
@@ -336,6 +378,10 @@ public:
     links.resize(m);
     for (uint32_t i=0; i<m; ++i) {
       auto& l = links[i]; in >> l.a >> l.b >> l.rate >> l.queue;
+      if (hasChannelEffects) {
+        in >> l.lossRate[0] >> l.lossRate[1] >> l.jitterMedian >> l.jitterSigma >> l.jitterStep;
+      }
+      l.jitterRng.seed((uint64_t(seed) << 32) ^ (i * 0x9e3779b97f4a7c15ULL + 1ULL));
       PointToPointHelper helper; helper.DisableFlowControl();
       helper.SetDeviceAttribute("DataRate", DataRateValue(DataRate(l.rate)));
       helper.SetDeviceAttribute("Mtu", UintegerValue(mtu));
@@ -354,12 +400,18 @@ public:
         }
         l.interface[d] = nodes.Get(d?l.b:l.a)->GetObject<Ipv4>()->GetInterfaceForDevice(l.dev[d]);
         l.address[d] = interfaces.GetAddress(d);
-        l.error[d] = CreateObject<LinkError>(); l.dev[d]->SetReceiveErrorModel(l.error[d]);
+        l.error[d] = CreateObject<LinkError>();
+        l.error[d]->lossRate = l.lossRate[1-d];
+        l.error[d]->rng.seed((uint64_t(seed) << 32) ^ ((uint64_t(i) * 2 + d) * 0xbf58476d1ce4e5b9ULL + 7ULL));
+        l.dev[d]->SetReceiveErrorModel(l.error[d]);
         l.dev[d]->GetQueue()->TraceConnectWithoutContext("Drop", MakeCallback(&Engine::QueueDrop,this).Bind(i,d));
         l.dev[d]->GetQueue()->TraceConnectWithoutContext("PacketsInQueue", MakeCallback(&Engine::QueueSize,this).Bind(i,d));
         l.dev[d]->TraceConnectWithoutContext("PhyTxBegin", MakeCallback(&Engine::TxBegin,this).Bind(i,d));
         l.dev[d]->TraceConnectWithoutContext("PhyRxEnd", MakeCallback(&Engine::RxEnd,this).Bind(i,d));
         l.dev[d]->TraceConnectWithoutContext("PhyRxDrop", MakeCallback(&Engine::RxDrop,this).Bind(i,d));
+      }
+      if (hasChannelEffects && l.jitterMedian > 0.0 && l.jitterStep > 0.0) {
+        Simulator::Schedule(Seconds(0), &Engine::ModulateJitter, this, i);
       }
     }
     flows.resize(f);

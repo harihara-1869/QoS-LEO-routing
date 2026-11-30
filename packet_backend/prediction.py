@@ -130,7 +130,15 @@ class OrbitalForecaster:
             ground = {name:topology.get_gs_position(name,t) for name,*_ in topology.ground_stations}
             graph = topology.construct_unified_graph(positions,ground)
             names = graph.vs['name']
-            self.cache[self.last_tick] = {tuple(sorted((names[e.source],names[e.target]))):float(e['weight'])/299792.458 for e in graph.es}
+            gs_names = {gs[0] for gs in topology.ground_stations}
+            access_delay = getattr(topology.cfg, 'ground_access_delay_s', 0.0)
+            self.cache[self.last_tick] = {
+                tuple(sorted((names[e.source], names[e.target]))): (
+                    float(e['weight']) / 299792.458
+                    + (access_delay if names[e.source] in gs_names or names[e.target] in gs_names else 0.0)
+                )
+                for e in graph.es
+            }
             while len(self.cache)>256:
                 self.cache.popitem(last=False)
         return self.cache[tick]

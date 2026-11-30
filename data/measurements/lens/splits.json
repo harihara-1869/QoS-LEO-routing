@@ -1,0 +1,126 @@
+{
+  "source_file": "victoria_sttlwax1_20260115_10m_irtt.csv",
+  "source_sha256": "bb7dcc9ad0724d367142453a1a28cb0983d1f459ddca49e71d4716957d6ee42e",
+  "total_samples": 60000,
+  "split_ratios": {
+    "calibration": 0.6,
+    "validation": 0.2,
+    "test": 0.2
+  },
+  "splits": {
+    "calibration": {
+      "filename": "calibration.csv",
+      "sample_count": 36000,
+      "sha256": "80a9eec0ffa107afc83565511ab1c6d9c8117f5f4449a92201a7943b2845a538",
+      "time_range_s": {
+        "start": 0.0,
+        "end": 360.589542,
+        "duration_s": 360.59
+      },
+      "statistics": {
+        "total_probes": 36000,
+        "delivered_probes": 35879,
+        "lost_probes": 121,
+        "loss_rate_pct": 0.3361,
+        "uplink_loss_rate_pct": 0.0861,
+        "downlink_loss_rate_pct": 0.25,
+        "rtt_ms": {
+          "count": 35879,
+          "min_ms": 13.944,
+          "p25_ms": 20.65,
+          "median_ms": 24.171,
+          "p75_ms": 29.524,
+          "p95_ms": 42.34,
+          "p99_ms": 66.363,
+          "max_ms": 146.927,
+          "mean_ms": 26.619,
+          "stddev_ms": 9.699
+        },
+        "jitter_ms": {
+          "mean_jitter_ms": 5.17,
+          "median_jitter_ms": 3.196,
+          "p95_jitter_ms": 11.849,
+          "p99_jitter_ms": 21.83
+        },
+        "outage_events": 98,
+        "max_outage_duration_s": 0.079
+      }
+    },
+    "validation": {
+      "filename": "validation.csv",
+      "sample_count": 12000,
+      "sha256": "92c455cbfb65f62db32355df5487a4a9770bac01a938d3159d62e861f58655a4",
+      "time_range_s": {
+        "start": 360.599092,
+        "end": 480.739357,
+        "duration_s": 120.14
+      },
+      "statistics": {
+        "total_probes": 12000,
+        "delivered_probes": 11979,
+        "lost_probes": 21,
+        "loss_rate_pct": 0.175,
+        "uplink_loss_rate_pct": 0.0333,
+        "downlink_loss_rate_pct": 0.1417,
+        "rtt_ms": {
+          "count": 11979,
+          "min_ms": 14.798,
+          "p25_ms": 20.238,
+          "median_ms": 23.591,
+          "p75_ms": 27.765,
+          "p95_ms": 38.117,
+          "p99_ms": 54.84,
+          "max_ms": 147.319,
+          "mean_ms": 25.341,
+          "stddev_ms": 8.528
+        },
+        "jitter_ms": {
+          "mean_jitter_ms": 4.431,
+          "median_jitter_ms": 2.629,
+          "p95_jitter_ms": 10.876,
+          "p99_jitter_ms": 17.102
+        },
+        "outage_events": 19,
+        "max_outage_duration_s": 0.029
+      }
+    },
+    "test": {
+      "filename": "test.csv",
+      "sample_count": 12000,
+      "sha256": "16a3ce27690a6d1a429bea4cab10278a461235acfbf4f76233169d7080fa5a9a",
+      "time_range_s": {
+        "start": 480.749081,
+        "end": 600.929727,
+        "duration_s": 120.181
+      },
+      "statistics": {
+        "total_probes": 12000,
+        "delivered_probes": 11938,
+        "lost_probes": 62,
+        "loss_rate_pct": 0.5167,
+        "uplink_loss_rate_pct": 0.025,
+        "downlink_loss_rate_pct": 0.4917,
+        "rtt_ms": {
+          "count": 11938,
+          "min_ms": 15.455,
+          "p25_ms": 19.765,
+          "median_ms": 22.326,
+          "p75_ms": 27.813,
+          "p95_ms": 39.523,
+          "p99_ms": 49.819,
+          "max_ms": 110.882,
+          "mean_ms": 24.803,
+          "stddev_ms": 7.848
+        },
+        "jitter_ms": {
+          "mean_jitter_ms": 4.641,
+          "median_jitter_ms": 2.586,
+          "p95_jitter_ms": 10.933,
+          "p99_jitter_ms": 20.389
+        },
+        "outage_events": 57,
+        "max_outage_duration_s": 0.02
+      }
+    }
+  }
+}

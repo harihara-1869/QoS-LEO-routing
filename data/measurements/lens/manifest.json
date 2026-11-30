@@ -1,0 +1,48 @@
+{
+  "dataset": "LENS: A LEO Satellite Network Measurement Dataset",
+  "authors": "Jinwei Zhao and Jianping Pan (University of Victoria)",
+  "publication": "ACM MMSys 2024 (Open-Source Software and Dataset track)",
+  "repository_url": "https://github.com/clarkzjw/LENS",
+  "archive_url": "https://lens-starlink.jinwei.me/victoria/irtt/2026/01/2026-01-15/irtt-sttlwax1-10ms-1h-2026-01-15-00-00-00.json.gz",
+  "raw_archive_filename": "irtt-sttlwax1-10ms-1h-2026-01-15-00-00-00.json.gz",
+  "raw_archive_sha256": "e5593e829a346d6b95723b65f16af68cb369ade9ae45e17ab796edb7bc64d2b5",
+  "station_id": "victoria",
+  "station_location": "Victoria, BC, Canada",
+  "station_coordinates": [
+    48.4284,
+    -123.3656,
+    0
+  ],
+  "dish_generation": "rev3_proto2",
+  "service_tier": "Standard",
+  "point_of_presence": "Seattle (sttlwax1)",
+  "pop_coordinates": [
+    47.6062,
+    -122.3321,
+    0
+  ],
+  "date_utc": "2026-01-15",
+  "license": "CC BY-SA 4.0 (dataset files), GPL-3.0 (LENS repository code)",
+  "trace_type": "IRTT (Isochronous Round Trip Tester)",
+  "measurement_kind": "empirical_public_trace",
+  "timestamp_units": "nanoseconds (Unix epoch wall clock)",
+  "metric_units": "milliseconds (ms)",
+  "loss_encoding": "-1 signals packet loss for that metric; companion 0 fields accompany bilateral or directional losses per clarkzjw/LENS scripts/util.py",
+  "filename": "victoria_sttlwax1_20260115_10m_irtt.csv",
+  "sha256": "bb7dcc9ad0724d367142453a1a28cb0983d1f459ddca49e71d4716957d6ee42e",
+  "filesize_bytes": 2990921,
+  "sample_count": 60000,
+  "source_total_samples": 359304,
+  "collection_settings": {
+    "ip_version": "IPv6",
+    "interval_ns": 10000000,
+    "payload_length_bytes": 60,
+    "clock": "both",
+    "stamp_at": "both"
+  },
+  "time_span": {
+    "start_timestamp_ns": 1768435200076257819,
+    "end_timestamp_ns": 1768435801005984705,
+    "duration_s": 600.93
+  }
+}
