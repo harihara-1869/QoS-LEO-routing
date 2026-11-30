@@ -52,8 +52,19 @@ def _run(
     class_routing = (
         "prediction" in config
         or isinstance(policy, PredictivePolicy)
-        or isinstance(policy, str)
-        and policy in MODES
+        or (
+            isinstance(policy, str)
+            and (
+                policy in MODES
+                or policy == "simpler_rl"
+                or policy.startswith("learned")
+                or policy.startswith("ns_crpo")
+            )
+        )
+        or (
+            hasattr(policy, "name")
+            and any(tag in getattr(policy, "name", "") for tag in ("learned", "simpler_rl", "ns_crpo"))
+        )
     )
     plan = prepare(config, output, class_routing=class_routing)
     policy = resolve_policy(policy, plan, output)
