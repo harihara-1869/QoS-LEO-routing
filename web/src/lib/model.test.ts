@@ -3,6 +3,7 @@ import {
   frameAt,
   framePair,
   format,
+  resizeMissionDuration,
   scenarioDiff,
   validateScenario,
   queuePeak,
@@ -98,5 +99,59 @@ describe("experiment integrity", () => {
         },
       }),
     ).toEqual([]);
+  });
+
+  it("extends mission-spanning flows when duration increases while preserving short bursts", () => {
+    const scenario: Scenario = {
+      ...config,
+      duration_s: 5,
+      flows: [
+        {
+          flow_id: 1,
+          flow_type: "CONTROL",
+          protocol: "udp",
+          src: "GS_INDIA",
+          dst: "GS_AUSTRALIA",
+          start_time: 0.5,
+          end_time: 4.5,
+          packet_size_bytes: 128,
+          data_rate_bps: 500000,
+        },
+        {
+          flow_id: 2,
+          flow_type: "REALTIME",
+          protocol: "udp",
+          src: "GS_INDIA",
+          dst: "GS_USA",
+          start_time: 0,
+          end_time: 5,
+          packet_size_bytes: 800,
+          data_rate_bps: 1000000,
+        },
+        {
+          flow_id: 3,
+          flow_type: "CONTROL",
+          protocol: "udp",
+          src: "GS_INDIA",
+          dst: "GS_AUSTRALIA",
+          start_time: 1.5,
+          end_time: 1.8,
+          packet_size_bytes: 128,
+          data_rate_bps: 3000000,
+        },
+      ],
+    };
+
+    const extended = resizeMissionDuration(scenario, 15);
+    expect(extended.duration_s).toBe(15);
+    expect(extended.flows[0].end_time).toBe(14.5);
+    expect(extended.flows[1].end_time).toBe(15);
+    expect(extended.flows[2].end_time).toBe(1.8);
+
+    const shrunk = resizeMissionDuration(scenario, 2);
+    expect(shrunk.duration_s).toBe(2);
+    expect(shrunk.flows[0].end_time).toBe(2);
+    expect(shrunk.flows[1].end_time).toBe(2);
+    expect(shrunk.flows[2].end_time).toBe(1.8);
   });
 });

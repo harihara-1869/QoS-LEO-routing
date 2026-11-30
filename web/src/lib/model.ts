@@ -93,6 +93,41 @@ export function estimate(c: Scenario) {
   };
 }
 
+/** Adjust mission duration and scale mission-spanning flows to match the new window. */
+export function resizeMissionDuration(
+  base: Scenario,
+  nextDuration: number,
+): Scenario {
+  if (!Number.isFinite(nextDuration) || nextDuration <= 0) {
+    return { ...base, duration_s: nextDuration };
+  }
+  const prevDuration = base.duration_s;
+  return {
+    ...base,
+    duration_s: nextDuration,
+    flows: base.flows.map((f) => {
+      const margin = prevDuration - f.end_time;
+      if (nextDuration >= prevDuration) {
+        const spannedWindow =
+          prevDuration > 0 &&
+          margin <= 0.5 + 1e-6 &&
+          f.end_time >= prevDuration * 0.5;
+        if (!spannedWindow) return f;
+        const trailing = Math.max(0, margin);
+        const extended = Math.max(
+          f.end_time,
+          nextDuration - (nextDuration - trailing > f.start_time ? trailing : 0),
+        );
+        return { ...f, end_time: Number(extended.toFixed(6)) };
+      }
+      if (f.end_time > nextDuration && nextDuration > f.start_time) {
+        return { ...f, end_time: nextDuration };
+      }
+      return f;
+    }),
+  };
+}
+
 /** Return a reason a flow's timing is invalid, or null when all flows are usable. */
 export function flowTimingError(c: Scenario): string | null {
   for (const f of c.flows) {

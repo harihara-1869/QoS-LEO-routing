@@ -22,6 +22,8 @@ import {
   Play,
   Plus,
   RefreshCw,
+  Repeat,
+  RotateCw,
   Satellite,
   Sun,
   TriangleAlert,
@@ -108,11 +110,12 @@ function App() {
       () => !matchMedia("(prefers-reduced-motion: reduce)").matches,
     ),
     [selected, setSelected] = useState<number | null>(null),
-    [speed, setSpeed] = useState(0.25),
+    [speed, setSpeed] = useState(1),
+    [loop, setLoop] = useState(false),
     [flow, setFlow] = useState(1),
     [links] = useState(true),
     [orbits] = useState(true),
-    [rotate] = useState(true),
+    [rotate, setRotate] = useState(false),
     [flat] = useState(false),
     [focusPath, setFocusPath] = useState(false),
     [reset] = useState(0),
@@ -269,19 +272,24 @@ function App() {
   useEffect(() => {
     if (!playing || !run || (live && followLive && !terminal.has(live.status)))
       return;
+    const shouldLoop = loop || (view === "studio" && run.status === "preview");
     let last = performance.now();
     const id = setInterval(() => {
       const now = performance.now(),
         delta = Math.min(0.3, (now - last) / 1000);
       last = now;
       setTime((t) => {
-        const next = Math.min(run.duration_s, t + delta * speed);
-        if (next >= run.duration_s) setPlaying(false);
+        const next = t + delta * speed;
+        if (next >= run.duration_s) {
+          if (shouldLoop && run.duration_s > 0) return next % run.duration_s;
+          setPlaying(false);
+          return run.duration_s;
+        }
         return next;
       });
     }, 50);
     return () => clearInterval(id);
-  }, [playing, speed, run?.duration_s, live?.status, followLive]);
+  }, [playing, speed, loop, view, run?.duration_s, run?.status, live?.status, followLive]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -535,7 +543,6 @@ function App() {
       setRun(next);
       setTime(0);
       setPlaying(true);
-      setSpeed(0.5);
       setSelected(null);
       notify(
         "Preview ready. Geometry only; no packet metrics have been simulated.",
@@ -762,13 +769,12 @@ function App() {
       />
     </Suspense>
   );
-  const studioTime =
-    run.frames.find((frame) => frame.positions.length)?.time_s ?? 0;
+  const studioHasGeometry = run.frames.some((frame) => frame.positions.length);
   const studioGlobe = (
     <Suspense fallback={globeFallback}>
       <Globe
         run={run}
-        time={studioTime}
+        time={studioHasGeometry ? time : 0}
         selected={null}
         onSelect={() => {}}
         flow={-1}
@@ -783,6 +789,56 @@ function App() {
         design
       />
     </Suspense>
+  );
+  const timelineBar = (
+    <div className="card tl">
+      <button
+        className="play"
+        aria-label={playing ? "Pause" : "Play"}
+        onClick={() => {
+          if (time >= run.duration_s) setTime(0);
+          setPlaying((v) => !v);
+        }}
+      >
+        {playing ? <Pause size={16} /> : <Play size={16} />}
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={run.duration_s}
+        step={0.01}
+        value={time}
+        onChange={(e) => {
+          setTime(Number(e.target.value));
+          setPlaying(false);
+        }}
+        aria-label="Mission timeline"
+      />
+      <output>
+        {time.toFixed(2)} / {run.duration_s.toFixed(2)} s
+      </output>
+      <select
+        className="tl-speed"
+        aria-label="Playback speed"
+        value={speed}
+        onChange={(e) => setSpeed(Number(e.target.value))}
+      >
+        {[0.5, 1, 2, 5, 10, 25].map((s) => (
+          <option key={s} value={s}>
+            {s}×
+          </option>
+        ))}
+      </select>
+      <button
+        className={`g-btn tl-loop ${loop ? "active" : ""}`}
+        aria-label="Toggle loop playback"
+        aria-pressed={loop}
+        onClick={() => setLoop((v) => !v)}
+        title="Loop playback"
+      >
+        <Repeat size={13} />
+      </button>
+    </div>
   );
   const classSuccess = (
     key: "CONTROL" | "REALTIME" | "BULK",
@@ -1243,28 +1299,43 @@ function App() {
                 onPlace={() => setPlacing((v) => !v)}
                 placing={placing}
               />
-              <div className="card globe-card">
-                {studioGlobe}
-                <div className="g-tag">
-                  <b>Orbital network</b>
-                  <span>Drag to orbit, scroll to zoom</span>
+              <div>
+                <div className="card globe-card">
+                  {studioGlobe}
+                  <div className="g-tag">
+                    <b>Orbital network</b>
+                    <span>Drag to orbit, scroll to zoom</span>
+                  </div>
+                  <div className="g-stats">
+                    <div>
+                      <b>
+                        {nodes.filter((n) => n.kind === "satellite").length}
+                      </b>
+                      <span>satellites</span>
+                    </div>
+                    <div>
+                      <b>{draft.constellation?.n_planes ?? 0}</b>
+                      <span>orbital planes</span>
+                    </div>
+                    <div>
+                      <b>{nodes.filter((n) => n.kind === "ground").length}</b>
+                      <span>stations</span>
+                    </div>
+                  </div>
+                  <div className="g-ctrls">
+                    <button
+                      className={`g-btn ${rotate ? "active" : ""}`}
+                      aria-label="Toggle camera rotation"
+                      aria-pressed={rotate}
+                      onClick={() => setRotate((v) => !v)}
+                      title="Spin camera around Earth"
+                    >
+                      <RotateCw size={13} />
+                      Rotate view
+                    </button>
+                  </div>
                 </div>
-                <div className="g-stats">
-                  <div>
-                    <b>
-                      {nodes.filter((n) => n.kind === "satellite").length}
-                    </b>
-                    <span>satellites</span>
-                  </div>
-                  <div>
-                    <b>{draft.constellation?.n_planes ?? 0}</b>
-                    <span>orbital planes</span>
-                  </div>
-                  <div>
-                    <b>{nodes.filter((n) => n.kind === "ground").length}</b>
-                    <span>stations</span>
-                  </div>
-                </div>
+                {studioHasGeometry && run.frames.length > 1 && timelineBar}
               </div>
             </div>
           </section>
@@ -1331,6 +1402,16 @@ function App() {
                   </div>
                   <div className="g-ctrls">
                     <button
+                      className={`g-btn ${rotate ? "active" : ""}`}
+                      aria-label="Toggle camera rotation"
+                      aria-pressed={rotate}
+                      onClick={() => setRotate((v) => !v)}
+                      title="Spin camera around Earth"
+                    >
+                      <RotateCw size={13} />
+                      Rotate view
+                    </button>
+                    <button
                       className={`g-btn ${focusPath ? "active" : ""}`}
                       onClick={() => setFocusPath((v) => !v)}
                       title="Filter to primary traffic path"
@@ -1349,33 +1430,7 @@ function App() {
                   </div>
                 </div>
 
-                <div className="card tl">
-                  <button
-                    className="play"
-                    aria-label={playing ? "Pause" : "Play"}
-                    onClick={() => {
-                      if (time >= run.duration_s) setTime(0);
-                      setPlaying((v) => !v);
-                    }}
-                  >
-                    {playing ? <Pause size={16} /> : <Play size={16} />}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={run.duration_s}
-                    step={0.01}
-                    value={time}
-                    onChange={(e) => {
-                      setTime(Number(e.target.value));
-                      setPlaying(false);
-                    }}
-                    aria-label="Mission timeline"
-                  />
-                  <output>
-                    {time.toFixed(2)} / {run.duration_s.toFixed(2)} s
-                  </output>
-                </div>
+                {timelineBar}
               </div>
 
               <aside className="card tele">
@@ -1477,71 +1532,93 @@ function App() {
               </aside>
             </div>
 
-            <div className="charts">
-              <div className="card panel">
-                <h3>Latency over time</h3>
-                <b>p95, cumulative</b>
-                <Sparkline
-                  values={run.frames.flatMap((frame) =>
-                    frame.metrics?.delay_p95_s != null
-                      ? [frame.metrics.delay_p95_s * 1000]
-                      : [],
-                  )}
-                  color="var(--acc)"
-                />
-              </div>
-              <div className="card panel">
-                <h3>Network goodput</h3>
-                <b>run-window average</b>
-                <Sparkline
-                  values={run.frames.flatMap((frame) =>
-                    frame.metrics?.goodput_bps != null
-                      ? [frame.metrics.goodput_bps / 1e6]
-                      : [],
-                  )}
-                  color="var(--acc)"
-                />
-              </div>
-              <div className="card panel">
-                <h3>Events and topology</h3>
-                <ul className="ev">
-                  {run.events?.length ? (
-                    run.events.slice(-3).map((e, i) => (
-                      <li key={i}>
-                        <span>{e.time_s.toFixed(2)} s</span>
-                        {e.title}
-                        <small>{e.detail ?? "transition"}</small>
-                      </li>
-                    ))
-                  ) : (
-                    <li className="ev-empty">
-                      No topology transitions recorded in this run.
-                    </li>
-                  )}
-                </ul>
-              </div>
-            </div>
+            {(() => {
+              const visibleFrames = run.frames.filter(
+                (frame) => frame.time_s <= time + 1e-7,
+              );
+              const latencyFrames = visibleFrames.filter(
+                (frame) => frame.metrics?.delay_p95_s != null,
+              );
+              const goodputFrames = visibleFrames.filter(
+                (frame) => frame.metrics?.goodput_bps != null,
+              );
+              const visibleEvents = (run.events ?? []).filter(
+                (event) => event.time_s <= time + 1e-7,
+              );
+              return (
+                <>
+                  <div className="charts">
+                    <div className="card panel">
+                      <h3>Latency over time</h3>
+                      <b>p95, cumulative</b>
+                      <Sparkline
+                        values={latencyFrames.map(
+                          (frame) => frame.metrics!.delay_p95_s! * 1000,
+                        )}
+                        times={latencyFrames.map((frame) => frame.time_s)}
+                        duration={run.duration_s}
+                        cursor={time}
+                        color="var(--acc)"
+                      />
+                    </div>
+                    <div className="card panel">
+                      <h3>Network goodput</h3>
+                      <b>run-window average</b>
+                      <Sparkline
+                        values={goodputFrames.map(
+                          (frame) => frame.metrics!.goodput_bps / 1e6,
+                        )}
+                        times={goodputFrames.map((frame) => frame.time_s)}
+                        duration={run.duration_s}
+                        cursor={time}
+                        color="var(--acc)"
+                      />
+                    </div>
+                    <div className="card panel">
+                      <h3>Events and topology</h3>
+                      <ul className="ev">
+                        {visibleEvents.length ? (
+                          visibleEvents.slice(-3).map((e, i) => (
+                            <li key={i}>
+                              <span>{e.time_s.toFixed(2)} s</span>
+                              {e.title}
+                              <small>{e.detail ?? "transition"}</small>
+                            </li>
+                          ))
+                        ) : (
+                          <li className="ev-empty">
+                            {(run.events?.length ?? 0) > 0
+                              ? "No topology transitions recorded up to this time."
+                              : "No topology transitions recorded in this run."}
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
 
-            <div className="extra-charts">
-              <div className="card panel">
-                <h3>QoS deadline compliance</h3>
-                <b>Service-class latency SLAs</b>
-                <DeadlineTracker metrics={metrics} scenario={run.scenario} />
-              </div>
-              <div className="card panel">
-                <h3>Queue buffer occupancy</h3>
-                <b>Total satellite queue pressure</b>
-                <QueueBreakdown
-                  queues={current?.queues ?? []}
-                  links={current?.links ?? []}
-                />
-              </div>
-              <div className="card panel">
-                <h3>Route stability</h3>
-                <b>Path changes & handover churn</b>
-                <RouteChurnCounter events={run.events ?? []} policy={policyLabel} />
-              </div>
-            </div>
+                  <div className="extra-charts">
+                    <div className="card panel">
+                      <h3>QoS deadline compliance</h3>
+                      <b>Service-class latency SLAs</b>
+                      <DeadlineTracker metrics={metrics} scenario={run.scenario} />
+                    </div>
+                    <div className="card panel">
+                      <h3>Queue buffer occupancy</h3>
+                      <b>Total satellite queue pressure</b>
+                      <QueueBreakdown
+                        queues={current?.queues ?? []}
+                        links={current?.links ?? []}
+                      />
+                    </div>
+                    <div className="card panel">
+                      <h3>Route stability</h3>
+                      <b>Path changes &amp; handover churn</b>
+                      <RouteChurnCounter events={visibleEvents} policy={policyLabel} />
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </section>
         )}
       </main>

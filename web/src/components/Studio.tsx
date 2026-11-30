@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -16,6 +16,7 @@ import {
   estimate,
   format,
   randomizeGroundPairs,
+  resizeMissionDuration,
   validateScenario,
 } from "../lib/model";
 import { download } from "../lib/api";
@@ -46,6 +47,14 @@ export function Studio({
   const file = useRef<HTMLInputElement>(null);
   const [json, setJson] = useState("");
   const [showJson, setShowJson] = useState(false);
+  const [durationInput, setDurationInput] = useState(() => String(scenario.duration_s));
+  const durationBaseRef = useRef<Scenario | null>(null);
+
+  useEffect(() => {
+    setDurationInput((prev) =>
+      Number(prev) === scenario.duration_s ? prev : String(scenario.duration_s),
+    );
+  }, [scenario.duration_s]);
 
   const mutate = (fn: (d: Scenario) => void) => {
     const d = structuredClone(scenario);
@@ -74,7 +83,10 @@ export function Studio({
           defaultValue=""
           onChange={(e) => {
             const p = presets.find((p) => p.id === e.target.value);
-            if (p) onPreset(structuredClone(p.scenario));
+            if (p) {
+              durationBaseRef.current = null;
+              onPreset(structuredClone(p.scenario));
+            }
           }}
         >
           <option value="" disabled>
@@ -219,18 +231,23 @@ export function Studio({
                   type="number"
                   min={0.1}
                   step={0.1}
-                  value={scenario.duration_s}
-                  onChange={(e) =>
-                    mutate((d) => {
-                      const v = Number(e.target.value);
-                      d.duration_s = v;
-                      if (v > 0) {
-                        d.flows.forEach((f) => {
-                          if (f.end_time > v) f.end_time = v;
-                        });
-                      }
-                    })
-                  }
+                  value={durationInput}
+                  onFocus={() => {
+                    durationBaseRef.current = structuredClone(scenario);
+                  }}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setDurationInput(raw);
+                    const v = Number(raw);
+                    if (raw.trim() !== "" && Number.isFinite(v) && v > 0) {
+                      const base = durationBaseRef.current ?? scenario;
+                      onChange(resizeMissionDuration(base, v));
+                    }
+                  }}
+                  onBlur={() => {
+                    durationBaseRef.current = null;
+                    setDurationInput(String(scenario.duration_s));
+                  }}
                 />
               </label>
               <label>
@@ -536,7 +553,7 @@ export function Studio({
                     />
                   </label>
                   <label>
-                    Duration (s)
+                    End time (s)
                     <input
                       type="number"
                       step={0.5}

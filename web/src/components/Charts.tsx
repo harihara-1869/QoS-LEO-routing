@@ -115,9 +115,15 @@ export function Trend({
 
 export function Sparkline({
   values,
+  times,
+  duration,
+  cursor,
   color = "#a8ecd8",
 }: {
   values: number[];
+  times?: number[];
+  duration?: number;
+  cursor?: number;
   color?: string;
 }) {
   if (!values.length)
@@ -129,6 +135,18 @@ export function Sparkline({
     y: 24 - q * 20,
     label: q === 0 ? "0" : (q * max).toFixed(precision),
   }));
+  const useTimeAxis = Boolean(times && times.length === values.length && duration && duration > 0);
+  const coords = values.map((v, i) => ({
+    x: useTimeAxis
+      ? (Math.min(duration!, Math.max(0, times![i])) / duration!) * 90
+      : (i / Math.max(1, values.length - 1)) * 90,
+    y: 24 - (v / max) * 20,
+  }));
+  const head = coords[coords.length - 1];
+  const cursorX =
+    cursor != null && duration && duration > 0
+      ? (Math.min(duration, Math.max(0, cursor)) / duration) * 90
+      : null;
   return (
     <div className="spark-chart">
       <svg
@@ -149,13 +167,20 @@ export function Sparkline({
             vectorEffect="non-scaling-stroke"
           />
         ))}
+        {cursorX != null && (
+          <line
+            x1={cursorX}
+            x2={cursorX}
+            y1="2"
+            y2="24"
+            stroke="var(--ink)"
+            strokeOpacity="0.28"
+            strokeDasharray="2 2"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
         <polyline
-          points={values
-            .map(
-              (v, i) =>
-                `${(i / Math.max(1, values.length - 1)) * 90},${24 - (v / max) * 20}`,
-            )
-            .join(" ")}
+          points={coords.map(({ x, y }) => `${x},${y}`).join(" ")}
           stroke={color}
           fill="none"
           strokeWidth="2"
@@ -163,6 +188,18 @@ export function Sparkline({
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />
+        {head && (
+          <line
+            x1={head.x}
+            x2={head.x + 0.01}
+            y1={head.y}
+            y2={head.y}
+            stroke={color}
+            strokeWidth="4"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
       </svg>
       <div className="spark-guides" aria-hidden="true">
         {guides.map(({ q, y, label }) => (

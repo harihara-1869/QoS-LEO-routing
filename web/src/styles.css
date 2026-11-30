@@ -497,10 +497,25 @@ canvas.globe,
 /* Timeline */
 .tl {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 12px 18px;
   margin-top: 18px;
+}
+
+.tl-speed {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: 12px var(--mono);
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tl-loop {
+  padding: 6px 9px;
 }
 
 .play {

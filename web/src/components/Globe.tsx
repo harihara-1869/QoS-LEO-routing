@@ -235,13 +235,14 @@ function OrbitTraces({
   time,
   design,
 }: Pick<GlobeProps, "run" | "time" | "design">) {
-  const [a] = framePair(run, time);
+  const [a, b, t] = framePair(run, time);
   const groups = new Map<string, THREE.Vector3[]>();
   run.nodes.forEach((n, i) => {
-    if (n.kind !== "satellite" || !a.positions[i]) return;
+    const p = a.positions[i];
+    if (n.kind !== "satellite" || !p) return;
     const plane = n.name.split("-")[1] ?? "0";
     if (!groups.has(plane)) groups.set(plane, []);
-    groups.get(plane)!.push(vector(a.positions[i]));
+    groups.get(plane)!.push(vector(p).lerp(vector(b.positions[i] ?? p), t));
   });
   return (
     <>
@@ -297,13 +298,14 @@ function Selection({
   selected,
 }: Pick<GlobeProps, "run" | "time" | "selected">) {
   if (selected === null) return null;
-  const [a] = framePair(run, time);
+  const [a, b, t] = framePair(run, time);
   const p = a.positions[selected];
   if (!p) return null;
+  const point = vector(p).lerp(vector(b.positions[selected] ?? p), t);
   return (
     <NodeLabel
       name={run.nodes[selected]?.name ?? "Selected node"}
-      point={vector(p)}
+      point={point}
     />
   );
 }
