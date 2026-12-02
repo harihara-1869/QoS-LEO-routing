@@ -1,6 +1,6 @@
 # LEO Mission Control — dashboard implementation plan
 
-Status: frontend implemented, with a working local API/worker integration and Compose packaging. See [DASHBOARD_STATUS.md](GUIDE.md) for delivered features, verification and remaining release gates. Phase 5 learning remains deferred until release acceptance. This document is the product/contract specification; [REMAINING_WORK.md](../REMAINING_WORK.md) is the maintained progress and ownership checklist.
+Status: frontend implemented, with a working local API/worker integration, indexed replay, LENS calibration profile support, and Compose packaging. See [GUIDE.md](GUIDE.md) for delivered features, verification and walkthroughs. [REMAINING_WORK.md](../REMAINING_WORK.md) is the maintained progress and ownership checklist (note: Phase 5 learned routing is now implemented in `packet_backend/learning/` and awaits API/UI wiring).
 
 ## 1. Product brief
 

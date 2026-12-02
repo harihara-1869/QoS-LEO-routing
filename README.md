@@ -4,25 +4,25 @@ APOGEE is a local research simulator and Mission Control web app for studying ro
 
 The system combines Skyfield/SGP4 orbital geometry, a compiled **ns-3 packet engine**, Python routing policies, and a React/Three.js dashboard. The packet engine owns forwarding, queues, transport and simulated time. The browser displays its observations; it does not simulate network outcomes.
 
-**Current state:** the packet engine, QoS scheduler, predictive heuristics and dashboard are implemented. Learned routing is **not implemented**. Phase 5 remains deferred until the dashboard release gate passes. Remaining implementation belongs to `person_1` through `person_4`; harihara1869's implementation contribution is complete. See [remaining work and ownership](docs/REMAINING_WORK.md).
+**Current state:** the packet engine (`LEO4`/`LEO5`), QoS scheduler, predictive heuristics, Mission Control dashboard, LENS empirical ground-access calibration (Phase 6 `v1.0.0`), and the Neuro-Symbolic Constrained RL pipeline (`NS-CRPO`, Phase 5) are implemented. Multi-seed evaluation (`compare_all.py`), RL encoder/env refinements, dashboard/CLI wiring for learned policies, and calibration `v1.1.0` follow-up remain open; see [docs/REMAINING_WORK.md](docs/REMAINING_WORK.md).
 
 ## Research
 
-The research question is whether **short-horizon link-availability forecasts, queue forecasts and class-specific service safeguards** improve routing during congestion and handovers, without sacrificing Bulk service.
+The research question is whether **short-horizon link-availability forecasts, queue forecasts, class-specific service safeguards, and neuro-symbolic constrained RL** improve routing during congestion and handovers without sacrificing Bulk service.
 
 The current implementation provides:
 
 - **Control, Realtime and Bulk** traffic, weighted byte deficit round robin, reserved class queue slots and explicit service targets.
-- Six comparable routing policies: propagation Dijkstra, congestion-aware Dijkstra, current-state QoS, link lifetime, queue forecast, and combined predictive QoS.
-- Model-based orbital prediction and an EWMA queue forecast. These are heuristics/statistical estimates, with no trained ML model. Forecasts refresh during execution using the allowed observation/model inputs.
+- Six non-learned routing policies (`propagation`, `congestion`, `qos_current`, `lifetime`, `queue_forecast`, `predictive`) plus two RL policies (`simpler_rl` and frozen-weight PPO-Lagrangian `ns_crpo`).
+- Model-based orbital prediction (`OrbitalForecaster`) and an EWMA queue forecast (`QueueForecaster`) that refresh causally during execution without reading future schedules.
 - Matched scenarios, seeds, manifests and result hashes; deadline success, delivered-packet latency, goodput, fairness, service gaps, route churn and forecast-error measurements.
-- Finite terminal/beam budgets, acquisition outages, attachment hysteresis/dwell, configurable gateway transit, and independent geometry/reference-vector checks.
+- Finite terminal/beam budgets, acquisition outages, attachment hysteresis/dwell, configurable gateway transit, Vallado SGP4 vector checks, and an empirical LENS ground-access calibration profile (`calibrations/lens_victoria_seattle_v1.json`).
 
-These are controlled experiments, not a calibrated model of an operator's network. Link rates and terminal parameters are experimental assumptions; public measurement calibration and a statistical evaluation are unfinished. The recorded handover case improves some Realtime outcomes under predictive routing, while the 50 ms Control target remains mostly infeasible. Increased total delivery alone does not establish QoS success or a general policy advantage.
+Link rates and terminal parameters in the stress fixtures are experimental assumptions; `lens_victoria_seattle_v1` calibrates only aggregate endpoint access delay, jitter, and directional loss on a `10×20` Walker proxy rather than internal operator routing. The recorded handover case improves Realtime outcomes under predictive routing, while the 50 ms Control target remains mostly infeasible. Increased total delivery alone does not establish QoS success or a general policy advantage.
 
-The candidate contribution is the evaluated combination of forecasts and service safeguards. Using PPO, ns-3 or queue-aware routing alone is not a novelty claim. Future learned policies should train offline and use **frozen weights for evaluation**; observations and forecasts can still update. Continuous online learning is outside the current scope.
+The candidate contribution is the evaluated combination of forecasts, service safeguards, and loop-free constrained RL (`NS-CRPO`). Using PPO, ns-3 or queue-aware routing alone is not a novelty claim. Learned policies train offline and use **frozen weights for evaluation**; continuous online learning is outside the current scope.
 
-Read the [research scope and measurement preparation](docs/research/RESEARCH_SCOPE.md), [current fidelity/results](docs/research/FIDELITY.md), and [learning handoff](docs/research/LEARNING_HANDOFF.md). Full literature review, calibration and held-out experiments remain explicit work.
+For full technical details, see the centralized [system & paper reference](handoff.md), [RL model deep dive](rl_handoff.md), [LENS calibration report](docs/research/CALIBRATION_REPORT.md), [current fidelity/results](docs/research/FIDELITY.md), and [research scope](docs/research/RESEARCH_SCOPE.md).
 
 ## Setup
 
@@ -81,15 +81,18 @@ Closing the browser leaves the worker running. Reopening reconnects; shutting do
 For CLI experiments:
 
 ```bash
-.venv/bin/python -m experiments.run --scenario scenarios/phase5/normal.json --policy predictive --output runs/normal-predictive
+.venv/bin/python -m experiments.run --scenario scenarios/phase5/normal.json --policy predictive --calibration lens_victoria_seattle_v1 --output runs/normal-predictive
 .venv/bin/python -m experiments.compare_baselines --case all --output runs/baselines
 .venv/bin/python -m experiments.compare_predictive --scenario scenarios/phase5/normal.json --policies propagation congestion qos_current predictive --output runs/comparison
+.venv/bin/python -m experiments.train_rl --scenario scenarios/phase5/normal.json --episodes 40 --output-dir runs/learning_nscrpo
+.venv/bin/python -m experiments.compare_all --scenario scenarios/phase5/normal.json --output runs/full_comparison
+.venv/bin/python -m experiments.calibrate
 .venv/bin/python -m experiments.fidelity --quick
 ```
 
-Each packet run writes the source/prepared scenario, packet results, raw events, controller history, status and a provenance manifest. Dashboard runs also record viewer telemetry and replay data. `runs/` is generated and gitignored; archived evidence under `docs/evidence/` and the bundled demo records are retained. Historical hashes identify their original source paths/revisions and are not rewritten by this cleanup.
+Each packet run writes the source/prepared scenario, packet results, raw events, controller history, status and a provenance manifest. Dashboard runs also record viewer telemetry and replay data. `runs/` is generated and gitignored; archived evidence under `docs/evidence/`, trained checkpoints under `results/`, frozen calibrations under `calibrations/`, and the bounded LENS subset under `data/measurements/lens/` are retained. Historical hashes identify their original source paths/revisions and are not rewritten by cleanup.
 
-See the [packet contract](docs/architecture/PACKET_BACKEND.md), [QoS definitions](docs/architecture/QOS.md), [predictive routing](docs/architecture/PREDICTIVE_ROUTING.md), and [dashboard guide/walkthrough](docs/dashboard/GUIDE.md).
+See the [system & paper reference](handoff.md), [RL model deep dive](rl_handoff.md), [packet contract](docs/architecture/PACKET_BACKEND.md), [QoS definitions](docs/architecture/QOS.md), [predictive routing](docs/architecture/PREDICTIVE_ROUTING.md), [LENS calibration report](docs/research/CALIBRATION_REPORT.md), and [dashboard guide](docs/dashboard/GUIDE.md).
 
 ## Phase-wise progress
 
@@ -99,11 +102,11 @@ See the [packet contract](docs/architecture/PACKET_BACKEND.md), [QoS definitions
 | 2 — Packet/network behavior | Implemented: ns-3 forwarding, bounded queues, failures, runtime routing and controlled TCP cases | [Packet contract](docs/architecture/PACKET_BACKEND.md), [validation record](docs/archive/PHASE2_VALIDATION.md) |
 | 3 — QoS and conventional baselines | Implemented: class scheduling/workloads and matched comparisons | [QoS contract/evidence](docs/architecture/QOS.md) |
 | 4 — Predictive routing | Implemented: orbital/queue forecasts, class routing, safeguards and forecast scoring | [Predictive routing](docs/architecture/PREDICTIVE_ROUTING.md), [fidelity refinement](docs/research/FIDELITY.md) |
-| 4.5 — Mission Control | Frontend and local integration implemented; release/performance gates remain | [Dashboard guide](docs/dashboard/GUIDE.md), [release checklist](docs/REMAINING_WORK.md#dashboard-release-gate) |
-| 5 — Learned controller | Not started; deferred until dashboard acceptance | [Learning handoff](docs/research/LEARNING_HANDOFF.md) |
-| 6 — Measurement calibration | Source/schema preparation only; no acquired validated trace or fitted calibration | [Research scope](docs/research/RESEARCH_SCOPE.md) |
-| 7 — Research evaluation | Bounded comparisons exist; batch/resume, held-out statistics and complete ablations remain | [Research/evaluation ownership](docs/REMAINING_WORK.md#person_4--calibration-and-research-evaluation) |
-| 8 — Research demonstration/submission | App replay and presentation exist; final calibrated/learned result package remains | [Remaining work](docs/REMAINING_WORK.md), [mentor walkthrough](docs/dashboard/GUIDE.md#mentor-walkthrough-35-minutes) |
+| 4.5 — Mission Control | Frontend, indexed replay, calibration launch support, and local integration implemented; release/performance gates remain | [Dashboard guide](docs/dashboard/GUIDE.md), [release checklist](docs/REMAINING_WORK.md#dashboard-release-gate) |
+| 5 — Learned controller | Implemented (`NS-CRPO` PPO-Lagrangian, `SimplerRL`, `results/learning_nscrpo/`); encoder/env fixes, current-state ablation, and dashboard/CLI wiring remain | [RL deep dive](rl_handoff.md), [learning handoff](docs/research/LEARNING_HANDOFF.md) |
+| 6 — Measurement calibration | Implemented (`v1.0.0` LENS Victoria→Seattle IRTT trace, chronological splits, `LEO5` channel model); `v1.1.0` tail/loss refinement open | [Calibration report](docs/research/CALIBRATION_REPORT.md), [research scope](docs/research/RESEARCH_SCOPE.md) |
+| 7 — Research evaluation | Bounded heuristic comparisons exist; multi-seed `compare_all.py` runs, held-out statistics and complete ablations remain | [Research/evaluation ownership](docs/REMAINING_WORK.md#person_4--calibration-and-research-evaluation) |
+| 8 — Research demonstration/submission | App replay, presentation, and technical handoff docs (`handoff.md`, `rl_handoff.md`) exist; final calibrated/learned result package remains | [Remaining work](docs/REMAINING_WORK.md), [mentor walkthrough](docs/dashboard/GUIDE.md#mentor-walkthrough-35-minutes) |
 
 ## Remaining work
 
@@ -111,26 +114,29 @@ The maintained checklist, dependencies and acceptance evidence are in **[docs/RE
 
 | Contributor | Area |
 | --- | --- |
-| `person_1` | Learning environment, safe learned routing, training and checkpoint integration |
+| `person_1` | Learning environment refinements, ablations, retraining and dashboard/CLI adapter wiring |
 | `person_2` | Dashboard frontend, scientific inspection, comparison and presentation |
-| `person_3` | Runtime/backend reliability, indexed replay/storage, APIs and deployment |
-| `person_4` | Measurement calibration, experiment automation, statistical evaluation and research report |
+| `person_3` | Runtime/backend reliability, deployment walkthroughs, APIs and learned-policy/training resource wiring |
+| `person_4` | Calibration `v1.1.0`, multi-seed `compare_all.py` automation, statistical evaluation and research paper |
 
-No remaining implementation or integration duty is assigned to harihara1869. Contributors own code, tests, evidence and documentation for their areas. Final research claims wait for frozen calibration, policies and held-out evaluation; an unfavorable learned-policy result must also be reported.
+No remaining implementation or integration duty is assigned to harihara1869. Final research claims wait for frozen calibration, policies and held-out multi-seed evaluation; unfavorable learned-policy results must also be reported.
 
 ## Repository layout
 
 ```text
 constellation/   OMM inputs, topology, terminals and physical snapshots
-packet_backend/  Compiled ns-3 engine, routing/forecasting, scheduling and metrics
-experiments/     Module-based run/comparison/sensitivity commands
+packet_backend/  Compiled ns-3 engine (LEO4/LEO5), routing/forecasting, scheduling, calibration, and learning/ (NS-CRPO)
+experiments/     CLI runners, baseline/all comparisons, RL training, LENS ingestion and calibration
+calibrations/    Frozen SHA-256 verified calibration profiles (lens_victoria_seattle_v1.json)
+data/            Bounded public measurement trace and chronological splits (LENS IRTT)
+results/         Trained NS-CRPO checkpoints, manifests and training curves
 dashboard/       Local API, worker supervision, telemetry and persistent history
 web/             Browser application, local assets and frontend tests
 scenarios/       Controlled regression fixtures and congested orbital cases
-tests/           Packet, geometry, fidelity, prediction and API regression tests
+tests/           Packet, geometry, fidelity, prediction, calibration, learning and API tests
 tools/           Acceptance-evidence recording utilities
-requirements/    Pinned dependencies by runtime responsibility
-docs/            Documentation index, remaining work, contracts, research and evidence
+requirements/    Pinned dependencies by runtime responsibility (base, ns3, dashboard, learning, dev)
+docs/            Documentation index, roadmap, contracts, research reports, archive and evidence
 runs/            Generated experiments, build cache and dashboard history (ignored)
 ```
 
@@ -155,4 +161,4 @@ Live tests create test runs; use an isolated run directory for verification. `PL
 
 ## License and attribution
 
-See [LICENSE](LICENSE). Third-party engine/library licenses and any acquired dataset terms still apply. Bundled textures, fonts and icons have [asset notices](web/public/assets/ATTRIBUTION.md). Measurement data has not been bundled; verify the selected dataset's license before redistribution.
+See [LICENSE](LICENSE). Third-party engine/library licenses still apply. Bundled textures, fonts and icons have [asset notices](web/public/assets/ATTRIBUTION.md). The bounded LENS measurement subset under `data/measurements/lens/` is licensed under CC BY-SA 4.0 (LENS repository scripts GPL-3.0); see [data/measurements/lens/manifest.json](data/measurements/lens/manifest.json).

@@ -1,6 +1,6 @@
 # APOGEE Mission Control
 
-The frontend is implemented with a working local Python API and isolated ns-3 worker. Phase 5 learning is still deferred. This is the dashboard implementation record; release acceptance is tracked in [REMAINING_WORK.md](../REMAINING_WORK.md).
+The frontend is implemented with a working local Python API, indexed replay (`replay-index.json`), LENS calibration profile selection (`lens_victoria_seattle_v1`), and isolated ns-3 worker. Dashboard launch currently exposes the six heuristic policies while learned-policy/checkpoint wiring (`person_1`/`person_3`) completes; release acceptance is tracked in [REMAINING_WORK.md](../REMAINING_WORK.md).
 
 ## Start it
 
@@ -35,7 +35,7 @@ Open http://127.0.0.1:8000. Node 24 was used. For frontend hot reload, run `npm 
 - Live cumulative UDP delivery/drop/in-flight accounting, survivor-only p95 delay, deadline success with pending outcomes censored, application-byte goodput and per-class metrics. TCP bytes contribute to goodput, never to UDP datagram counters. Wall time and simulation time are separate.
 - Search/status filtering, existing artifact-directory import, portable JSON bundle import/export, replay speed/scrubbing, topology-event navigation and browser-local bookmarks. Exports retain complete frame data. Browser requests return bounded overviews or contiguous detailed windows, rather than loading the original large control logs.
 - Comparison uses explicit simulation-second or relative-episode alignment and reports source configuration differences. It shows cursor outcomes plus final Bulk fairness/service-gap summaries when available. Inspect mission B switches the shared globe.
-- Presentation mode, responsive layouts, locally bundled fonts/textures and two matched real offline runs. Six implemented heuristic policies are registered. A future learned adapter can request a checkpoint manifest ID through the same launch surface; no trained model or training chart is claimed.
+- Presentation mode, responsive layouts, locally bundled fonts/textures and two matched real offline runs. Six implemented heuristic policies and verified calibration profiles (`GET /api/v1/capabilities`) are registered; learned-policy checkpoint/training surfaces await `person_1`/`person_3` API wiring.
 
 ## Mentor walkthrough (3–5 minutes)
 
@@ -78,4 +78,4 @@ The browser scripts require the local API and frontend to be running. `LEO_TEST_
 
 ## Release follow-up
 
-The frontend and local integration are implemented. Phase 5 remains deferred until the dashboard release gate passes. [REMAINING_WORK.md](../REMAINING_WORK.md) is the maintained checklist and assigns all remaining areas to four contributors; no further implementation is assigned to harihara1869.
+The frontend, indexed replay, calibration launch support, and local integration are implemented. [REMAINING_WORK.md](../REMAINING_WORK.md) tracks remaining dashboard release gates, learned-policy UI/API wiring, and multi-seed research evaluation across `person_1`–`person_4`.
