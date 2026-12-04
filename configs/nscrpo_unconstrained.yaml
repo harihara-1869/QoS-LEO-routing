@@ -1,0 +1,44 @@
+model_type: compact
+hidden_dim: 128
+init_std: 0.15
+use_queue_forecast: true
+use_orbital_forecast: true
+
+scenario: scenarios/phase5/normal.json
+total_steps: 50000
+rollout_steps: 1024
+workers: 1
+seed: 42
+device: auto
+
+ppo:
+  actor_lr: 0.0001
+  critic_lr: 0.0003
+  dual_lr: 0.0
+  gamma: 0.99
+  gae_lambda: 0.95
+  ref_dt: 0.05
+  clip_eps: 0.15
+  ppo_epochs: 4
+  minibatch_size: 128
+  max_grad_norm: 0.5
+  entropy_coef: 0.005
+  value_coef: 0.5
+  target_kl: 0.015
+  target_ctrl_miss: 0.90
+  target_rt_miss: 0.25
+  init_mu: 0.0
+  mu_cap: 15.0
+  enable_constraints: false
+
+reward:
+  mode: shaped
+  w_ctrl: 4.0
+  w_rt: 3.0
+  w_bulk: 1.0
+  w_loss: 2.0
+  w_churn: 0.1
+  w_util: 0.05
+
+eval_every_updates: 5
+eval_episodes: 2

@@ -56,14 +56,15 @@ def _run(
             isinstance(policy, str)
             and (
                 policy in MODES
-                or policy == "simpler_rl"
+                or policy in ("simpler_rl", "linear_heuristic")
+                or policy.startswith("linear_q")
                 or policy.startswith("learned")
                 or policy.startswith("ns_crpo")
             )
         )
         or (
             hasattr(policy, "name")
-            and any(tag in getattr(policy, "name", "") for tag in ("learned", "simpler_rl", "ns_crpo"))
+            and any(tag in getattr(policy, "name", "") for tag in ("learned", "simpler_rl", "linear_q", "ns_crpo"))
         )
     )
     plan = prepare(config, output, class_routing=class_routing)

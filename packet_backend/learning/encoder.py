@@ -157,53 +157,53 @@ class NeuroSymbolicTreeDecoder:
         for c, name in enumerate(CLASSES):
             w_class = weights[name] / total_weight
 
-            def edge_cost(edge, direction, a, b):
-                e_id = edge['id']
-                prop_delay = edge['delay_s']
-                cap = max(edge['capacity_bps'], 1.0)
-
-                q_entry = queues.get((e_id, direction), {})
-                c_bytes = q_entry.get('classes', {}).get(name, {}).get('bytes', 0)
-
-                # 1. Base queuing delay estimate under DRR
-                service_rate_bps = cap * w_class
-                queue_delay = (c_bytes * 8.0) / max(service_rate_bps, 1.0)
-
-                # 2. Learned potential perturbation
-                p_idx = edge_index_map.get(e_id, 0)
-                learned_potential = 0.0
-                if potentials is not None and p_idx < len(potentials):
-                    p_scale = self.potential_scales.get(c, self.potential_scale)
-                    learned_potential = float(potentials[p_idx, c]) * p_scale
-
-                # 3. Proactive Orbital-Drain Barrier Potential
-                drain_penalty = 0.0
-                if orbital_forecasts and e_id in orbital_forecasts:
-                    fc = orbital_forecasts[e_id]
-                    # Only apply proactive barrier if the link is uncensored (confirmed to drop within horizon)
-                    if not fc.get('censored', True):
-                        lt = fc.get('lifetime_lower_s')
-                        if lt is not None:
-                            is_ground = (a in non_transit or b in non_transit)
-                            t_guard = self.ground_acq_s if is_ground else 0.05
-                            if lt <= t_guard:
-                                # Link will drop imminently; mark unusable to prevent in-flight drop
-                                return None
-                            elif lt <= t_guard + self.drain_horizon_s:
-                                # Smooth continuous barrier as lifetime expires
-                                drain_penalty = 0.02 / max(lt - t_guard, 1e-4)
-
-                # 4. Hysteresis switching penalty to prevent route churn
-                hysteresis = 0.0
-                old_hop = self.previous_routes.get((c, a, None))
-                if old_hop is not None and old_hop != b:
-                    hysteresis = self.change_penalty_s
-
-                total_cost = prop_delay + queue_delay + learned_potential + drain_penalty + hysteresis
-                return max(total_cost, 1e-6)
-
             # Build destination trees for each destination
             for dst in observation['destinations']:
+                def edge_cost(edge, direction, a, b, dst_idx=dst):
+                    e_id = edge['id']
+                    prop_delay = edge['delay_s']
+                    cap = max(edge['capacity_bps'], 1.0)
+
+                    q_entry = queues.get((e_id, direction), {})
+                    c_bytes = q_entry.get('classes', {}).get(name, {}).get('bytes', 0)
+
+                    # 1. Base queuing delay estimate under DRR
+                    service_rate_bps = cap * w_class
+                    queue_delay = (c_bytes * 8.0) / max(service_rate_bps, 1.0)
+
+                    # 2. Learned potential perturbation
+                    p_idx = edge_index_map.get(e_id, 0)
+                    learned_potential = 0.0
+                    if potentials is not None and p_idx < len(potentials):
+                        p_scale = self.potential_scales.get(c, self.potential_scale)
+                        learned_potential = float(potentials[p_idx, c]) * p_scale
+
+                    # 3. Proactive Orbital-Drain Barrier Potential
+                    drain_penalty = 0.0
+                    if orbital_forecasts and e_id in orbital_forecasts:
+                        fc = orbital_forecasts[e_id]
+                        # Only apply proactive barrier if the link is uncensored (confirmed to drop within horizon)
+                        if not fc.get('censored', True):
+                            lt = fc.get('lifetime_lower_s')
+                            if lt is not None:
+                                is_ground = (a in non_transit or b in non_transit)
+                                t_guard = self.ground_acq_s if is_ground else 0.05
+                                if lt <= t_guard:
+                                    # Link will drop imminently; mark unusable to prevent in-flight drop
+                                    return None
+                                elif lt <= t_guard + self.drain_horizon_s:
+                                    # Smooth continuous barrier as lifetime expires
+                                    drain_penalty = 0.02 / max(lt - t_guard, 1e-4)
+
+                    # 4. Hysteresis switching penalty to prevent route churn (keyed per class, src, dst)
+                    hysteresis = 0.0
+                    old_hop = self.previous_routes.get((c, a, dst_idx))
+                    if old_hop is not None and old_hop != b:
+                        hysteresis = self.change_penalty_s
+
+                    total_cost = prop_delay + queue_delay + learned_potential + drain_penalty + hysteresis
+                    return max(total_cost, 1e-6)
+
                 # Run reverse Dijkstra from destination
                 reverse = [[] for _ in nodes]
                 for edge in links:
@@ -231,7 +231,7 @@ class NeuroSymbolicTreeDecoder:
 
                 for src, nxt in class_dst_routes.items():
                     routes_out[c, src, dst] = nxt
-                    self.previous_routes[c, src, None] = nxt
+                    self.previous_routes[c, src, dst] = nxt
 
         return routes_out
 

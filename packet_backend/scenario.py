@@ -22,7 +22,7 @@ def integer(value, name, low, high):
     return value
 
 
-def prepare(config: dict, output: Path, *, class_routing=False) -> dict:
+def prepare(config: dict, output: Path, *, class_routing=False, telemetry_v2=False) -> dict:
     """Accept explicit dynamic graphs or generate snapshots from the existing orbital model."""
     config = deepcopy(config)
     if not isinstance(config.get('record_control_details',True),bool):
@@ -167,20 +167,29 @@ def prepare(config: dict, output: Path, *, class_routing=False) -> dict:
         raise ValueError('Too many flows for per-flow destination ports')
     plan = {'duration_s': duration, 'seed': seed, 'mtu_bytes': mtu, 'ttl': ttl,
             'nodes': names, 'links': links, 'snapshots': snapshots, 'flows': flows, 'qos': qos,
-            'class_routing': class_routing, 'prediction': prediction,
+            'class_routing': class_routing, 'telemetry_v2': bool(telemetry_v2), 'prediction': prediction,
             'allow_ground_transit': config.get('allow_ground_transit', True),
             'record_control_details': config.get('record_control_details',True),
             'topology_source': 'explicit' if explicit else 'skyfield_sgp4',
             'source_scenario': config}
     weights = [qos['weights'][name] for name in CLASSES] if qos else [4, 2, 1]
     quantum = qos['quantum_bytes'] if qos else 1500
+    sched_mode = 1 if (qos and qos.get('scheduler') == 'hybrid_edf_drr') else 0
     calibrated_channel = any(v > 0 for v in (jitter_median, up_loss, down_loss)) and bool(ground_nodes)
-    magic = 'LEO5' if calibrated_channel else 'LEO4'
-    lines = [f'{magic} {len(names)} {len(links)} {len(flows)} {len(snapshots)} {duration} {seed} {mtu} {ttl} {int(qos is not None)} ' + ' '.join(map(str, [*weights, quantum, int(class_routing)]))]
-    if calibrated_channel:
+    if telemetry_v2:
+        magic = 'LEO6'
+    elif sched_mode > 0:
+        magic = 'LEO5E'
+    else:
+        magic = 'LEO5' if calibrated_channel else 'LEO4'
+    header_tail = [*weights, quantum, int(class_routing)]
+    if magic in ('LEO6', 'LEO5E'):
+        header_tail.append(sched_mode)
+    lines = [f'{magic} {len(names)} {len(links)} {len(flows)} {len(snapshots)} {duration} {seed} {mtu} {ttl} {int(qos is not None)} ' + ' '.join(map(str, header_tail))]
+    if calibrated_channel or telemetry_v2 or magic == 'LEO5E':
         for l in links:
             is_udl = (l['a'] in ground_nodes) ^ (l['b'] in ground_nodes)
-            if is_udl:
+            if calibrated_channel and is_udl:
                 loss0 = up_loss if l['a'] in ground_nodes else down_loss
                 loss1 = down_loss if l['a'] in ground_nodes else up_loss
                 j_med, j_sig, j_step = jitter_median, jitter_sigma, jitter_step
@@ -190,7 +199,12 @@ def prepare(config: dict, output: Path, *, class_routing=False) -> dict:
             lines.append(f'{l["a"]} {l["b"]} {l["capacity_bps"]} {l["queue_packets"]} {loss0:.17g} {loss1:.17g} {j_med:.17g} {j_sig:.17g} {j_step:.17g}')
     else:
         lines += [f'{l["a"]} {l["b"]} {l["capacity_bps"]} {l["queue_packets"]}' for l in links]
-    lines += [' '.join(str(f[key]) for key in ('id','src','dst','protocol','start','end','rate','size','max_bytes','class_id')) for f in flows]
+    if telemetry_v2:
+        for f in flows:
+            dl_ns = round(f['deadline_s'] * 1e9) if f.get('deadline_s') is not None else -1
+            lines.append(' '.join(str(f[key]) for key in ('id','src','dst','protocol','start','end','rate','size','max_bytes','class_id')) + f' {dl_ns}')
+    else:
+        lines += [' '.join(str(f[key]) for key in ('id','src','dst','protocol','start','end','rate','size','max_bytes','class_id')) for f in flows]
     for snap in snapshots:
         lines.append(f'{snap["time_s"]} {len(snap["links"])}')
         lines += [f'{l["id"]} {l["delay_s"]:.17g}' for l in snap['links']]

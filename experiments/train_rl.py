@@ -1,503 +1,487 @@
-"""
-Neuro-Symbolic Constrained Reinforcement Learning (NS-CRPO) Training Pipeline.
-Designed for reproducible training on local machines and Kaggle notebooks (CPU/GPU).
-
-Features:
-  - Clean formatted telemetry table tracking rewards, steps, violations, and losses
-  - Dual Lagrange multiplier adaptation for Control and Realtime QoS constraints
-  - Checkpoint saving with manifest hashing (best_model.pt & final_model.pt)
-  - Publication-quality training curve visualizations saved to disk & displayed in Kaggle
-  - Comprehensive statistical summary table analyzing training convergence
-"""
+"""NS-CRPO v2 Resumable PPO-Lagrangian Training Pipeline."""
+from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 import json
-import math
-import os
 from pathlib import Path
+import random
 import sys
 import time
-from typing import Any, Dict, List, Optional
-
+from typing import Any, Dict, List
 import numpy as np
+import yaml
 
-# ---------------------------------------------------------------------------
-# Dependency checks
-# ---------------------------------------------------------------------------
 try:
     import torch
-    import torch.nn as nn
     HAS_TORCH = True
 except ImportError as err:
     HAS_TORCH = False
     TORCH_ERR = err
 
-try:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    HAS_MATPLOTLIB = True
-except ImportError:
-    HAS_MATPLOTLIB = False
-
-# ---------------------------------------------------------------------------
-# Project imports
-# ---------------------------------------------------------------------------
 if HAS_TORCH:
+    from packet_backend.learning.constraints import ConstraintConfig
     from packet_backend.learning.env import SatelliteRoutingEnv
-    from packet_backend.learning.models import NeuroSymbolicActorCritic
-    from packet_backend.learning.ppo_lagrangian import PPOLagrangianTrainer
-    from packet_backend.learning.registry import CheckpointRegistry
+    from packet_backend.learning.graph_encoder import COMPACT_FEAT_DIM, DEFAULT_FACTOR_BASELINES
+    from packet_backend.learning.graph_models import CompactActorCritic, CorrectedMLPActorCritic, GNNActorCritic
+    from packet_backend.learning.ppo_lagrangian import PPOConfig, PPOLagrangianTrainerV2
+    from packet_backend.learning.rewards import RewardConfig
+    from packet_backend.learning.vector_env import VectorRoutingEnv
 
 
-def parse_args(argv=None):
-    parser = argparse.ArgumentParser(
-        description="Train Neuro-Symbolic Constrained RL (NS-CRPO) on LEO Satellite Routing"
-    )
-    parser.add_argument(
-        "--scenario",
-        type=str,
-        default="scenarios/phase5/normal.json",
-        help="Path to scenario JSON configuration",
-    )
-    parser.add_argument(
-        "--episodes",
-        type=int,
-        default=40,
-        help="Number of training episodes (default: 40)",
-    )
-    parser.add_argument(
-        "--update-interval",
-        type=int,
-        default=4,
-        help="Episodes between PPO policy updates (default: 4)",
-    )
-    parser.add_argument(
-        "--output-dir",
-        type=str,
-        default="runs/learning_nscrpo",
-        help="Directory to save checkpoints, manifests, history, and plots",
-    )
-    parser.add_argument(
-        "--device",
-        type=str,
-        default="auto",
-        help="Execution device: auto, cpu, or cuda (default: auto)",
-    )
-    parser.add_argument(
-        "--seed",
-        type=int,
-        default=42,
-        help="Random seed for reproducibility (default: 42)",
-    )
-    parser.add_argument(
-        "--actor-lr",
-        type=float,
-        default=3e-4,
-        help="Learning rate for actor network (default: 3e-4)",
-    )
-    parser.add_argument(
-        "--critic-lr",
-        type=float,
-        default=1e-3,
-        help="Learning rate for critic networks (default: 1e-3)",
-    )
-    parser.add_argument(
-        "--dual-lr",
-        type=float,
-        default=1.0,
-        help="Learning rate for dual multipliers (default: 1.0)",
-    )
-    parser.add_argument(
-        "--target-ctrl",
-        type=float,
-        default=0.0,
-        help="Control packet violation tolerance (default: 0.0, zero tolerance)",
-    )
-    parser.add_argument(
-        "--target-rt",
-        type=float,
-        default=0.01,
-        help="Realtime packet violation tolerance (default: 0.01)",
-    )
-    parser.add_argument(
-        "--no-plots",
-        action="store_true",
-        help="Disable automatic plot generation",
-    )
-    return parser.parse_args(argv)
-
-
-def plot_and_display_metrics(history: List[Dict[str, Any]], output_dir: Path):
-    """Generate high-resolution training visual curves and render in Kaggle/Jupyter."""
-    if not HAS_MATPLOTLIB or not history:
-        return
-
-    episodes = [h["episode"] for h in history]
-    rewards = [h["reward"] for h in history]
-    ctrl_viols = [h["ctrl_violations"] for h in history]
-    rt_viols = [h["rt_violations"] for h in history]
-    mu_ctrl = [h["mu_ctrl"] for h in history]
-    mu_rt = [h["mu_rt"] for h in history]
-    steps = [h.get("steps", 0) for h in history]
-    served_bulk_mb = [h.get("served_bulk_bytes", 0) / (1024 * 1024) for h in history]
-    rejected_bulk_mb = [h.get("rejected_bulk_bytes", 0) / (1024 * 1024) for h in history]
-
-    # Filtered loss points
-    p_losses = [(h["episode"], h["loss_policy"]) for h in history if h.get("loss_policy") is not None]
-    c_losses = [(h["episode"], h["loss_critic"]) for h in history if h.get("loss_critic") is not None]
-
-    fig, axes = plt.subplots(3, 2, figsize=(15, 13))
-    fig.suptitle(
-        "Neuro-Symbolic Constrained RL (NS-CRPO) — LEO Satellite QoS Routing",
-        fontsize=14,
-        fontweight="bold",
-        y=0.995,
-    )
-
-    # 1. Bulk Throughput Return
-    ax1 = axes[0, 0]
-    ax1.plot(episodes, rewards, color="#1f77b4", marker="o", markersize=3, alpha=0.6, label="Episode Return")
-    if len(rewards) >= 5:
-        w = min(10, max(3, len(rewards) // 4))
-        smoothed = np.convolve(rewards, np.ones(w) / w, mode="valid")
-        ax1.plot(episodes[w - 1:], smoothed, color="#d62728", linewidth=2.0, label=f"Moving Avg (w={w})")
-    ax1.set_xlabel("Episode")
-    ax1.set_ylabel("Bulk Return")
-    ax1.set_title("Primal Objective: Bulk Throughput Return", fontweight="semibold")
-    ax1.grid(True, linestyle="--", alpha=0.4)
-    ax1.legend(loc="upper left")
-
-    # 2. QoS Constraint Violations
-    ax2 = axes[0, 1]
-    ax2.plot(episodes, ctrl_viols, color="#d62728", marker="s", markersize=3, label="Control Drops")
-    ax2.plot(episodes, rt_viols, color="#ff7f0e", marker="^", markersize=3, label="Realtime Drops")
-    ax2.set_xlabel("Episode")
-    ax2.set_ylabel("Violations Count")
-    ax2.set_title("Dual Constraints: Urgent Class Drops", fontweight="semibold")
-    ax2.grid(True, linestyle="--", alpha=0.4)
-    ax2.legend(loc="upper right")
-
-    # 3. Lagrange Multipliers Convergence
-    ax3 = axes[1, 0]
-    ax3.plot(episodes, mu_ctrl, color="#d62728", linewidth=2.0, label="μ_control")
-    ax3.plot(episodes, mu_rt, color="#9467bd", linewidth=2.0, label="μ_realtime")
-    ax3.set_xlabel("Episode")
-    ax3.set_ylabel("Multiplier Value")
-    ax3.set_title("Lagrange Multipliers (Dual Variables)", fontweight="semibold")
-    ax3.grid(True, linestyle="--", alpha=0.4)
-    ax3.legend(loc="upper left")
-
-    # 4. PPO Loss Progression
-    ax4 = axes[1, 1]
-    if p_losses:
-        ax4.plot([x[0] for x in p_losses], [x[1] for x in p_losses], color="#2ca02c", marker="o", label="Policy Loss")
-    if c_losses:
-        ax4.plot([x[0] for x in c_losses], [x[1] for x in c_losses], color="#17becf", marker="x", label="Critic MSE Loss")
-    ax4.set_xlabel("Episode")
-    ax4.set_ylabel("Loss")
-    ax4.set_title("PPO-Clip & Value Losses", fontweight="semibold")
-    ax4.grid(True, linestyle="--", alpha=0.4)
-    ax4.legend(loc="upper right")
-
-    # 5. Bulk Delivered vs Dropped Volume
-    ax5 = axes[2, 0]
-    ax5.plot(episodes, served_bulk_mb, color="#2ca02c", linewidth=1.8, label="Delivered Bulk (MB)")
-    if any(m > 0 for m in rejected_bulk_mb):
-        ax5.plot(episodes, rejected_bulk_mb, color="#d62728", linewidth=1.8, label="Dropped Bulk (MB)")
-    ax5.set_xlabel("Episode")
-    ax5.set_ylabel("Megabytes (MB)")
-    ax5.set_title("Total Bulk Traffic Volume", fontweight="semibold")
-    ax5.grid(True, linestyle="--", alpha=0.4)
-    ax5.legend(loc="upper left")
-
-    # 6. Horizon Steps per Episode
-    ax6 = axes[2, 1]
-    ax6.bar(episodes, steps, color="#4b6584", alpha=0.75, width=0.6)
-    ax6.set_xlabel("Episode")
-    ax6.set_ylabel("Simulation Steps")
-    ax6.set_title("Trajectory Length per Episode", fontweight="semibold")
-    ax6.grid(True, linestyle="--", alpha=0.4, axis="y")
-
-    plt.tight_layout()
-    chart_path = output_dir / "training_curves.png"
-    fig.savefig(chart_path, dpi=160, bbox_inches="tight")
-    plt.close(fig)
-    print(f"\n[Visuals] Successfully generated and saved training curves to {chart_path}")
-
-    # Display directly in Kaggle/Jupyter notebook if running interactively
-    try:
-        from IPython.display import Image, display
-        display(Image(filename=str(chart_path)))
-    except Exception:
-        pass
-
-
-def display_performance_summary(history: List[Dict[str, Any]], best_reward: float, output_dir: Path):
-    """Print an executive benchmark table segmenting training into performance quartiles."""
-    if not history:
-        return
-
-    n = len(history)
-    rewards = [h["reward"] for h in history]
-    ctrl_v = [h["ctrl_violations"] for h in history]
-    rt_v = [h["rt_violations"] for h in history]
-    steps = [h.get("steps", 0) for h in history]
-    served_mb = [h.get("served_bulk_bytes", 0) / (1024 * 1024) for h in history]
-
-    # Divide into 4 quarters
-    q = max(1, n // 4)
-    q1 = history[:q]
-    q2 = history[q:2*q]
-    q3 = history[2*q:3*q]
-    q4 = history[3*q:]
-
-    def q_avg(quart, key):
-        if not quart:
-            return 0.0
-        return float(np.mean([item.get(key, 0.0) for item in quart]))
-
-    def q_avg_mb(quart):
-        if not quart:
-            return 0.0
-        return float(np.mean([item.get("served_bulk_bytes", 0) / (1024 * 1024) for item in quart]))
-
-    print("\n" + "=" * 88)
-    print("                      NS-CRPO TRAINING CONVERGENCE REPORT")
-    print("=" * 88)
-    print(f"{'Performance Metric':<32} | {'Q1 (Init)':>10} | {'Q2':>10} | {'Q3':>10} | {'Q4 (Final)':>10}")
-    print("-" * 88)
-    print(f"{'Average Bulk Return':<32} | {q_avg(q1, 'reward'):>10.2f} | {q_avg(q2, 'reward'):>10.2f} | {q_avg(q3, 'reward'):>10.2f} | {q_avg(q4, 'reward'):>10.2f}")
-    print(f"{'Average Control Violations':<32} | {q_avg(q1, 'ctrl_violations'):>10.2f} | {q_avg(q2, 'ctrl_violations'):>10.2f} | {q_avg(q3, 'ctrl_violations'):>10.2f} | {q_avg(q4, 'ctrl_violations'):>10.2f}")
-    print(f"{'Average Realtime Violations':<32} | {q_avg(q1, 'rt_violations'):>10.2f} | {q_avg(q2, 'rt_violations'):>10.2f} | {q_avg(q3, 'rt_violations'):>10.2f} | {q_avg(q4, 'rt_violations'):>10.2f}")
-    print(f"{'Delivered Bulk Volume (MB)':<32} | {q_avg_mb(q1):>10.2f} | {q_avg_mb(q2):>10.2f} | {q_avg_mb(q3):>10.2f} | {q_avg_mb(q4):>10.2f}")
-    print(f"{'Average Steps / Episode':<32} | {q_avg(q1, 'steps'):>10.1f} | {q_avg(q2, 'steps'):>10.1f} | {q_avg(q3, 'steps'):>10.1f} | {q_avg(q4, 'steps'):>10.1f}")
-    print("-" * 88)
-    print(f"{'Peak Bulk Return Achieved':<32} | {best_reward:>10.2f}")
-    print(f"{'Final Control Multiplier (μ_ctrl)':<32} | {history[-1]['mu_ctrl']:>10.4f}")
-    print(f"{'Final Realtime Multiplier (μ_rt)':<32} | {history[-1]['mu_rt']:>10.4f}")
-    print(f"{'Best Model Saved Path':<32} | {str(output_dir / 'best_model.pt'):>10}")
-    print("=" * 88 + "\n")
-
-
-def train(
-    scenario: str = "scenarios/phase5/normal.json",
-    episodes: int = 40,
-    update_interval: int = 4,
-    output_dir: str = "runs/learning_nscrpo",
-    device: str = "auto",
-    seed: int = 42,
-    actor_lr: float = 3e-4,
-    critic_lr: float = 1e-3,
-    dual_lr: float = 0.05,
-    target_ctrl: float = 0.02,
-    target_rt: float = 0.05,
-    no_plots: bool = False,
-):
-    """Programmatic entry point for training on Kaggle notebook or CLI."""
-    if not HAS_TORCH:
-        print(f"Error: Missing PyTorch dependencies: {TORCH_ERR}", file=sys.stderr)
-        sys.exit(1)
-
+def _seed_everything(seed: int) -> None:
+    random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
 
-    # Resolve device
-    if device == "auto":
-        exec_device = "cuda" if torch.cuda.is_available() else "cpu"
-    else:
-        exec_device = device
-    print(f"[Training] Using execution device: {exec_device}")
 
-    out_path = Path(output_dir)
-    out_path.mkdir(parents=True, exist_ok=True)
+def _select_device(device_arg: str) -> str:
+    if device_arg == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    return device_arg
 
-    scenario_file = Path(scenario)
-    if not scenario_file.exists():
-        raise FileNotFoundError(f"Scenario configuration not found: {scenario_file}")
 
-    # 1. Initialize environment
-    print(f"[Training] Bootstrapping SatelliteRoutingEnv with scenario: {scenario_file} ...")
+def _build_model(model_type: str, hidden_dim: int, init_std: float, num_edges: int = 388):
+    if model_type == "compact":
+        return CompactActorCritic(state_dim=COMPACT_FEAT_DIM, hidden_dim=hidden_dim, init_std=init_std), "compact", "CompactActorCritic"
+    if model_type == "gnn":
+        return GNNActorCritic(hidden_dim=hidden_dim, init_std=init_std), "graph", "GNNActorCritic"
+    if model_type == "corrected_mlp":
+        return CorrectedMLPActorCritic(state_dim=16100, num_edges=num_edges, hidden_dim=hidden_dim), "flat", "CorrectedMLPActorCritic"
+    raise ValueError(f"Unsupported model_type: {model_type}")
+
+
+def evaluate_frozen(
+    trainer: PPOLagrangianTrainerV2,
+    val_scenarios: List[dict],
+    eval_dir: Path,
+    *,
+    obs_mode: str,
+    use_queue_forecast: bool,
+    use_orbital_forecast: bool,
+    reward_cfg: RewardConfig,
+    constraint_cfg: ConstraintConfig,
+    factor_baselines: np.ndarray | None = None,
+    seed_base: int = 7000,
+) -> Dict[str, Any]:
+    """Run frozen deterministic validation on exact current weights."""
+    trainer.model.eval()
     env = SatelliteRoutingEnv(
-        scenario_path=scenario_file,
-        output_dir=out_path / "sim_scratch",
+        val_scenarios[0],
+        eval_dir / "val_scratch",
+        obs_mode=obs_mode,
+        use_queue_forecast=use_queue_forecast,
+        use_orbital_forecast=use_orbital_forecast,
+        reward_config=reward_cfg,
+        constraint_config=constraint_cfg,
+        factor_baselines=factor_baselines,
+        binary=None,
     )
-    init_state, info = env.reset(seed=seed)
-    state_dim = len(init_state)
-    num_edges = len(info["observation"]["links"])
-    num_flows = len(env.plan["flows"]) if hasattr(env, "plan") and env.plan else len(info["observation"].get("active_flows", []))
+    ep_rewards = []
+    ctrl_v, ctrl_r, rt_v, rt_r = 0.0, 0.0, 0.0, 0.0
+    bulk_bytes = 0.0
+    total_gen, total_deliv = 0.0, 0.0
+    total_dur_s = 0.0
+    try:
+        for i, sc in enumerate(val_scenarios):
+            obs, _ = env.reset(seed=seed_base + i, scenario_override=sc)
+            done = False
+            ep_rew = 0.0
+            while not done:
+                _, u, *_ = trainer.act(obs, deterministic=True)
+                act = 0.5 * (u + 1.0) if obs_mode == "flat" else u
+                obs, rew, _, term, trunc, info = env.step(act)
+                done = term or trunc
+                ep_rew += rew
+                bulk_bytes += info["reward_terms"]["delta_bulk_bytes"]
+            total_dur_s += float(sc.get("duration_s", 5.0))
+            ft = info.get("flow_telemetry", {})
+            for f in ft.values():
+                total_gen += f.get("udp_generated", 0)
+                total_deliv += f.get("udp_delivered", 0)
+                if f["class_id"] == 0:
+                    ctrl_v += f["late"] + f["deadline_dropped"] + f["deadline_expired"]
+                    ctrl_r += f["on_time"] + f["late"] + f["deadline_dropped"] + f["deadline_expired"]
+                elif f["class_id"] == 1:
+                    rt_v += f["late"] + f["deadline_dropped"] + f["deadline_expired"]
+                    rt_r += f["on_time"] + f["late"] + f["deadline_dropped"] + f["deadline_expired"]
+            ep_rewards.append(ep_rew)
+    finally:
+        env.close()
 
-    print(f"[Training] Environment initialized successfully:")
-    print(f"           - State Dimension : {state_dim}")
-    print(f"           - Link Topology   : {num_edges} bidirectional ISL/ground links")
-    print(f"           - Active Flows    : {num_flows} configured QoS traffic flows")
+    ctrl_miss = (ctrl_v / ctrl_r) if ctrl_r > 0 else 0.0
+    rt_miss = (rt_v / rt_r) if rt_r > 0 else 0.0
+    ctrl_rate = 1.0 - ctrl_miss
+    rt_rate = 1.0 - rt_miss
+    pdr = (total_deliv / total_gen) if total_gen > 0 else 1.0
+    bulk_kbps = (bulk_bytes * 8.0 / max(total_dur_s, 1e-6)) / 1000.0
+    pareto = 0.40 * ctrl_rate + 0.40 * rt_rate + 0.10 * min(bulk_kbps / 5500.0, 1.5) + 0.10 * pdr
+    if ctrl_rate < 0.85 or rt_rate < 0.85:
+        pareto -= 0.50
 
-    # 2. Initialize Model & PPO-Lagrangian Trainer
-    model = NeuroSymbolicActorCritic(
-        state_dim=state_dim,
-        num_edges=num_edges,
-    ).to(exec_device)
+    return {
+        "val_mean_reward": float(np.mean(ep_rewards)) if ep_rewards else 0.0,
+        "val_ctrl_miss_rate": ctrl_miss if ctrl_r > 0 else None,
+        "val_rt_miss_rate": rt_miss if rt_r > 0 else None,
+        "val_ctrl_on_time_pct": float(ctrl_rate * 100.0),
+        "val_rt_on_time_pct": float(rt_rate * 100.0),
+        "val_pdr_pct": float(pdr * 100.0),
+        "val_bulk_kbps": float(bulk_kbps),
+        "val_bulk_bytes": float(bulk_bytes),
+        "val_pareto_score": float(pareto),
+    }
 
-    total_params = sum(p.numel() for p in model.parameters())
-    print(f"           - Model Capacity  : {total_params:,} parameters")
 
-    trainer = PPOLagrangianTrainer(
-        model=model,
-        actor_lr=actor_lr,
-        critic_lr=critic_lr,
-        dual_lr=dual_lr,
-        target_ctrl_violation=target_ctrl,
-        target_rt_violation=target_rt,
-        device=exec_device,
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Train NS-CRPO v2 (resumable PPO-Lagrangian)")
+    parser.add_argument("--config", type=Path, default=None, help="Path to YAML config file")
+    parser.add_argument("--model", type=str, choices=["compact", "gnn", "corrected_mlp"], default=None)
+    parser.add_argument("--scenario", type=Path, default=None)
+    parser.add_argument("--scenario-manifest", type=Path, default=None)
+    parser.add_argument("--total-steps", type=int, default=None)
+    parser.add_argument("--episodes", type=int, default=None, help="Optional episode cap (legacy compat)")
+    parser.add_argument("--rollout-steps", type=int, default=None)
+    parser.add_argument("--workers", type=int, default=None)
+    parser.add_argument("--output-dir", type=Path, default=Path("runs/v2/run"))
+    parser.add_argument("--device", type=str, default=None)
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--resume", action="store_true", help="Resume from output-dir/resume_state.pt")
+    parser.add_argument("--eval-every", type=int, default=None)
+    parser.add_argument("--eval-episodes", type=int, default=None)
+    parser.add_argument("--patience", type=int, default=None)
+    parser.add_argument("--no-constraints", action="store_true")
+    parser.add_argument("--no-orbital", action="store_true")
+    parser.add_argument("--no-queue-forecast", action="store_true")
+    parser.add_argument("--pure-bulk", action="store_true")
+    parser.add_argument("--actor-lr", type=float, default=None)
+    parser.add_argument("--critic-lr", type=float, default=None)
+    parser.add_argument("--dual-lr", type=float, default=None)
+    parser.add_argument("--target-ctrl", type=float, default=None)
+    parser.add_argument("--target-rt", type=float, default=None)
+    return parser.parse_args(argv)
+
+
+def train(args) -> Path:
+    if not HAS_TORCH:
+        print(f"Missing PyTorch: {TORCH_ERR}", file=sys.stderr)
+        sys.exit(1)
+
+    cfg: Dict[str, Any] = {}
+    if args.config is not None:
+        cfg = yaml.safe_load(args.config.read_text()) or {}
+
+    model_type = args.model or cfg.get("model_type", "compact")
+    hidden_dim = int(cfg.get("hidden_dim", 128 if model_type == "compact" else 64))
+    init_std = float(cfg.get("init_std", 0.15))
+    use_q = False if args.no_queue_forecast else bool(cfg.get("use_queue_forecast", True))
+    use_o = False if args.no_orbital else bool(cfg.get("use_orbital_forecast", True))
+    raw_baselines = cfg.get("factor_baselines")
+    factor_baselines = (
+        DEFAULT_FACTOR_BASELINES.copy()
+        if raw_baselines is None
+        else np.asarray(raw_baselines, dtype=np.float32).reshape(3, 6)
     )
 
-    best_score = -float("inf")
-    best_reward = -float("inf")
-    history = []
-    start_wall_time = time.time()
+    scenario_path = Path(args.scenario or cfg.get("scenario", "scenarios/phase5/normal.json"))
+    total_steps = int(args.total_steps or (args.episodes * 100 if args.episodes else cfg.get("total_steps", 5000)))
+    rollout_steps = int(args.rollout_steps or cfg.get("rollout_steps", 512))
+    workers = int(args.workers or cfg.get("workers", 1))
+    seed = int(args.seed if args.seed is not None else cfg.get("seed", 42))
+    device = _select_device(args.device or cfg.get("device", "auto"))
+    eval_every = int(args.eval_every or cfg.get("eval_every_updates", 5))
+    eval_episodes = int(args.eval_episodes or cfg.get("eval_episodes", 2))
+    patience = int(args.patience if args.patience is not None else cfg.get("patience", 0))
+    scheduler_override = cfg.get("scheduler")
+    ctrl_dl_override = cfg.get("ctrl_deadline_s")
+    rt_dl_override = cfg.get("rt_deadline_s")
 
-    # 3. Training Loop Header
-    header = (
-        f"{'Ep':>4} | {'Bulk Return':>11} | {'Steps':>5} | "
-        f"{'Ctrl Viol':>9} | {'RT Viol':>7} | "
-        f"{'μ_ctrl':>8} | {'μ_rt':>8} | "
-        f"{'P.Loss':>8} | {'C.Loss':>8} | {'Bulk (MB)':>9}"
+    ppo_raw = dict(cfg.get("ppo", {}))
+    if args.actor_lr is not None:
+        ppo_raw["actor_lr"] = args.actor_lr
+    if args.critic_lr is not None:
+        ppo_raw["critic_lr"] = args.critic_lr
+    if args.dual_lr is not None:
+        ppo_raw["dual_lr"] = args.dual_lr
+    if args.target_ctrl is not None:
+        ppo_raw["target_ctrl_miss"] = args.target_ctrl
+    if args.target_rt is not None:
+        ppo_raw["target_rt_miss"] = args.target_rt
+    if args.no_constraints:
+        ppo_raw["enable_constraints"] = False
+    ppo_cfg = PPOConfig(**ppo_raw)
+
+    rew_raw = dict(cfg.get("reward", {}))
+    if args.pure_bulk:
+        rew_raw["mode"] = "pure_bulk"
+    rew_cfg = RewardConfig(**rew_raw)
+
+    cons_cfg = ConstraintConfig(
+        target_ctrl_miss=ppo_cfg.target_ctrl_miss,
+        target_rt_miss=ppo_cfg.target_rt_miss,
     )
-    print("\n" + "-" * len(header))
-    print(header)
-    print("-" * len(header))
 
-    # 4. Episode Execution
-    for ep in range(1, episodes + 1):
-        state, info = env.reset(seed=seed + ep)
-        ep_reward = 0.0
-        ep_ctrl_violations = 0
-        ep_rt_violations = 0
-        ep_served_bulk_bytes = 0
-        ep_rejected_bulk_bytes = 0
-        steps = 0
+    out_dir = Path(args.output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    _seed_everything(seed)
 
-        while True:
-            state_tensor = torch.tensor(state, dtype=torch.float32, device=exec_device).unsqueeze(0)
-            action, log_prob, v_p, c_c, c_r = model.get_action(state_tensor, deterministic=False)
+    # Load train/val scenarios
+    if args.scenario_manifest is not None:
+        manifest = json.loads(args.scenario_manifest.read_text())
+        train_scenarios = [json.loads(Path(e["path"]).read_text()) for e in manifest["splits"]["train"]]
+        val_scenarios = [json.loads(Path(e["path"]).read_text()) for e in manifest["splits"]["val"][:eval_episodes]]
+    else:
+        base_sc = json.loads(scenario_path.read_text())
+        train_scenarios = [base_sc]
+        val_scenarios = [base_sc for _ in range(eval_episodes)]
 
-            action_np = action.squeeze(0).cpu().numpy()
-            log_prob_val = float(log_prob.item())
-            vp_val = float(v_p.item())
-            cc_val = float(c_c.item())
-            cr_val = float(c_r.item())
+    for sc in train_scenarios + val_scenarios:
+        qos_d = sc.setdefault("qos", {})
+        if scheduler_override:
+            qos_d["scheduler"] = scheduler_override
+        targets_d = qos_d.setdefault("targets", {})
+        if ctrl_dl_override is not None:
+            targets_d.setdefault("CONTROL", {})["deadline_s"] = float(ctrl_dl_override)
+        if rt_dl_override is not None:
+            targets_d.setdefault("REALTIME", {})["deadline_s"] = float(rt_dl_override)
 
-            next_state, reward, costs, terminated, truncated, step_info = env.step(action_np)
+    model, obs_mode, arch_name = _build_model(model_type, hidden_dim, init_std)
+    trainer = PPOLagrangianTrainerV2(model, obs_mode=obs_mode, config=ppo_cfg, device=device)
 
-            # Accumulate experience in rollout buffer
-            trainer.buffer.states.append(state)
-            trainer.buffer.actions.append(action_np)
-            trainer.buffer.log_probs.append(log_prob_val)
-            trainer.buffer.rewards.append(reward)
-            trainer.buffer.costs_ctrl.append(costs["cost_control"])
-            trainer.buffer.costs_rt.append(costs["cost_realtime"])
-            trainer.buffer.dones.append(terminated or truncated)
-            trainer.buffer.values_primal.append(vp_val)
-            trainer.buffer.values_ctrl.append(cc_val)
-            trainer.buffer.values_rt.append(cr_val)
+    steps_done = 0
+    episodes_done = 0
+    history: List[Dict[str, Any]] = []
+    best_pareto_score = -float("inf")
+    best_feasible_score = -float("inf")
+    no_improve_evals = 0
 
-            ep_reward += reward
-            ep_ctrl_violations += int(costs["cost_control"] > 0)
-            ep_rt_violations += int(costs["cost_realtime"] > 0)
-            ep_served_bulk_bytes += step_info.get("delta_served_bulk", 0)
-            ep_rejected_bulk_bytes += step_info.get("delta_rejected_bulk", 0)
-            steps += 1
-            state = next_state
+    resume_path = out_dir / "resume_state.pt"
+    if args.resume and resume_path.exists():
+        extra = trainer.load_resume_state(resume_path)
+        steps_done = int(extra.get("steps_done", 0))
+        episodes_done = int(extra.get("episodes_done", 0))
+        best_pareto_score = float(extra.get("best_pareto_score", -float("inf")))
+        best_feasible_score = float(extra.get("best_feasible_score", -float("inf")))
+        no_improve_evals = int(extra.get("no_improve_evals", 0))
+        hist_file = out_dir / "train_history.json"
+        if hist_file.exists():
+            history = json.loads(hist_file.read_text())
+        print(f"[TrainRL] Resumed from {resume_path} at steps={steps_done}, updates={trainer.update_count}", flush=True)
 
-            if terminated or truncated:
-                break
+    resolved = {
+        "model_type": model_type,
+        "architecture": arch_name,
+        "hidden_dim": hidden_dim,
+        "obs_mode": obs_mode,
+        "use_queue_forecast": use_q,
+        "use_orbital_forecast": use_o,
+        "total_steps": total_steps,
+        "rollout_steps": rollout_steps,
+        "workers": workers,
+        "seed": seed,
+        "device": device,
+        "ppo": asdict(ppo_cfg),
+        "reward": asdict(rew_cfg),
+        "scheduler": scheduler_override or "drr",
+        "ctrl_deadline_s": ctrl_dl_override,
+        "rt_deadline_s": rt_dl_override,
+        "patience": patience,
+        "scenario": str(scenario_path),
+        "scenario_manifest": str(args.scenario_manifest) if args.scenario_manifest else None,
+    }
+    (out_dir / "resolved_config.json").write_text(json.dumps(resolved, indent=2))
 
-        # 5. Periodic PPO Update
-        loss_p, loss_c = None, None
-        if ep % update_interval == 0 and len(trainer.buffer.rewards) > 0:
+    vec = VectorRoutingEnv(
+        workers,
+        scenario_path,
+        out_dir / "workers",
+        obs_mode=obs_mode,
+        use_queue_forecast=use_q,
+        use_orbital_forecast=use_o,
+        reward_config=rew_cfg,
+        constraint_config=cons_cfg,
+        factor_baselines=factor_baselines,
+    )
+
+    try:
+        worker_obs = []
+        worker_ep_ids = [0] * workers
+        for w in range(workers):
+            sc = train_scenarios[(episodes_done + w) % len(train_scenarios)]
+            ob, _ = vec.reset_at(w, seed=seed + episodes_done + w, scenario_override=sc)
+            worker_obs.append(ob)
+            worker_ep_ids[w] = episodes_done + w
+        episodes_done += workers
+
+        t0 = time.perf_counter()
+        while steps_done < total_steps:
+            # Collect rollout_steps transitions across workers
+            while len(trainer.buffer) < rollout_steps and steps_done + len(trainer.buffer) < total_steps:
+                actions_env = []
+                step_meta = []
+                for w in range(workers):
+                    z, u, lp, vp, vc, vr, vb = trainer.act(worker_obs[w], deterministic=False)
+                    act_env = 0.5 * (u + 1.0) if obs_mode == "flat" else u
+                    actions_env.append(act_env)
+                    step_meta.append((z, lp, vp, vc, vr, vb))
+
+                results = vec.step_all(actions_env)
+                for w, (next_ob, rew, costs, term, trunc, info) in enumerate(results):
+                    z, lp, vp, vc, vr, vb = step_meta[w]
+                    if term:
+                        nvp = nvc = nvr = nvb = 0.0
+                    else:
+                        nvp, nvc, nvr, nvb = trainer.value_only(next_ob)
+
+                    trainer.buffer.add(
+                        obs=worker_obs[w],
+                        latent=z,
+                        log_prob=lp,
+                        reward=rew,
+                        cost_ctrl=costs["cost_control"],
+                        cost_rt=costs["cost_realtime"],
+                        cost_bulk=costs["cost_bulk"],
+                        dt=info["dt"],
+                        terminated=term,
+                        truncated=trunc,
+                        v_primal=vp,
+                        v_ctrl=vc,
+                        v_rt=vr,
+                        v_bulk=vb,
+                        next_v_primal=nvp,
+                        next_v_ctrl=nvc,
+                        next_v_rt=nvr,
+                        next_v_bulk=nvb,
+                        episode_id=worker_ep_ids[w],
+                        worker_id=w,
+                        ctrl_violations=costs["ctrl_violations"],
+                        ctrl_resolved=costs["ctrl_resolved"],
+                        rt_violations=costs["rt_violations"],
+                        rt_resolved=costs["rt_resolved"],
+                    )
+
+                    if term or trunc:
+                        sc = train_scenarios[episodes_done % len(train_scenarios)]
+                        next_ob, _ = vec.reset_at(w, seed=seed + episodes_done, scenario_override=sc)
+                        worker_ep_ids[w] = episodes_done
+                        episodes_done += 1
+                    worker_obs[w] = next_ob
+
+            collected = len(trainer.buffer)
+            steps_done += collected
             stats = trainer.train_step()
-            loss_p = stats.get("loss_policy")
-            loss_c = stats.get("loss_critic")
-        else:
-            stats = {
-                "mu_control": trainer.mu_ctrl,
-                "mu_realtime": trainer.mu_rt,
-            }
+            stats["steps_done"] = steps_done
+            stats["episodes_done"] = episodes_done
+            stats["elapsed_s"] = round(time.perf_counter() - t0, 2)
 
-        # 6. Record Episode Statistics
-        record = {
-            "episode": ep,
-            "reward": float(ep_reward),
-            "steps": steps,
-            "ctrl_violations": ep_ctrl_violations,
-            "rt_violations": ep_rt_violations,
-            "mu_ctrl": float(trainer.mu_ctrl),
-            "mu_rt": float(trainer.mu_rt),
-            "loss_policy": loss_p,
-            "loss_critic": loss_c,
-            "served_bulk_bytes": ep_served_bulk_bytes,
-            "rejected_bulk_bytes": ep_rejected_bulk_bytes,
-        }
-        history.append(record)
+            # Periodic frozen validation
+            if trainer.update_count % eval_every == 0 or steps_done >= total_steps:
+                val_stats = evaluate_frozen(
+                    trainer,
+                    val_scenarios,
+                    out_dir,
+                    obs_mode=obs_mode,
+                    use_queue_forecast=use_q,
+                    use_orbital_forecast=use_o,
+                    reward_cfg=rew_cfg,
+                    constraint_cfg=cons_cfg,
+                    factor_baselines=factor_baselines,
+                    seed_base=7000,
+                )
+                stats.update(val_stats)
+                ckpt_dir = out_dir / "checkpoints"
+                trainer.save_checkpoint(
+                    ckpt_dir / f"step_{steps_done:06d}.pt",
+                    architecture=arch_name,
+                    model_type=model_type,
+                    state_dim=COMPACT_FEAT_DIM if obs_mode != "flat" else 16100,
+                    hidden_dim=hidden_dim,
+                    use_queue_forecast=use_q,
+                    use_orbital_forecast=use_o,
+                    factor_baselines=factor_baselines,
+                )
+                pareto = val_stats["val_pareto_score"]
+                if pareto > best_pareto_score:
+                    best_pareto_score = pareto
+                    no_improve_evals = 0
+                    trainer.save_checkpoint(
+                        out_dir / "best_pareto.pt",
+                        architecture=arch_name,
+                        model_type=model_type,
+                        state_dim=COMPACT_FEAT_DIM if obs_mode != "flat" else 16100,
+                        hidden_dim=hidden_dim,
+                        use_queue_forecast=use_q,
+                        use_orbital_forecast=use_o,
+                        factor_baselines=factor_baselines,
+                    )
+                    (out_dir / "best_pareto_info.json").write_text(json.dumps({"step": steps_done, **val_stats}, indent=2))
+                else:
+                    no_improve_evals += 1
+                rt_miss = val_stats["val_rt_miss_rate"]
+                ctrl_miss = val_stats["val_ctrl_miss_rate"]
+                if (
+                    rt_miss is not None
+                    and ctrl_miss is not None
+                    and rt_miss <= ppo_cfg.target_rt_miss
+                    and ctrl_miss <= ppo_cfg.target_ctrl_miss
+                    and pareto > best_feasible_score
+                ):
+                    best_feasible_score = pareto
+                    trainer.save_checkpoint(
+                        out_dir / "best_feasible.pt",
+                        architecture=arch_name,
+                        model_type=model_type,
+                        state_dim=COMPACT_FEAT_DIM if obs_mode != "flat" else 16100,
+                        hidden_dim=hidden_dim,
+                        use_queue_forecast=use_q,
+                        use_orbital_forecast=use_o,
+                        factor_baselines=factor_baselines,
+                    )
 
-        # 7. Print Telemetry Row
-        lp_str = f"{loss_p:>8.4f}" if loss_p is not None else f"{'—':>8}"
-        lc_str = f"{loss_c:>8.4f}" if loss_c is not None else f"{'—':>8}"
-        bulk_mb_str = f"{ep_served_bulk_bytes / (1024 * 1024):>9.2f}"
+            history.append(stats)
+            (out_dir / "train_history.json").write_text(json.dumps(history, indent=2))
+            trainer.save_checkpoint(
+                out_dir / "last_model.pt",
+                architecture=arch_name,
+                model_type=model_type,
+                state_dim=COMPACT_FEAT_DIM if obs_mode != "flat" else 16100,
+                hidden_dim=hidden_dim,
+                use_queue_forecast=use_q,
+                use_orbital_forecast=use_o,
+                factor_baselines=factor_baselines,
+            )
+            trainer.save_resume_state(
+                resume_path,
+                extra={
+                    "steps_done": steps_done,
+                    "episodes_done": episodes_done,
+                    "best_pareto_score": best_pareto_score,
+                    "best_feasible_score": best_feasible_score,
+                    "no_improve_evals": no_improve_evals,
+                },
+            )
+            print(
+                f"[TrainRL] Upd {stats['update']:3d} | Steps {steps_done:6d}/{total_steps} | "
+                f"Rew {stats['mean_step_reward']:+.3f} | KL {stats['approx_kl']:.4f} | "
+                f"mu_C {stats['mu_control']:.3f} mu_R {stats['mu_realtime']:.3f} | "
+                f"val_ctrl {stats.get('val_ctrl_on_time_pct', float('nan')):.1f}% "
+                f"val_rt {stats.get('val_rt_on_time_pct', float('nan')):.1f}% "
+                f"pareto {stats.get('val_pareto_score', float('nan')):.3f}",
+                flush=True,
+            )
+            if patience > 0 and no_improve_evals >= patience:
+                print(f"[TrainRL] Early stopping triggered after {no_improve_evals} evals without Pareto improvement.", flush=True)
+                break
+    finally:
+        vec.close()
 
-        print(
-            f"{ep:>4} | {ep_reward:>11.2f} | {steps:>5} | "
-            f"{ep_ctrl_violations:>9} | {ep_rt_violations:>7} | "
-            f"{trainer.mu_ctrl:>8.4f} | {trainer.mu_rt:>8.4f} | "
-            f"{lp_str} | {lc_str} | {bulk_mb_str}"
-        )
-
-        # 8. Checkpoint Best Performing Model (Lagrangian-constrained QoS objective)
-        constrained_score = ep_reward - (10.0 * ep_ctrl_violations) - (5.0 * ep_rt_violations)
-        if constrained_score > best_score:
-            best_score = constrained_score
-            best_reward = ep_reward
-            trainer.save_checkpoint(out_path / "best_model.pt", scenario_tag=scenario_file.stem)
-
-    # 9. Final Checkpoint and Artifacts
-    trainer.save_checkpoint(out_path / "final_model.pt", scenario_file.stem)
-    history_file = out_path / "train_history.json"
-    history_file.write_text(json.dumps(history, indent=2))
-
-    total_duration = time.time() - start_wall_time
-    print("-" * len(header))
-    print(f"[Training] Completed {episodes} episodes in {total_duration:.1f} seconds.")
-    print(f"[Training] Checkpoints successfully registered in: {out_path}")
-    print(f"[Training] History logs exported to: {history_file}")
-
-    # 10. Summary and Plots
-    display_performance_summary(history, best_reward, out_path)
-
-    if not no_plots:
-        plot_and_display_metrics(history, out_path)
-
-    env.close()
-    return history
+    return out_dir / "last_model.pt"
 
 
-def main():
-    args = parse_args()
-    train(
-        scenario=args.scenario,
-        episodes=args.episodes,
-        update_interval=args.update_interval,
-        output_dir=args.output_dir,
-        device=args.device,
-        seed=args.seed,
-        actor_lr=args.actor_lr,
-        critic_lr=args.critic_lr,
-        dual_lr=args.dual_lr,
-        target_ctrl=args.target_ctrl,
-        target_rt=args.target_rt,
-        no_plots=args.no_plots,
-    )
+def main(argv=None):
+    args = parse_args(argv)
+    train(args)
 
 
 if __name__ == "__main__":

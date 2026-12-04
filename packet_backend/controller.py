@@ -69,9 +69,21 @@ def resolve_policy(policy, plan=None, output=None):
                                         source['links'], source['ground_stations'], plan['prediction'],
                                         orbital_start_s=source.get('orbital_start_s',0), topology_step_s=source['step_s'])
         return PredictivePolicy(policy, plan['prediction'], orbital)
-    if policy == 'simpler_rl':
+    if policy in ('simpler_rl', 'linear_heuristic'):
         from packet_backend.learning.simpler_rl import SimplerRLPolicy
         return SimplerRLPolicy()
+    if policy.startswith('linear_q:'):
+        _, weight_file = policy.split(':', 1)
+        from packet_backend.learning.simpler_rl import LinearQPolicy
+        from packet_backend.prediction import OrbitalForecaster
+        orbital = None
+        if plan and plan.get('topology_source') == 'skyfield_sgp4':
+            from constellation.omm import get_satellite_data
+            source = plan['source_scenario']
+            orbital = OrbitalForecaster(get_satellite_data(csv_file=output/'constellation.csv'), source['epoch'],
+                                        source['links'], source['ground_stations'], plan['prediction'],
+                                        orbital_start_s=source.get('orbital_start_s',0), topology_step_s=source['step_s'])
+        return LinearQPolicy(weight_file=weight_file, orbital_forecaster=orbital, prediction_config=plan.get('prediction', {}) if plan else {})
     if policy.startswith('learned:') or policy.startswith('ns_crpo:') or policy == 'ns_crpo':
         if ':' in policy:
             name, checkpoint = policy.split(':', 1)
@@ -92,13 +104,71 @@ def resolve_policy(policy, plan=None, output=None):
     return POLICIES[policy]
 
 
-def validate_routes(routes: dict, observation: dict) -> None:
+def validate_demand_reachability(routes: dict, observation: dict) -> dict:
+    """Verify every physically reachable active demand (and TCP reverse ACK) has a valid path.
+
+    Returns a summary dict with 'reachable_demands', 'disconnected_demands', and 'omitted_reachable'.
+    Raises ValueError if any reachable active demand is omitted or broken when strict.
+    """
+    non_transit = set(observation.get('non_transit_nodes', []))
+    adj = {i: [] for i in range(len(observation['nodes']))}
+    for edge in observation['links']:
+        adj[edge['a']].append(edge['b'])
+        adj[edge['b']].append(edge['a'])
+
+    def is_reachable(src: int, dst: int) -> bool:
+        if src == dst:
+            return True
+        visited = {src}
+        stack = [src]
+        while stack:
+            u = stack.pop()
+            for v in adj[u]:
+                if v == dst:
+                    return True
+                if v not in visited and v not in non_transit:
+                    visited.add(v)
+                    stack.append(v)
+        return False
+
+    is_class = any(len(key) == 3 for key in routes)
+    demands = []
+    for f in observation.get('active_flows', []):
+        c = f['class_id'] if is_class else None
+        demands.append((c, f['src'], f['dst']))
+        if f.get('protocol') == 'tcp':
+            demands.append((c, f['dst'], f['src']))
+
+    reachable = 0
+    disconnected = 0
+    omitted_reachable = []
+    for c, src, dst in set(demands):
+        if not is_reachable(src, dst):
+            disconnected += 1
+            continue
+        reachable += 1
+        key = (c, src, dst) if is_class else (src, dst)
+        if key not in routes:
+            omitted_reachable.append(key)
+
+    return {
+        'reachable_demands': reachable,
+        'disconnected_demands': disconnected,
+        'omitted_reachable': omitted_reachable,
+    }
+
+
+def validate_routes(routes: dict, observation: dict, *, require_demands: bool = False) -> None:
     """Reject unavailable edges, duplicate/unknown endpoints, dead ends and cycles."""
     if any(len(key)==3 for key in routes):
         if any(len(key)!=3 or key[0] not in (0,1,2) for key in routes):
             raise ValueError('Invalid or mixed class routing keys')
         for c in range(3):
-            validate_routes({(src,dst):nxt for (kind,src,dst),nxt in routes.items() if kind==c}, observation)
+            validate_routes({(src,dst):nxt for (kind,src,dst),nxt in routes.items() if kind==c}, observation, require_demands=False)
+        if require_demands:
+            reach = validate_demand_reachability(routes, observation)
+            if reach['omitted_reachable']:
+                raise ValueError(f"Policy omitted reachable active demands: {reach['omitted_reachable'][:5]}")
         return
     edges = {frozenset((edge['a'], edge['b'])) for edge in observation['links']}
     nodes = set(range(len(observation['nodes'])))
@@ -118,6 +188,10 @@ def validate_routes(routes: dict, observation: dict) -> None:
             if (current, dst) not in routes:
                 raise ValueError('Policy created a forwarding dead end')
             current = routes[current, dst]
+    if require_demands:
+        reach = validate_demand_reachability(routes, observation)
+        if reach['omitted_reachable']:
+            raise ValueError(f"Policy omitted reachable active demands: {reach['omitted_reachable'][:5]}")
 
 
 def execute(binary: Path, plan: dict, output: Path, policy=shortest_routes, timeout_s=120, observer=None) -> dict:

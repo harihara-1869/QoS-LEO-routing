@@ -35,10 +35,13 @@ public:
   }
   std::function<void(uint32_t, uint32_t)> changed;
   std::array<uint64_t,3> arrived{0,0,0}, served{0,0,0}, rejected{0,0,0};
-  void Configure(uint32_t total, const std::array<uint32_t,3>& weights, uint32_t baseQuantum) {
+  void Configure(uint32_t total, const std::array<uint32_t,3>& weights, uint32_t baseQuantum, uint32_t mode = 0) {
     SetMaxSize(QueueSize(std::to_string(total)+"p"));
     limit = {total/3,total/3,total-2*(total/3)};
     for (uint32_t c=0;c<3;++c) quantum[c] = uint64_t(baseQuantum)*weights[c];
+    schedulerMode = mode;
+    bulkGuardBytes = uint64_t(baseQuantum) * 3;
+    bulkUrgentBytes = 0;
   }
   uint32_t ClassPackets(uint32_t c) const { return heads[c].size(); }
   uint32_t ClassBytes(uint32_t c) const { return bytes[c]; }
@@ -48,7 +51,7 @@ public:
     arrived[c]+=packet->GetSize();
     if (heads[c].size()>=limit[c]) { rejected[c]+=packet->GetSize(); DropBeforeEnqueue(packet); return false; }
     Iterator inserted;
-    if (!DoEnqueue(GetContainer().end(),packet,inserted)) return false;
+    if (!DoEnqueue(GetContainer().end(),packet,inserted)) { rejected[c]+=packet->GetSize(); return false; }
     heads[c].push_back(inserted); bytes[c]+=packet->GetSize();
     Notify(c);
     return true;
@@ -66,9 +69,17 @@ private:
   std::array<uint64_t,3> deficit{0,0,0}, quantum{6000,3000,1500};
   uint32_t cursor=0;
   bool newVisit=true;
+  uint32_t schedulerMode=0;
+  uint64_t bulkGuardBytes=4500, bulkUrgentBytes=0;
   void Notify(uint32_t c) { if(changed) changed(c,heads[c].size()); }
   int Select(std::array<uint64_t,3>& d, uint32_t& c, bool& visit) const {
     if (IsEmpty()) return -1;
+    if (schedulerMode == 1) {
+      if (!heads[2].empty() && bulkUrgentBytes >= bulkGuardBytes) return 2;
+      if (!heads[0].empty()) return 0;
+      if (!heads[1].empty()) return 1;
+      return 2;
+    }
     for (;;) {
       if (heads[c].empty()) d[c]=0;
       else {
@@ -86,12 +97,17 @@ private:
     int c=Select(deficit,cursor,newVisit);
     if(c<0) return nullptr;
     auto position=heads[c].front(); heads[c].pop_front();
-    bytes[c]-=(*position)->GetSize();
-    if(!drop) served[c]+=(*position)->GetSize();
+    uint32_t pktSize = (*position)->GetSize();
+    bytes[c]-=pktSize;
+    if(!drop) served[c]+=pktSize;
+    if(schedulerMode == 1 && !drop) {
+      if (c == 2 || heads[2].empty()) bulkUrgentBytes = 0;
+      else bulkUrgentBytes += pktSize;
+    }
     auto packet=drop ? DoRemove(position) : DoDequeue(position);
     Notify(c);
     if(heads[c].empty()) { deficit[c]=0; cursor=(c+1)%3; newVisit=true; }
-    if(IsEmpty()) { deficit={0,0,0}; cursor=0; newVisit=true; }
+    if(IsEmpty()) { deficit={0,0,0}; cursor=0; newVisit=true; bulkUrgentBytes=0; }
     return packet;
   }
 };

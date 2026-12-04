@@ -60,15 +60,21 @@ class QueueForecaster:
             edge = edges[key[0]]
             previous = self.history.get(key)
             elapsed = now - previous['time_s'] if previous else 0
-            arrivals, services = {}, {}
-            for name in CLASSES:
-                current = queue['classes'][name]
-                if elapsed > 0:
-                    old = previous['classes'][name]
-                    arrivals[name] = alpha * max(0, current['arrived_bytes']-old['arrived_bytes'])/elapsed + (1-alpha)*previous['arrivals'][name]
-                    services[name] = alpha * max(0, current['served_bytes']-old['served_bytes'])/elapsed + (1-alpha)*previous['services'][name]
-                else:
-                    arrivals[name] = services[name] = 0.0
+            if previous is not None and abs(elapsed) <= 1e-12:
+                arrivals = dict(previous['arrivals'])
+                services = dict(previous['services'])
+                is_warmup = previous.get('warmup', True)
+            else:
+                arrivals, services = {}, {}
+                for name in CLASSES:
+                    current = queue['classes'][name]
+                    if elapsed > 0:
+                        old = previous['classes'][name]
+                        arrivals[name] = alpha * max(0, current['arrived_bytes']-old['arrived_bytes'])/elapsed + (1-alpha)*previous['arrivals'][name]
+                        services[name] = alpha * max(0, current['served_bytes']-old['served_bytes'])/elapsed + (1-alpha)*previous['services'][name]
+                    else:
+                        arrivals[name] = services[name] = 0.0
+                is_warmup = elapsed <= 0
             active = [name for name in CLASSES if queue['classes'][name]['bytes'] or arrivals[name] > 0]
             capacity = edge['capacity_bps']/8
             active_weight = sum(weights[name] for name in active) or sum(weights.values())
@@ -83,7 +89,7 @@ class QueueForecaster:
                 buffer_bound = slots*(observation['mtu_bytes']+2)
                 raw = current['bytes'] + (arrivals[name]-expected[name])*horizon
                 # Warm-up uses persistence; an idle measured service rate is not capacity.
-                predicted = min(buffer_bound, max(0.0, raw)) if elapsed > 0 else float(current['bytes'])
+                predicted = min(buffer_bound, max(0.0, raw)) if not is_warmup else float(current['bytes'])
                 forecasts[name] = {
                     'current_bytes': current['bytes'], 'predicted_bytes': predicted,
                     'arrival_bytes_s': arrivals[name], 'measured_service_bytes_s': services[name],
@@ -92,9 +98,9 @@ class QueueForecaster:
                     'overflow_pressure_bytes': max(0.0, raw-buffer_bound),
                 }
             result.append({'link_id': key[0], 'direction': key[1], 'at_s': now+horizon,
-                           'warmup': elapsed <= 0, 'classes': forecasts})
+                           'warmup': is_warmup, 'classes': forecasts})
             self.history[key] = {'time_s': now, 'classes': deepcopy(queue['classes']),
-                                 'arrivals': arrivals, 'services': services}
+                                 'arrivals': arrivals, 'services': services, 'warmup': is_warmup}
         return result
 
 

@@ -8,7 +8,7 @@ DEFAULTS = {
     'weights': {'CONTROL': 4, 'REALTIME': 2, 'BULK': 1},
     'quantum_bytes': 1500,
     'targets': {
-        'CONTROL': {'deadline_s': 0.05},
+        'CONTROL': {'deadline_s': 0.075},
         'REALTIME': {'deadline_s': 0.1},
         'BULK': {'min_goodput_bps': 20000, 'starvation_s': 0.25},
     },
@@ -40,8 +40,8 @@ def normalize(config):
                 qos['targets'][name].update(fields)
         else:
             qos[key] = deepcopy(value)
-    if qos['scheduler'] != 'drr':
-        raise ValueError('Phase 3 supports the drr scheduler')
+    if qos['scheduler'] not in ('drr', 'hybrid_edf_drr'):
+        raise ValueError('Supported schedulers are drr and hybrid_edf_drr')
     if not isinstance(qos['weights'], dict) or set(qos['weights']) != set(CLASSES):
         raise ValueError('All three class weights are required')
     for name, weight in qos['weights'].items():

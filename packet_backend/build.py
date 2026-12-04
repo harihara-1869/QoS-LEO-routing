@@ -3,9 +3,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '3.44.post0'
@@ -35,22 +37,30 @@ def build_engine(ns3_python: str | None = None) -> Path:
     compiler_version = subprocess.run([compiler, '--version'], capture_output=True, text=True, check=True).stdout
     inputs = source.read_bytes() + Path(__file__).read_bytes()
     inputs += b''.join(p.read_bytes() for p in sorted(source.parent.glob('*.h')))
-    key = hashlib.sha256(inputs + str(nsroot).encode() + compiler_version.encode()).hexdigest()[:16]
+    abi_tag = f'{VERSION}:{platform.machine()}:{sys.version_info[0]}.{sys.version_info[1]}'
+    key = hashlib.sha256(inputs + str(nsroot).encode() + compiler_version.encode() + abi_tag.encode()).hexdigest()[:16]
     directory = ROOT / 'runs/build' / key
     binary = directory / 'leo-ns3'
-    if binary.exists():
+    if binary.exists() and binary.stat().st_size > 0 and os.access(binary, os.X_OK):
         return binary
     directory.mkdir(parents=True, exist_ok=True)
-    command = [compiler, '-std=c++20', '-O2', '-Wall', '-Wextra', str(source), '-o', str(binary),
+    tmp_binary = directory / f'leo-ns3.tmp.{os.getpid()}'
+    command = [compiler, '-std=c++20', '-O2', '-Wall', '-Wextra', str(source), '-o', str(tmp_binary),
                '-isystem', str(nsroot / 'include'), '-L', str(lib), f'-Wl,-rpath,{lib}', f'-Wl,-rpath-link,{lib}']
     command += [f'-l:libns3.44-{module}.so' for module in
                 ('applications', 'point-to-point', 'internet', 'traffic-control', 'network', 'core')]
     result = subprocess.run(command, capture_output=True, text=True)
     (directory / 'build.log').write_text(result.stdout + result.stderr)
-    (directory / 'build.json').write_text(json.dumps({'command': command, 'compiler': compiler_version, **info}, indent=2))
+    (directory / 'build.json').write_text(json.dumps({'command': command, 'compiler': compiler_version, 'abi': abi_tag, **info}, indent=2))
     if result.returncode:
-        binary.unlink(missing_ok=True)
+        tmp_binary.unlink(missing_ok=True)
         raise RuntimeError(f'Engine compilation failed; see {directory / "build.log"}')
+    # Verify the compiled binary is runnable before atomic promotion.
+    probe = subprocess.run([str(tmp_binary), '--check-reno'], capture_output=True, text=True)
+    if probe.returncode != 0:
+        tmp_binary.unlink(missing_ok=True)
+        raise RuntimeError(f'Engine binary self-check failed: {probe.stderr}')
+    os.replace(tmp_binary, binary)
     return binary
 
 
