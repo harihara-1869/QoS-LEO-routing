@@ -1,19 +1,25 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "calibration_name": "LENS Victoria -> Seattle (sttlwax1) Starlink rev3_proto2",
   "source_split": "calibration.csv",
   "source_sha256": "80a9eec0ffa107afc83565511ab1c6d9c8117f5f4449a92201a7943b2845a538",
   "sample_count": 36000,
+  "loss_semantics": {
+    "empirical": "uplink/downlink are per-probe marginal loss probabilities (one crossing each per IRTT probe)",
+    "simulated": "ground_uplink_loss_rate/ground_downlink_loss_rate apply per UDL direction; loss_rate_pct is the mean of forward and return leg loss",
+    "matched_denominator": "simulated loss_rate_pct vs empirical lost_probes/total",
+    "removed": "the v1.0.0 / 2.0 divisor and pair-loss denominator"
+  },
   "observable_parameters": {
     "ground_acquisition_s": 0.079,
     "ground_hysteresis_deg": 0.5,
     "ground_min_dwell_s": 0.5,
     "ground_access_delay_s": 0.001112,
-    "ground_jitter_median_s": 0.001967,
-    "ground_jitter_sigma": 0.9,
+    "ground_jitter_median_s": 0.001845,
+    "ground_jitter_sigma": 0.891,
     "ground_jitter_step_s": 0.02,
-    "ground_uplink_loss_rate": 0.000431,
-    "ground_downlink_loss_rate": 0.00125,
+    "ground_uplink_loss_rate": 0.000861,
+    "ground_downlink_loss_rate": 0.0025,
     "empirical_rtt_ms": {
       "count": 35879,
       "min_ms": 13.944,
@@ -26,7 +32,30 @@
       "mean_ms": 26.619,
       "stddev_ms": 9.699
     },
+    "robust_fit_target_rtt_ms": {
+      "count": 35879,
+      "min_ms": 13.944,
+      "p25_ms": 20.65,
+      "median_ms": 24.844,
+      "p75_ms": 29.524,
+      "p95_ms": 41.305,
+      "p99_ms": 53.935,
+      "max_ms": 146.927,
+      "mean_ms": 26.847,
+      "stddev_ms": 9.699
+    },
+    "robust_block_statistics": {
+      "block_s": 60.0,
+      "block_count": 7,
+      "min_ms": 13.944,
+      "median_ms": 24.844,
+      "p95_ms": 41.305,
+      "p99_ms": 53.935,
+      "mean_ms": 26.847
+    },
     "empirical_loss_rate_pct": 0.3361,
+    "empirical_uplink_loss_rate_pct": 0.0861,
+    "empirical_downlink_loss_rate_pct": 0.25,
     "uncalibrated_sim_rtt_ms": {
       "min_ms": 9.498,
       "p25_ms": 9.729,
@@ -39,16 +68,17 @@
       "stddev_ms": 0.15
     },
     "calibrated_fit_sim_rtt_ms": {
-      "min_ms": 15.364,
-      "p25_ms": 19.892,
-      "median_ms": 23.53,
-      "p75_ms": 28.915,
-      "p95_ms": 43.81,
-      "p99_ms": 66.303,
-      "max_ms": 138.257,
-      "mean_ms": 26.175,
-      "stddev_ms": 10.223
-    }
+      "min_ms": 15.312,
+      "p25_ms": 19.568,
+      "median_ms": 22.914,
+      "p75_ms": 27.753,
+      "p95_ms": 41.41,
+      "p99_ms": 61.116,
+      "max_ms": 126.803,
+      "mean_ms": 25.296,
+      "stddev_ms": 9.268
+    },
+    "calibrated_fit_sim_loss_rate_pct": 0.3093
   },
   "simulation_overrides": {
     "links": {
@@ -56,11 +86,11 @@
       "ground_hysteresis_deg": 0.5,
       "ground_min_dwell_s": 0.5,
       "ground_access_delay_s": 0.001112,
-      "ground_jitter_median_s": 0.001967,
-      "ground_jitter_sigma": 0.9,
+      "ground_jitter_median_s": 0.001845,
+      "ground_jitter_sigma": 0.891,
       "ground_jitter_step_s": 0.02,
-      "ground_uplink_loss_rate": 0.000431,
-      "ground_downlink_loss_rate": 0.00125
+      "ground_uplink_loss_rate": 0.000861,
+      "ground_downlink_loss_rate": 0.0025
     }
   },
   "architectural_limits": [
@@ -73,7 +103,12 @@
     "split_file": "validation.csv",
     "split_sha256": "92c455cbfb65f62db32355df5487a4a9770bac01a938d3159d62e861f58655a4",
     "empirical_sample_count": 12000,
-    "simulated_probe_pairs": 2440,
+    "simulated_probe_pairs": 7320,
+    "seeds": [
+      202,
+      203,
+      204
+    ],
     "empirical_rtt_ms": {
       "count": 11979,
       "min_ms": 14.798,
@@ -87,10 +122,15 @@
       "stddev_ms": 8.528
     },
     "empirical_loss_rate_pct": 0.175,
+    "empirical_uplink_loss_rate_pct": 0.0333,
+    "empirical_downlink_loss_rate_pct": 0.1417,
     "uncalibrated_sim": {
-      "pair_count": 2440,
-      "delivered_pairs": 2440,
+      "pair_count": 7320,
+      "delivered_pairs": 7320,
       "loss_rate_pct": 0.0,
+      "forward_leg_loss_rate_pct": 0.0,
+      "return_leg_loss_rate_pct": 0.0,
+      "pair_loss_rate_pct": 0.0,
       "uplink_loss_rate_pct": 0.0,
       "downlink_loss_rate_pct": 0.0,
       "rtt_ms": {
@@ -99,45 +139,207 @@
         "median_ms": 8.418,
         "p75_ms": 8.443,
         "p95_ms": 8.498,
-        "p99_ms": 8.511,
+        "p99_ms": 8.513,
         "max_ms": 8.513,
         "mean_ms": 8.429,
         "stddev_ms": 0.031
-      }
+      },
+      "seeds": [
+        202,
+        203,
+        204
+      ],
+      "per_seed": [
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2440,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 8.399,
+            "p25_ms": 8.404,
+            "median_ms": 8.418,
+            "p75_ms": 8.443,
+            "p95_ms": 8.498,
+            "p99_ms": 8.511,
+            "max_ms": 8.513,
+            "mean_ms": 8.429,
+            "stddev_ms": 0.031
+          }
+        },
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2440,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 8.399,
+            "p25_ms": 8.404,
+            "median_ms": 8.418,
+            "p75_ms": 8.443,
+            "p95_ms": 8.498,
+            "p99_ms": 8.511,
+            "max_ms": 8.513,
+            "mean_ms": 8.429,
+            "stddev_ms": 0.031
+          }
+        },
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2440,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 8.399,
+            "p25_ms": 8.404,
+            "median_ms": 8.418,
+            "p75_ms": 8.443,
+            "p95_ms": 8.498,
+            "p99_ms": 8.511,
+            "max_ms": 8.513,
+            "mean_ms": 8.429,
+            "stddev_ms": 0.031
+          }
+        }
+      ]
     },
     "calibrated_sim": {
-      "pair_count": 2440,
-      "delivered_pairs": 2429,
-      "loss_rate_pct": 0.4508,
-      "uplink_loss_rate_pct": 0.2459,
-      "downlink_loss_rate_pct": 0.2049,
+      "pair_count": 7320,
+      "delivered_pairs": 7263,
+      "loss_rate_pct": 0.3893,
+      "forward_leg_loss_rate_pct": 0.4372,
+      "return_leg_loss_rate_pct": 0.3415,
+      "pair_loss_rate_pct": 0.7787,
+      "uplink_loss_rate_pct": 0.4372,
+      "downlink_loss_rate_pct": 0.3415,
       "rtt_ms": {
-        "min_ms": 14.296,
-        "p25_ms": 18.856,
-        "median_ms": 22.039,
-        "p75_ms": 28.115,
-        "p95_ms": 42.296,
-        "p99_ms": 57.839,
-        "max_ms": 81.078,
-        "mean_ms": 24.853,
-        "stddev_ms": 8.916
-      }
+        "min_ms": 13.677,
+        "p25_ms": 18.448,
+        "median_ms": 21.447,
+        "p75_ms": 27.015,
+        "p95_ms": 39.864,
+        "p99_ms": 55.358,
+        "max_ms": 88.812,
+        "mean_ms": 23.977,
+        "stddev_ms": 8.337
+      },
+      "seeds": [
+        202,
+        203,
+        204
+      ],
+      "per_seed": [
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2423,
+          "loss_rate_pct": 0.3484,
+          "forward_leg_loss_rate_pct": 0.3689,
+          "return_leg_loss_rate_pct": 0.3279,
+          "pair_loss_rate_pct": 0.6967,
+          "uplink_loss_rate_pct": 0.3689,
+          "downlink_loss_rate_pct": 0.3279,
+          "rtt_ms": {
+            "min_ms": 14.227,
+            "p25_ms": 18.5,
+            "median_ms": 21.446,
+            "p75_ms": 27.037,
+            "p95_ms": 40.039,
+            "p99_ms": 54.453,
+            "max_ms": 75.193,
+            "mean_ms": 24.028,
+            "stddev_ms": 8.214
+          }
+        },
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2425,
+          "loss_rate_pct": 0.3074,
+          "forward_leg_loss_rate_pct": 0.4508,
+          "return_leg_loss_rate_pct": 0.1639,
+          "pair_loss_rate_pct": 0.6148,
+          "uplink_loss_rate_pct": 0.4508,
+          "downlink_loss_rate_pct": 0.1639,
+          "rtt_ms": {
+            "min_ms": 14.11,
+            "p25_ms": 18.486,
+            "median_ms": 21.474,
+            "p75_ms": 27.209,
+            "p95_ms": 39.572,
+            "p99_ms": 56.391,
+            "max_ms": 87.91,
+            "mean_ms": 24.018,
+            "stddev_ms": 8.321
+          }
+        },
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2415,
+          "loss_rate_pct": 0.5123,
+          "forward_leg_loss_rate_pct": 0.4918,
+          "return_leg_loss_rate_pct": 0.5328,
+          "pair_loss_rate_pct": 1.0246,
+          "uplink_loss_rate_pct": 0.4918,
+          "downlink_loss_rate_pct": 0.5328,
+          "rtt_ms": {
+            "min_ms": 13.677,
+            "p25_ms": 18.374,
+            "median_ms": 21.441,
+            "p75_ms": 26.788,
+            "p95_ms": 39.872,
+            "p99_ms": 56.111,
+            "max_ms": 88.812,
+            "mean_ms": 23.886,
+            "stddev_ms": 8.475
+          }
+        }
+      ]
     },
     "uncalibrated_errors": {
       "min_rtt_error_ms": 6.399,
       "median_rtt_error_ms": 15.173,
       "p95_rtt_error_ms": 29.619,
-      "p99_rtt_error_ms": 46.329,
+      "p99_rtt_error_ms": 46.327,
       "mean_rtt_error_ms": 16.912,
       "loss_rate_error_pct": 0.175
     },
     "calibrated_errors": {
-      "min_rtt_error_ms": 0.502,
-      "median_rtt_error_ms": 1.552,
-      "p95_rtt_error_ms": 4.179,
-      "p99_rtt_error_ms": 2.999,
-      "mean_rtt_error_ms": 0.488,
-      "loss_rate_error_pct": 0.2758
+      "min_rtt_error_ms": 1.121,
+      "median_rtt_error_ms": 2.144,
+      "p95_rtt_error_ms": 1.747,
+      "p99_rtt_error_ms": 0.518,
+      "mean_rtt_error_ms": 1.364,
+      "loss_rate_error_pct": 0.2143
+    },
+    "validation_gate": {
+      "thresholds": {
+        "min_rtt_error_ms": 3.0,
+        "median_rtt_error_ms": 3.0,
+        "p95_rtt_error_ms": 6.0,
+        "p99_rtt_error_ms": 8.5,
+        "mean_rtt_error_ms": 3.0,
+        "loss_rate_error_pct": 0.5
+      },
+      "checks": {
+        "min_rtt_error_ms": true,
+        "median_rtt_error_ms": true,
+        "p95_rtt_error_ms": true,
+        "p99_rtt_error_ms": true,
+        "mean_rtt_error_ms": true,
+        "loss_rate_error_pct": true
+      },
+      "passed": true
     },
     "validation_passed": true
   },
@@ -145,7 +347,12 @@
     "split_file": "test.csv",
     "split_sha256": "16a3ce27690a6d1a429bea4cab10278a461235acfbf4f76233169d7080fa5a9a",
     "empirical_sample_count": 12000,
-    "simulated_probe_pairs": 2440,
+    "simulated_probe_pairs": 7320,
+    "seeds": [
+      202,
+      203,
+      204
+    ],
     "empirical_rtt_ms": {
       "count": 11938,
       "min_ms": 15.455,
@@ -159,10 +366,15 @@
       "stddev_ms": 7.848
     },
     "empirical_loss_rate_pct": 0.5167,
+    "empirical_uplink_loss_rate_pct": 0.025,
+    "empirical_downlink_loss_rate_pct": 0.4917,
     "uncalibrated_sim": {
-      "pair_count": 2440,
-      "delivered_pairs": 2440,
+      "pair_count": 7320,
+      "delivered_pairs": 7320,
       "loss_rate_pct": 0.0,
+      "forward_leg_loss_rate_pct": 0.0,
+      "return_leg_loss_rate_pct": 0.0,
+      "pair_loss_rate_pct": 0.0,
       "uplink_loss_rate_pct": 0.0,
       "downlink_loss_rate_pct": 0.0,
       "rtt_ms": {
@@ -175,25 +387,168 @@
         "max_ms": 10.476,
         "mean_ms": 10.375,
         "stddev_ms": 0.039
-      }
+      },
+      "seeds": [
+        202,
+        203,
+        204
+      ],
+      "per_seed": [
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2440,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 10.34,
+            "p25_ms": 10.344,
+            "median_ms": 10.356,
+            "p75_ms": 10.401,
+            "p95_ms": 10.458,
+            "p99_ms": 10.472,
+            "max_ms": 10.476,
+            "mean_ms": 10.375,
+            "stddev_ms": 0.039
+          }
+        },
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2440,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 10.34,
+            "p25_ms": 10.344,
+            "median_ms": 10.356,
+            "p75_ms": 10.401,
+            "p95_ms": 10.458,
+            "p99_ms": 10.472,
+            "max_ms": 10.476,
+            "mean_ms": 10.375,
+            "stddev_ms": 0.039
+          }
+        },
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2440,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 10.34,
+            "p25_ms": 10.344,
+            "median_ms": 10.356,
+            "p75_ms": 10.401,
+            "p95_ms": 10.458,
+            "p99_ms": 10.472,
+            "max_ms": 10.476,
+            "mean_ms": 10.375,
+            "stddev_ms": 0.039
+          }
+        }
+      ]
     },
     "calibrated_sim": {
-      "pair_count": 2440,
-      "delivered_pairs": 2436,
-      "loss_rate_pct": 0.1639,
-      "uplink_loss_rate_pct": 0.041,
-      "downlink_loss_rate_pct": 0.123,
+      "pair_count": 7320,
+      "delivered_pairs": 7271,
+      "loss_rate_pct": 0.3347,
+      "forward_leg_loss_rate_pct": 0.3142,
+      "return_leg_loss_rate_pct": 0.3552,
+      "pair_loss_rate_pct": 0.6694,
+      "uplink_loss_rate_pct": 0.3142,
+      "downlink_loss_rate_pct": 0.3552,
       "rtt_ms": {
-        "min_ms": 15.638,
-        "p25_ms": 20.85,
-        "median_ms": 24.056,
-        "p75_ms": 29.574,
-        "p95_ms": 43.238,
-        "p99_ms": 62.305,
-        "max_ms": 113.485,
-        "mean_ms": 26.677,
-        "stddev_ms": 9.25
-      }
+        "min_ms": 15.735,
+        "p25_ms": 20.389,
+        "median_ms": 23.527,
+        "p75_ms": 28.696,
+        "p95_ms": 41.361,
+        "p99_ms": 57.694,
+        "max_ms": 114.351,
+        "mean_ms": 25.815,
+        "stddev_ms": 8.36
+      },
+      "seeds": [
+        202,
+        203,
+        204
+      ],
+      "per_seed": [
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2424,
+          "loss_rate_pct": 0.3279,
+          "forward_leg_loss_rate_pct": 0.2459,
+          "return_leg_loss_rate_pct": 0.4098,
+          "pair_loss_rate_pct": 0.6557,
+          "uplink_loss_rate_pct": 0.2459,
+          "downlink_loss_rate_pct": 0.4098,
+          "rtt_ms": {
+            "min_ms": 16.052,
+            "p25_ms": 20.502,
+            "median_ms": 23.54,
+            "p75_ms": 29.075,
+            "p95_ms": 43.097,
+            "p99_ms": 59.924,
+            "max_ms": 93.6,
+            "mean_ms": 26.18,
+            "stddev_ms": 8.914
+          }
+        },
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2424,
+          "loss_rate_pct": 0.3279,
+          "forward_leg_loss_rate_pct": 0.2869,
+          "return_leg_loss_rate_pct": 0.3689,
+          "pair_loss_rate_pct": 0.6557,
+          "uplink_loss_rate_pct": 0.2869,
+          "downlink_loss_rate_pct": 0.3689,
+          "rtt_ms": {
+            "min_ms": 15.735,
+            "p25_ms": 20.238,
+            "median_ms": 23.278,
+            "p75_ms": 28.258,
+            "p95_ms": 40.496,
+            "p99_ms": 55.079,
+            "max_ms": 86.951,
+            "mean_ms": 25.501,
+            "stddev_ms": 8.08
+          }
+        },
+        {
+          "pair_count": 2440,
+          "delivered_pairs": 2423,
+          "loss_rate_pct": 0.3484,
+          "forward_leg_loss_rate_pct": 0.4098,
+          "return_leg_loss_rate_pct": 0.2869,
+          "pair_loss_rate_pct": 0.6967,
+          "uplink_loss_rate_pct": 0.4098,
+          "downlink_loss_rate_pct": 0.2869,
+          "rtt_ms": {
+            "min_ms": 15.741,
+            "p25_ms": 20.409,
+            "median_ms": 23.77,
+            "p75_ms": 28.632,
+            "p95_ms": 40.873,
+            "p99_ms": 55.129,
+            "max_ms": 114.351,
+            "mean_ms": 25.764,
+            "stddev_ms": 8.045
+          }
+        }
+      ]
     },
     "uncalibrated_errors": {
       "min_rtt_error_ms": 5.115,
@@ -204,14 +559,1264 @@
       "loss_rate_error_pct": 0.5167
     },
     "calibrated_errors": {
-      "min_rtt_error_ms": 0.183,
-      "median_rtt_error_ms": 1.73,
-      "p95_rtt_error_ms": 3.715,
-      "p99_rtt_error_ms": 12.486,
-      "mean_rtt_error_ms": 1.874,
-      "loss_rate_error_pct": 0.3528
+      "min_rtt_error_ms": 0.28,
+      "median_rtt_error_ms": 1.201,
+      "p95_rtt_error_ms": 1.838,
+      "p99_rtt_error_ms": 7.875,
+      "mean_rtt_error_ms": 1.012,
+      "loss_rate_error_pct": 0.182
+    },
+    "validation_gate": {
+      "thresholds": {
+        "min_rtt_error_ms": 3.0,
+        "median_rtt_error_ms": 3.0,
+        "p95_rtt_error_ms": 6.0,
+        "p99_rtt_error_ms": 8.5,
+        "mean_rtt_error_ms": 3.0,
+        "loss_rate_error_pct": 0.5
+      },
+      "checks": {
+        "min_rtt_error_ms": true,
+        "median_rtt_error_ms": true,
+        "p95_rtt_error_ms": true,
+        "p99_rtt_error_ms": true,
+        "mean_rtt_error_ms": true,
+        "loss_rate_error_pct": true
+      },
+      "passed": true
     },
     "validation_passed": true
   },
-  "calibration_sha256": "ce993037ad645763af9221108a78dffdf271125d16d1d69275356dc84508159e"
+  "window_benchmarks": {
+    "windows_dir": "data/measurements/lens/windows",
+    "window_count": 5,
+    "passed_count": 5,
+    "all_passed": true,
+    "skipped": [
+      "w0"
+    ],
+    "reports": [
+      {
+        "split_file": "w1.csv",
+        "split_sha256": "ec01507a301027a513448ac38cafc4d20d409552d43e84fb32324d3b6c41bf51",
+        "empirical_sample_count": 60000,
+        "simulated_probe_pairs": 7320,
+        "seeds": [
+          202,
+          203,
+          204
+        ],
+        "empirical_rtt_ms": {
+          "count": 59755,
+          "min_ms": 13.894,
+          "p25_ms": 21.36,
+          "median_ms": 25.704,
+          "p75_ms": 32.182,
+          "p95_ms": 45.006,
+          "p99_ms": 58.41,
+          "max_ms": 151.805,
+          "mean_ms": 28.018,
+          "stddev_ms": 9.683
+        },
+        "empirical_loss_rate_pct": 0.4083,
+        "empirical_uplink_loss_rate_pct": 0.0517,
+        "empirical_downlink_loss_rate_pct": 0.3567,
+        "uncalibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7320,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 9.563,
+            "p25_ms": 9.822,
+            "median_ms": 10.107,
+            "p75_ms": 10.427,
+            "p95_ms": 10.685,
+            "p99_ms": 10.741,
+            "max_ms": 10.755,
+            "mean_ms": 10.126,
+            "stddev_ms": 0.347
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 9.563,
+                "p25_ms": 9.822,
+                "median_ms": 10.107,
+                "p75_ms": 10.427,
+                "p95_ms": 10.685,
+                "p99_ms": 10.741,
+                "max_ms": 10.755,
+                "mean_ms": 10.126,
+                "stddev_ms": 0.347
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 9.563,
+                "p25_ms": 9.822,
+                "median_ms": 10.107,
+                "p75_ms": 10.427,
+                "p95_ms": 10.685,
+                "p99_ms": 10.741,
+                "max_ms": 10.755,
+                "mean_ms": 10.126,
+                "stddev_ms": 0.347
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 9.563,
+                "p25_ms": 9.822,
+                "median_ms": 10.107,
+                "p75_ms": 10.427,
+                "p95_ms": 10.685,
+                "p99_ms": 10.741,
+                "max_ms": 10.755,
+                "mean_ms": 10.126,
+                "stddev_ms": 0.347
+              }
+            }
+          ]
+        },
+        "calibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7273,
+          "loss_rate_pct": 0.321,
+          "forward_leg_loss_rate_pct": 0.3552,
+          "return_leg_loss_rate_pct": 0.2869,
+          "pair_loss_rate_pct": 0.6421,
+          "uplink_loss_rate_pct": 0.3552,
+          "downlink_loss_rate_pct": 0.2869,
+          "rtt_ms": {
+            "min_ms": 15.119,
+            "p25_ms": 20.284,
+            "median_ms": 23.412,
+            "p75_ms": 28.697,
+            "p95_ms": 42.492,
+            "p99_ms": 60.334,
+            "max_ms": 140.914,
+            "mean_ms": 25.967,
+            "stddev_ms": 9.179
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2428,
+              "loss_rate_pct": 0.2459,
+              "forward_leg_loss_rate_pct": 0.3689,
+              "return_leg_loss_rate_pct": 0.123,
+              "pair_loss_rate_pct": 0.4918,
+              "uplink_loss_rate_pct": 0.3689,
+              "downlink_loss_rate_pct": 0.123,
+              "rtt_ms": {
+                "min_ms": 15.119,
+                "p25_ms": 20.334,
+                "median_ms": 23.463,
+                "p75_ms": 29.075,
+                "p95_ms": 42.787,
+                "p99_ms": 62.088,
+                "max_ms": 114.933,
+                "mean_ms": 26.122,
+                "stddev_ms": 9.294
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2416,
+              "loss_rate_pct": 0.4918,
+              "forward_leg_loss_rate_pct": 0.4918,
+              "return_leg_loss_rate_pct": 0.4918,
+              "pair_loss_rate_pct": 0.9836,
+              "uplink_loss_rate_pct": 0.4918,
+              "downlink_loss_rate_pct": 0.4918,
+              "rtt_ms": {
+                "min_ms": 15.569,
+                "p25_ms": 20.444,
+                "median_ms": 23.468,
+                "p75_ms": 28.253,
+                "p95_ms": 43.094,
+                "p99_ms": 60.7,
+                "max_ms": 106.442,
+                "mean_ms": 26.072,
+                "stddev_ms": 9.278
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2429,
+              "loss_rate_pct": 0.2254,
+              "forward_leg_loss_rate_pct": 0.2049,
+              "return_leg_loss_rate_pct": 0.2459,
+              "pair_loss_rate_pct": 0.4508,
+              "uplink_loss_rate_pct": 0.2049,
+              "downlink_loss_rate_pct": 0.2459,
+              "rtt_ms": {
+                "min_ms": 15.342,
+                "p25_ms": 20.088,
+                "median_ms": 23.302,
+                "p75_ms": 28.496,
+                "p95_ms": 41.509,
+                "p99_ms": 56.673,
+                "max_ms": 140.914,
+                "mean_ms": 25.708,
+                "stddev_ms": 8.956
+              }
+            }
+          ]
+        },
+        "uncalibrated_errors": {
+          "min_rtt_error_ms": 4.331,
+          "median_rtt_error_ms": 15.597,
+          "p95_rtt_error_ms": 34.321,
+          "p99_rtt_error_ms": 47.669,
+          "mean_rtt_error_ms": 17.892,
+          "loss_rate_error_pct": 0.4083
+        },
+        "calibrated_errors": {
+          "min_rtt_error_ms": 1.225,
+          "median_rtt_error_ms": 2.292,
+          "p95_rtt_error_ms": 2.514,
+          "p99_rtt_error_ms": 1.924,
+          "mean_rtt_error_ms": 2.051,
+          "loss_rate_error_pct": 0.0873
+        },
+        "validation_gate": {
+          "thresholds": {
+            "min_rtt_error_ms": 3.0,
+            "median_rtt_error_ms": 3.0,
+            "p95_rtt_error_ms": 6.0,
+            "p99_rtt_error_ms": 8.5,
+            "mean_rtt_error_ms": 3.0,
+            "loss_rate_error_pct": 0.5
+          },
+          "checks": {
+            "min_rtt_error_ms": true,
+            "median_rtt_error_ms": true,
+            "p95_rtt_error_ms": true,
+            "p99_rtt_error_ms": true,
+            "mean_rtt_error_ms": true,
+            "loss_rate_error_pct": true
+          },
+          "passed": true
+        },
+        "validation_passed": true
+      },
+      {
+        "split_file": "w2.csv",
+        "split_sha256": "142fe256532931f2f45acb07233f9dee163ed82dd22c6bf2347c3d5f0532fff4",
+        "empirical_sample_count": 60000,
+        "simulated_probe_pairs": 7320,
+        "seeds": [
+          202,
+          203,
+          204
+        ],
+        "empirical_rtt_ms": {
+          "count": 59853,
+          "min_ms": 14.275,
+          "p25_ms": 20.658,
+          "median_ms": 24.711,
+          "p75_ms": 30.614,
+          "p95_ms": 42.055,
+          "p99_ms": 54.71,
+          "max_ms": 148.402,
+          "mean_ms": 26.847,
+          "stddev_ms": 8.67
+        },
+        "empirical_loss_rate_pct": 0.245,
+        "empirical_uplink_loss_rate_pct": 0.04,
+        "empirical_downlink_loss_rate_pct": 0.205,
+        "uncalibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7320,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 9.898,
+            "p25_ms": 10.146,
+            "median_ms": 10.417,
+            "p75_ms": 10.724,
+            "p95_ms": 10.973,
+            "p99_ms": 11.026,
+            "max_ms": 11.04,
+            "mean_ms": 10.436,
+            "stddev_ms": 0.332
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 9.898,
+                "p25_ms": 10.146,
+                "median_ms": 10.417,
+                "p75_ms": 10.724,
+                "p95_ms": 10.973,
+                "p99_ms": 11.026,
+                "max_ms": 11.04,
+                "mean_ms": 10.436,
+                "stddev_ms": 0.332
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 9.898,
+                "p25_ms": 10.146,
+                "median_ms": 10.417,
+                "p75_ms": 10.724,
+                "p95_ms": 10.973,
+                "p99_ms": 11.026,
+                "max_ms": 11.04,
+                "mean_ms": 10.436,
+                "stddev_ms": 0.332
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 9.898,
+                "p25_ms": 10.146,
+                "median_ms": 10.417,
+                "p75_ms": 10.724,
+                "p95_ms": 10.973,
+                "p99_ms": 11.026,
+                "max_ms": 11.04,
+                "mean_ms": 10.436,
+                "stddev_ms": 0.332
+              }
+            }
+          ]
+        },
+        "calibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7266,
+          "loss_rate_pct": 0.3689,
+          "forward_leg_loss_rate_pct": 0.3005,
+          "return_leg_loss_rate_pct": 0.4372,
+          "pair_loss_rate_pct": 0.7377,
+          "uplink_loss_rate_pct": 0.3005,
+          "downlink_loss_rate_pct": 0.4372,
+          "rtt_ms": {
+            "min_ms": 15.622,
+            "p25_ms": 20.487,
+            "median_ms": 23.641,
+            "p75_ms": 28.787,
+            "p95_ms": 41.907,
+            "p99_ms": 58.101,
+            "max_ms": 94.647,
+            "mean_ms": 26.001,
+            "stddev_ms": 8.321
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2423,
+              "loss_rate_pct": 0.3484,
+              "forward_leg_loss_rate_pct": 0.2049,
+              "return_leg_loss_rate_pct": 0.4918,
+              "pair_loss_rate_pct": 0.6967,
+              "uplink_loss_rate_pct": 0.2049,
+              "downlink_loss_rate_pct": 0.4918,
+              "rtt_ms": {
+                "min_ms": 15.622,
+                "p25_ms": 20.643,
+                "median_ms": 23.639,
+                "p75_ms": 29.042,
+                "p95_ms": 42.511,
+                "p99_ms": 60.155,
+                "max_ms": 94.647,
+                "mean_ms": 26.251,
+                "stddev_ms": 8.812
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2419,
+              "loss_rate_pct": 0.4303,
+              "forward_leg_loss_rate_pct": 0.4508,
+              "return_leg_loss_rate_pct": 0.4098,
+              "pair_loss_rate_pct": 0.8607,
+              "uplink_loss_rate_pct": 0.4508,
+              "downlink_loss_rate_pct": 0.4098,
+              "rtt_ms": {
+                "min_ms": 15.933,
+                "p25_ms": 20.43,
+                "median_ms": 23.759,
+                "p75_ms": 29.085,
+                "p95_ms": 41.84,
+                "p99_ms": 56.846,
+                "max_ms": 92.14,
+                "mean_ms": 26.001,
+                "stddev_ms": 8.27
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2424,
+              "loss_rate_pct": 0.3279,
+              "forward_leg_loss_rate_pct": 0.2459,
+              "return_leg_loss_rate_pct": 0.4098,
+              "pair_loss_rate_pct": 0.6557,
+              "uplink_loss_rate_pct": 0.2459,
+              "downlink_loss_rate_pct": 0.4098,
+              "rtt_ms": {
+                "min_ms": 15.777,
+                "p25_ms": 20.389,
+                "median_ms": 23.417,
+                "p75_ms": 28.442,
+                "p95_ms": 41.394,
+                "p99_ms": 55.354,
+                "max_ms": 80.681,
+                "mean_ms": 25.749,
+                "stddev_ms": 7.846
+              }
+            }
+          ]
+        },
+        "uncalibrated_errors": {
+          "min_rtt_error_ms": 4.377,
+          "median_rtt_error_ms": 14.294,
+          "p95_rtt_error_ms": 31.082,
+          "p99_rtt_error_ms": 43.684,
+          "mean_rtt_error_ms": 16.411,
+          "loss_rate_error_pct": 0.245
+        },
+        "calibrated_errors": {
+          "min_rtt_error_ms": 1.347,
+          "median_rtt_error_ms": 1.07,
+          "p95_rtt_error_ms": 0.148,
+          "p99_rtt_error_ms": 3.391,
+          "mean_rtt_error_ms": 0.846,
+          "loss_rate_error_pct": 0.1239
+        },
+        "validation_gate": {
+          "thresholds": {
+            "min_rtt_error_ms": 3.0,
+            "median_rtt_error_ms": 3.0,
+            "p95_rtt_error_ms": 6.0,
+            "p99_rtt_error_ms": 8.5,
+            "mean_rtt_error_ms": 3.0,
+            "loss_rate_error_pct": 0.5
+          },
+          "checks": {
+            "min_rtt_error_ms": true,
+            "median_rtt_error_ms": true,
+            "p95_rtt_error_ms": true,
+            "p99_rtt_error_ms": true,
+            "mean_rtt_error_ms": true,
+            "loss_rate_error_pct": true
+          },
+          "passed": true
+        },
+        "validation_passed": true
+      },
+      {
+        "split_file": "w3.csv",
+        "split_sha256": "fc3955a4458a7880d7cb2c2086c0f6b015a6f6506a1a5caa5f2f465a861a17b7",
+        "empirical_sample_count": 60000,
+        "simulated_probe_pairs": 7320,
+        "seeds": [
+          202,
+          203,
+          204
+        ],
+        "empirical_rtt_ms": {
+          "count": 59734,
+          "min_ms": 13.917,
+          "p25_ms": 20.579,
+          "median_ms": 24.027,
+          "p75_ms": 28.873,
+          "p95_ms": 40.605,
+          "p99_ms": 53.836,
+          "max_ms": 182.026,
+          "mean_ms": 25.93,
+          "stddev_ms": 8.166
+        },
+        "empirical_loss_rate_pct": 0.4433,
+        "empirical_uplink_loss_rate_pct": 0.0283,
+        "empirical_downlink_loss_rate_pct": 0.415,
+        "uncalibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7320,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 10.252,
+            "p25_ms": 10.489,
+            "median_ms": 10.75,
+            "p75_ms": 11.045,
+            "p95_ms": 11.285,
+            "p99_ms": 11.337,
+            "max_ms": 11.35,
+            "mean_ms": 10.769,
+            "stddev_ms": 0.32
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.252,
+                "p25_ms": 10.489,
+                "median_ms": 10.75,
+                "p75_ms": 11.045,
+                "p95_ms": 11.285,
+                "p99_ms": 11.337,
+                "max_ms": 11.35,
+                "mean_ms": 10.769,
+                "stddev_ms": 0.32
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.252,
+                "p25_ms": 10.489,
+                "median_ms": 10.75,
+                "p75_ms": 11.045,
+                "p95_ms": 11.285,
+                "p99_ms": 11.337,
+                "max_ms": 11.35,
+                "mean_ms": 10.769,
+                "stddev_ms": 0.32
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.252,
+                "p25_ms": 10.489,
+                "median_ms": 10.75,
+                "p75_ms": 11.045,
+                "p95_ms": 11.285,
+                "p99_ms": 11.337,
+                "max_ms": 11.35,
+                "mean_ms": 10.769,
+                "stddev_ms": 0.32
+              }
+            }
+          ]
+        },
+        "calibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7265,
+          "loss_rate_pct": 0.3757,
+          "forward_leg_loss_rate_pct": 0.4781,
+          "return_leg_loss_rate_pct": 0.2732,
+          "pair_loss_rate_pct": 0.7514,
+          "uplink_loss_rate_pct": 0.4781,
+          "downlink_loss_rate_pct": 0.2732,
+          "rtt_ms": {
+            "min_ms": 16.284,
+            "p25_ms": 20.788,
+            "median_ms": 23.996,
+            "p75_ms": 29.278,
+            "p95_ms": 42.49,
+            "p99_ms": 57.68,
+            "max_ms": 153.838,
+            "mean_ms": 26.503,
+            "stddev_ms": 9.052
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2417,
+              "loss_rate_pct": 0.4713,
+              "forward_leg_loss_rate_pct": 0.5738,
+              "return_leg_loss_rate_pct": 0.3689,
+              "pair_loss_rate_pct": 0.9426,
+              "uplink_loss_rate_pct": 0.5738,
+              "downlink_loss_rate_pct": 0.3689,
+              "rtt_ms": {
+                "min_ms": 16.284,
+                "p25_ms": 20.624,
+                "median_ms": 23.662,
+                "p75_ms": 28.79,
+                "p95_ms": 42.306,
+                "p99_ms": 68.116,
+                "max_ms": 153.838,
+                "mean_ms": 26.475,
+                "stddev_ms": 10.458
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2420,
+              "loss_rate_pct": 0.4098,
+              "forward_leg_loss_rate_pct": 0.4918,
+              "return_leg_loss_rate_pct": 0.3279,
+              "pair_loss_rate_pct": 0.8197,
+              "uplink_loss_rate_pct": 0.4918,
+              "downlink_loss_rate_pct": 0.3279,
+              "rtt_ms": {
+                "min_ms": 16.361,
+                "p25_ms": 20.951,
+                "median_ms": 23.993,
+                "p75_ms": 29.451,
+                "p95_ms": 43.054,
+                "p99_ms": 55.352,
+                "max_ms": 111.973,
+                "mean_ms": 26.519,
+                "stddev_ms": 8.46
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2428,
+              "loss_rate_pct": 0.2459,
+              "forward_leg_loss_rate_pct": 0.3689,
+              "return_leg_loss_rate_pct": 0.123,
+              "pair_loss_rate_pct": 0.4918,
+              "uplink_loss_rate_pct": 0.3689,
+              "downlink_loss_rate_pct": 0.123,
+              "rtt_ms": {
+                "min_ms": 16.636,
+                "p25_ms": 20.887,
+                "median_ms": 24.256,
+                "p75_ms": 29.544,
+                "p95_ms": 42.264,
+                "p99_ms": 56.728,
+                "max_ms": 76.555,
+                "mean_ms": 26.515,
+                "stddev_ms": 8.06
+              }
+            }
+          ]
+        },
+        "uncalibrated_errors": {
+          "min_rtt_error_ms": 3.665,
+          "median_rtt_error_ms": 13.277,
+          "p95_rtt_error_ms": 29.32,
+          "p99_rtt_error_ms": 42.499,
+          "mean_rtt_error_ms": 15.161,
+          "loss_rate_error_pct": 0.4433
+        },
+        "calibrated_errors": {
+          "min_rtt_error_ms": 2.367,
+          "median_rtt_error_ms": 0.031,
+          "p95_rtt_error_ms": 1.885,
+          "p99_rtt_error_ms": 3.844,
+          "mean_rtt_error_ms": 0.573,
+          "loss_rate_error_pct": 0.0676
+        },
+        "validation_gate": {
+          "thresholds": {
+            "min_rtt_error_ms": 3.0,
+            "median_rtt_error_ms": 3.0,
+            "p95_rtt_error_ms": 6.0,
+            "p99_rtt_error_ms": 8.5,
+            "mean_rtt_error_ms": 3.0,
+            "loss_rate_error_pct": 0.5
+          },
+          "checks": {
+            "min_rtt_error_ms": true,
+            "median_rtt_error_ms": true,
+            "p95_rtt_error_ms": true,
+            "p99_rtt_error_ms": true,
+            "mean_rtt_error_ms": true,
+            "loss_rate_error_pct": true
+          },
+          "passed": true
+        },
+        "validation_passed": true
+      },
+      {
+        "split_file": "w4.csv",
+        "split_sha256": "746a27d73e48c199230bc5dadcbf4925f49077ba7f4b9604830044de5a39f495",
+        "empirical_sample_count": 60000,
+        "simulated_probe_pairs": 7320,
+        "seeds": [
+          202,
+          203,
+          204
+        ],
+        "empirical_rtt_ms": {
+          "count": 59834,
+          "min_ms": 13.834,
+          "p25_ms": 19.987,
+          "median_ms": 23.296,
+          "p75_ms": 28.754,
+          "p95_ms": 40.197,
+          "p99_ms": 53.383,
+          "max_ms": 137.098,
+          "mean_ms": 25.482,
+          "stddev_ms": 8.17
+        },
+        "empirical_loss_rate_pct": 0.2767,
+        "empirical_uplink_loss_rate_pct": 0.0333,
+        "empirical_downlink_loss_rate_pct": 0.2433,
+        "uncalibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7320,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 10.601,
+            "p25_ms": 10.83,
+            "median_ms": 11.083,
+            "p75_ms": 11.369,
+            "p95_ms": 11.601,
+            "p99_ms": 11.652,
+            "max_ms": 11.664,
+            "mean_ms": 11.101,
+            "stddev_ms": 0.309
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.601,
+                "p25_ms": 10.83,
+                "median_ms": 11.083,
+                "p75_ms": 11.369,
+                "p95_ms": 11.601,
+                "p99_ms": 11.652,
+                "max_ms": 11.664,
+                "mean_ms": 11.101,
+                "stddev_ms": 0.309
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.601,
+                "p25_ms": 10.83,
+                "median_ms": 11.083,
+                "p75_ms": 11.369,
+                "p95_ms": 11.601,
+                "p99_ms": 11.652,
+                "max_ms": 11.664,
+                "mean_ms": 11.101,
+                "stddev_ms": 0.309
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.601,
+                "p25_ms": 10.83,
+                "median_ms": 11.083,
+                "p75_ms": 11.369,
+                "p95_ms": 11.601,
+                "p99_ms": 11.652,
+                "max_ms": 11.664,
+                "mean_ms": 11.101,
+                "stddev_ms": 0.309
+              }
+            }
+          ]
+        },
+        "calibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7269,
+          "loss_rate_pct": 0.3484,
+          "forward_leg_loss_rate_pct": 0.3962,
+          "return_leg_loss_rate_pct": 0.3005,
+          "pair_loss_rate_pct": 0.6967,
+          "uplink_loss_rate_pct": 0.3962,
+          "downlink_loss_rate_pct": 0.3005,
+          "rtt_ms": {
+            "min_ms": 16.356,
+            "p25_ms": 21.072,
+            "median_ms": 24.26,
+            "p75_ms": 28.986,
+            "p95_ms": 43.294,
+            "p99_ms": 61.384,
+            "max_ms": 167.577,
+            "mean_ms": 26.697,
+            "stddev_ms": 9.391
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2425,
+              "loss_rate_pct": 0.3074,
+              "forward_leg_loss_rate_pct": 0.3689,
+              "return_leg_loss_rate_pct": 0.2459,
+              "pair_loss_rate_pct": 0.6148,
+              "uplink_loss_rate_pct": 0.3689,
+              "downlink_loss_rate_pct": 0.2459,
+              "rtt_ms": {
+                "min_ms": 16.356,
+                "p25_ms": 21.017,
+                "median_ms": 24.218,
+                "p75_ms": 28.938,
+                "p95_ms": 43.763,
+                "p99_ms": 60.529,
+                "max_ms": 99.78,
+                "mean_ms": 26.554,
+                "stddev_ms": 8.741
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2424,
+              "loss_rate_pct": 0.3279,
+              "forward_leg_loss_rate_pct": 0.3689,
+              "return_leg_loss_rate_pct": 0.2869,
+              "pair_loss_rate_pct": 0.6557,
+              "uplink_loss_rate_pct": 0.3689,
+              "downlink_loss_rate_pct": 0.2869,
+              "rtt_ms": {
+                "min_ms": 16.864,
+                "p25_ms": 21.083,
+                "median_ms": 24.125,
+                "p75_ms": 28.931,
+                "p95_ms": 43.494,
+                "p99_ms": 62.558,
+                "max_ms": 167.577,
+                "mean_ms": 26.801,
+                "stddev_ms": 9.946
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2420,
+              "loss_rate_pct": 0.4098,
+              "forward_leg_loss_rate_pct": 0.4508,
+              "return_leg_loss_rate_pct": 0.3689,
+              "pair_loss_rate_pct": 0.8197,
+              "uplink_loss_rate_pct": 0.4508,
+              "downlink_loss_rate_pct": 0.3689,
+              "rtt_ms": {
+                "min_ms": 16.405,
+                "p25_ms": 21.145,
+                "median_ms": 24.56,
+                "p75_ms": 29.092,
+                "p95_ms": 42.612,
+                "p99_ms": 60.635,
+                "max_ms": 167.364,
+                "mean_ms": 26.737,
+                "stddev_ms": 9.447
+              }
+            }
+          ]
+        },
+        "uncalibrated_errors": {
+          "min_rtt_error_ms": 3.233,
+          "median_rtt_error_ms": 12.213,
+          "p95_rtt_error_ms": 28.596,
+          "p99_rtt_error_ms": 41.731,
+          "mean_rtt_error_ms": 14.381,
+          "loss_rate_error_pct": 0.2767
+        },
+        "calibrated_errors": {
+          "min_rtt_error_ms": 2.522,
+          "median_rtt_error_ms": 0.964,
+          "p95_rtt_error_ms": 3.097,
+          "p99_rtt_error_ms": 8.001,
+          "mean_rtt_error_ms": 1.215,
+          "loss_rate_error_pct": 0.0717
+        },
+        "validation_gate": {
+          "thresholds": {
+            "min_rtt_error_ms": 3.0,
+            "median_rtt_error_ms": 3.0,
+            "p95_rtt_error_ms": 6.0,
+            "p99_rtt_error_ms": 8.5,
+            "mean_rtt_error_ms": 3.0,
+            "loss_rate_error_pct": 0.5
+          },
+          "checks": {
+            "min_rtt_error_ms": true,
+            "median_rtt_error_ms": true,
+            "p95_rtt_error_ms": true,
+            "p99_rtt_error_ms": true,
+            "mean_rtt_error_ms": true,
+            "loss_rate_error_pct": true
+          },
+          "passed": true
+        },
+        "validation_passed": true
+      },
+      {
+        "split_file": "w5.csv",
+        "split_sha256": "b638e7f450941bef3065e109d364fe2378bad68cda5346ceb659703bd76ed678",
+        "empirical_sample_count": 59304,
+        "simulated_probe_pairs": 7320,
+        "seeds": [
+          202,
+          203,
+          204
+        ],
+        "empirical_rtt_ms": {
+          "count": 59098,
+          "min_ms": 13.799,
+          "p25_ms": 21.207,
+          "median_ms": 24.75,
+          "p75_ms": 29.722,
+          "p95_ms": 40.55,
+          "p99_ms": 53.265,
+          "max_ms": 124.356,
+          "mean_ms": 26.511,
+          "stddev_ms": 7.919
+        },
+        "empirical_loss_rate_pct": 0.3474,
+        "empirical_uplink_loss_rate_pct": 0.0489,
+        "empirical_downlink_loss_rate_pct": 0.2985,
+        "uncalibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7320,
+          "loss_rate_pct": 0.0,
+          "forward_leg_loss_rate_pct": 0.0,
+          "return_leg_loss_rate_pct": 0.0,
+          "pair_loss_rate_pct": 0.0,
+          "uplink_loss_rate_pct": 0.0,
+          "downlink_loss_rate_pct": 0.0,
+          "rtt_ms": {
+            "min_ms": 10.93,
+            "p25_ms": 11.152,
+            "median_ms": 11.398,
+            "p75_ms": 11.678,
+            "p95_ms": 11.892,
+            "p99_ms": 11.904,
+            "max_ms": 11.904,
+            "mean_ms": 11.414,
+            "stddev_ms": 0.298
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.93,
+                "p25_ms": 11.152,
+                "median_ms": 11.398,
+                "p75_ms": 11.678,
+                "p95_ms": 11.892,
+                "p99_ms": 11.903,
+                "max_ms": 11.904,
+                "mean_ms": 11.414,
+                "stddev_ms": 0.298
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.93,
+                "p25_ms": 11.152,
+                "median_ms": 11.398,
+                "p75_ms": 11.678,
+                "p95_ms": 11.892,
+                "p99_ms": 11.903,
+                "max_ms": 11.904,
+                "mean_ms": 11.414,
+                "stddev_ms": 0.298
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2440,
+              "loss_rate_pct": 0.0,
+              "forward_leg_loss_rate_pct": 0.0,
+              "return_leg_loss_rate_pct": 0.0,
+              "pair_loss_rate_pct": 0.0,
+              "uplink_loss_rate_pct": 0.0,
+              "downlink_loss_rate_pct": 0.0,
+              "rtt_ms": {
+                "min_ms": 10.93,
+                "p25_ms": 11.152,
+                "median_ms": 11.398,
+                "p75_ms": 11.678,
+                "p95_ms": 11.892,
+                "p99_ms": 11.903,
+                "max_ms": 11.904,
+                "mean_ms": 11.414,
+                "stddev_ms": 0.298
+              }
+            }
+          ]
+        },
+        "calibrated_sim": {
+          "pair_count": 7320,
+          "delivered_pairs": 7255,
+          "loss_rate_pct": 0.444,
+          "forward_leg_loss_rate_pct": 0.4235,
+          "return_leg_loss_rate_pct": 0.4645,
+          "pair_loss_rate_pct": 0.888,
+          "uplink_loss_rate_pct": 0.4235,
+          "downlink_loss_rate_pct": 0.4645,
+          "rtt_ms": {
+            "min_ms": 16.536,
+            "p25_ms": 21.494,
+            "median_ms": 24.522,
+            "p75_ms": 29.669,
+            "p95_ms": 42.379,
+            "p99_ms": 59.599,
+            "max_ms": 158.339,
+            "mean_ms": 26.962,
+            "stddev_ms": 8.974
+          },
+          "seeds": [
+            202,
+            203,
+            204
+          ],
+          "per_seed": [
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2424,
+              "loss_rate_pct": 0.3279,
+              "forward_leg_loss_rate_pct": 0.4098,
+              "return_leg_loss_rate_pct": 0.2459,
+              "pair_loss_rate_pct": 0.6557,
+              "uplink_loss_rate_pct": 0.4098,
+              "downlink_loss_rate_pct": 0.2459,
+              "rtt_ms": {
+                "min_ms": 16.536,
+                "p25_ms": 21.446,
+                "median_ms": 24.399,
+                "p75_ms": 29.217,
+                "p95_ms": 41.834,
+                "p99_ms": 57.767,
+                "max_ms": 158.339,
+                "mean_ms": 26.834,
+                "stddev_ms": 9.302
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2417,
+              "loss_rate_pct": 0.4713,
+              "forward_leg_loss_rate_pct": 0.4098,
+              "return_leg_loss_rate_pct": 0.5328,
+              "pair_loss_rate_pct": 0.9426,
+              "uplink_loss_rate_pct": 0.4098,
+              "downlink_loss_rate_pct": 0.5328,
+              "rtt_ms": {
+                "min_ms": 16.842,
+                "p25_ms": 21.406,
+                "median_ms": 24.48,
+                "p75_ms": 29.64,
+                "p95_ms": 42.505,
+                "p99_ms": 61.63,
+                "max_ms": 136.525,
+                "mean_ms": 26.942,
+                "stddev_ms": 8.989
+              }
+            },
+            {
+              "pair_count": 2440,
+              "delivered_pairs": 2414,
+              "loss_rate_pct": 0.5328,
+              "forward_leg_loss_rate_pct": 0.4508,
+              "return_leg_loss_rate_pct": 0.6148,
+              "pair_loss_rate_pct": 1.0656,
+              "uplink_loss_rate_pct": 0.4508,
+              "downlink_loss_rate_pct": 0.6148,
+              "rtt_ms": {
+                "min_ms": 16.715,
+                "p25_ms": 21.605,
+                "median_ms": 24.649,
+                "p75_ms": 29.983,
+                "p95_ms": 42.771,
+                "p99_ms": 60.035,
+                "max_ms": 100.511,
+                "mean_ms": 27.11,
+                "stddev_ms": 8.615
+              }
+            }
+          ]
+        },
+        "uncalibrated_errors": {
+          "min_rtt_error_ms": 2.869,
+          "median_rtt_error_ms": 13.352,
+          "p95_rtt_error_ms": 28.658,
+          "p99_rtt_error_ms": 41.361,
+          "mean_rtt_error_ms": 15.097,
+          "loss_rate_error_pct": 0.3474
+        },
+        "calibrated_errors": {
+          "min_rtt_error_ms": 2.737,
+          "median_rtt_error_ms": 0.228,
+          "p95_rtt_error_ms": 1.829,
+          "p99_rtt_error_ms": 6.334,
+          "mean_rtt_error_ms": 0.451,
+          "loss_rate_error_pct": 0.0966
+        },
+        "validation_gate": {
+          "thresholds": {
+            "min_rtt_error_ms": 3.0,
+            "median_rtt_error_ms": 3.0,
+            "p95_rtt_error_ms": 6.0,
+            "p99_rtt_error_ms": 8.5,
+            "mean_rtt_error_ms": 3.0,
+            "loss_rate_error_pct": 0.5
+          },
+          "checks": {
+            "min_rtt_error_ms": true,
+            "median_rtt_error_ms": true,
+            "p95_rtt_error_ms": true,
+            "p99_rtt_error_ms": true,
+            "mean_rtt_error_ms": true,
+            "loss_rate_error_pct": true
+          },
+          "passed": true
+        },
+        "validation_passed": true
+      }
+    ]
+  },
+  "calibration_sha256": "705960c162bd1d58681ed390ce800c1080cc061f911023ec5da530ebb8d287a8"
 }

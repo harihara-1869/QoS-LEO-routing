@@ -170,6 +170,10 @@ export interface CalibrationProfile {
   version: string;
   calibration_sha256: string;
   validation_passed: boolean;
+  test_passed?: boolean;
+  window_benchmark_passed?: boolean;
+  window_benchmark_count?: number;
+  window_benchmark_passed_count?: number;
 }
 export interface Capabilities {
   policies: Policy[];

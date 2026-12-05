@@ -4,7 +4,7 @@ APOGEE is a local research simulator and Mission Control web app for studying ro
 
 The system combines Skyfield/SGP4 orbital geometry, a compiled **ns-3 packet engine**, Python routing policies, and a React/Three.js dashboard. The packet engine owns forwarding, queues, transport and simulated time. The browser displays its observations; it does not simulate network outcomes.
 
-**Current state:** the packet engine (`LEO4`/`LEO5`), QoS scheduler, predictive heuristics, Mission Control dashboard, LENS empirical ground-access calibration (Phase 6 `v1.0.0`), and the Neuro-Symbolic Constrained RL pipeline (`NS-CRPO`, Phase 5) are implemented. Multi-seed evaluation (`compare_all.py`), RL encoder/env refinements, dashboard/CLI wiring for learned policies, and calibration `v1.1.0` follow-up remain open; see [docs/REMAINING_WORK.md](docs/REMAINING_WORK.md).
+**Current state:** the packet engine (`LEO4`/`LEO5`), QoS scheduler, predictive heuristics, Mission Control dashboard, LENS empirical ground-access calibration (Phase 6 `v1.1.0`), and the Neuro-Symbolic Constrained RL pipeline (`NS-CRPO`, Phase 5) are implemented. Multi-seed evaluation (`compare_all.py`), RL encoder/env refinements, and dashboard/CLI wiring for learned policies remain open; see [docs/REMAINING_WORK.md](docs/REMAINING_WORK.md).
 
 ## Research
 
@@ -65,7 +65,7 @@ npm run build --prefix web
 .venv/bin/python -m dashboard
 ```
 
-Open **http://127.0.0.1:8000**. For hot reload, run `npm run dev --prefix web` in another terminal and use the Vite URL. `LEO_NS3_PYTHON` can select another pinned ns-3 environment. The first packet run compiles the adapter into `runs/build/`.
+Open **http://127.0.0.1:8000**. For hot reload, run `npm run dev --prefix web` in another terminal and use the Vite URL. `LEO_NS3_PYTHON` can select another pinned ns-3 environment. The first packet run compiles the adapter into `runs/build/`; set `LEO_BUILD_DIR` to redirect that cache when `runs/` is read-only.
 
 Requirements are separated by purpose: `requirements/base.txt` for orbital dependencies, `ns3.txt` for the engine, `dashboard.txt` for the app, and `dev.txt` for development/API tests. The old OpenGL and route-feasibility workflows are retired.
 
@@ -104,7 +104,7 @@ See the [system & paper reference](handoff.md), [RL model deep dive](rl_handoff.
 | 4 — Predictive routing | Implemented: orbital/queue forecasts, class routing, safeguards and forecast scoring | [Predictive routing](docs/architecture/PREDICTIVE_ROUTING.md), [fidelity refinement](docs/research/FIDELITY.md) |
 | 4.5 — Mission Control | Frontend, indexed replay, calibration launch support, and local integration implemented; release/performance gates remain | [Dashboard guide](docs/dashboard/GUIDE.md), [release checklist](docs/REMAINING_WORK.md#dashboard-release-gate) |
 | 5 — Learned controller | Implemented (`NS-CRPO` PPO-Lagrangian, `SimplerRL`, `results/learning_nscrpo/`); encoder/env fixes, current-state ablation, and dashboard/CLI wiring remain | [RL deep dive](rl_handoff.md), [learning handoff](docs/research/LEARNING_HANDOFF.md) |
-| 6 — Measurement calibration | Implemented (`v1.0.0` LENS Victoria→Seattle IRTT trace, chronological splits, `LEO5` channel model); `v1.1.0` tail/loss refinement open | [Calibration report](docs/research/CALIBRATION_REPORT.md), [research scope](docs/research/RESEARCH_SCOPE.md) |
+| 6 — Measurement calibration | Implemented (`v1.1.0` LENS Victoria→Seattle IRTT trace, chronological splits, `LEO5` channel model, robust tail/loss calibration, `w1–w5` benchmark) | [Calibration report](docs/research/CALIBRATION_REPORT.md), [research scope](docs/research/RESEARCH_SCOPE.md) |
 | 7 — Research evaluation | Bounded heuristic comparisons exist; multi-seed `compare_all.py` runs, held-out statistics and complete ablations remain | [Research/evaluation ownership](docs/REMAINING_WORK.md#person_4--calibration-and-research-evaluation) |
 | 8 — Research demonstration/submission | App replay, presentation, and technical handoff docs (`handoff.md`, `rl_handoff.md`) exist; final calibrated/learned result package remains | [Remaining work](docs/REMAINING_WORK.md), [mentor walkthrough](docs/dashboard/GUIDE.md#mentor-walkthrough-35-minutes) |
 

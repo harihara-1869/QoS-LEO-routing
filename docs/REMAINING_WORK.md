@@ -1,10 +1,10 @@
 # Remaining work — four-contributor ownership
 
-Updated 2 December 2026. This is the maintained roadmap and acceptance checklist. The root [README](../README.md#phase-wise-progress) records phase progress; [handoff.md](../handoff.md) and [rl_handoff.md](../rl_handoff.md) document the current implementation, and [docs/README.md](README.md) indexes all active references.
+Updated 5 December 2026. This is the maintained roadmap and acceptance checklist. The root [README](../README.md#phase-wise-progress) records phase progress; [handoff.md](../handoff.md) and [rl_handoff.md](../rl_handoff.md) document the current implementation, and [docs/README.md](README.md) indexes all active references.
 
 **harihara1869 has finished their implementation contribution.** All remaining work below belongs to `person_1`, `person_2`, `person_3` or `person_4`, by complete area.
 
-The existing foundation, packet engine (`LEO4`/`LEO5`), QoS scheduler, predictive heuristics, Mission Control app, Phase 6 LENS calibration (`v1.0.0`), and Phase 5 `NS-CRPO` learning pipeline are implemented. Remaining work focuses on RL stability/ablation fixes, dashboard learned-policy wiring, release/performance gates, calibration `v1.1.0`, and multi-seed statistical evaluation for the paper.
+The existing foundation, packet engine (`LEO4`/`LEO5`), QoS scheduler, predictive heuristics, Mission Control app, Phase 6 LENS calibration (`v1.1.0`), and Phase 5 `NS-CRPO` learning pipeline are implemented. Remaining work focuses on RL stability/ablation fixes, dashboard learned-policy wiring, release/performance gates, and multi-seed statistical evaluation for the paper.
 
 ## Ownership and boundaries
 
@@ -75,7 +75,7 @@ Scope: Phase 6, the complete Phase 7 experiment/analysis system, and the scienti
 - [x] Acquire a bounded public measurement subset (`data/measurements/lens/victoria_sttlwax1_20260115_10m_irtt.csv`, 60,000 LENS IRTT probes) with provenance (`manifest.json`), nanosecond timestamp parsing, and `-1` directional loss preservation (`experiments/fetch_lens.py`, `experiments/lens_loader.py`).
 - [x] Define chronological 60/20/20 splits (`experiments/split_dataset.py` -> `calibration.csv`, `validation.csv`, `test.csv`, `splits.json`) before fitting.
 - [x] Implement fitting and held-out validation (`experiments/calibrate.py`, `LEO5` ns-3 channel extension) and export frozen SHA-256 verified calibration `calibrations/lens_victoria_seattle_v1.json` with [CALIBRATION_REPORT.md](research/CALIBRATION_REPORT.md).
-- [ ] **Calibration `v1.1.0` follow-up** ([CALIBRATION_REPORT.md §6](research/CALIBRATION_REPORT.md#6-independent-review-findings--known-gaps-v100)): remove the `/ 2.0` loss divisor or calibrate per-leg loss explicitly, include `p99` and `mean` RTT in `validation_passed`, use multi-seed probe ensembles, and benchmark against unseen 50-minute windows `w1–w5`.
+- [x] **Calibration `v1.1.0` follow-up** ([CALIBRATION_REPORT.md §7](research/CALIBRATION_REPORT.md#7-independent-review-findings-v100-and-v110-resolution)): per-UDL loss calibration with matched denominators (the `/ 2.0` divisor is removed), `p99`/`mean`/`min` RTT in `validation_passed`, three-seed held-out ensembles, robust block-wise tail targets, and a `w1–w5` benchmark (5/5 windows pass; `w4` is the tightest at `8.001 ms` p99 error).
 - [ ] Complete the full-text literature comparison: forecasts/horizons, classes/targets, action feasibility, safeguards, simulator fidelity and train/test separation. Record exact source revisions and narrow the contribution accordingly.
 - [ ] Build resumable multi-seed experiment automation around `experiments/compare_all.py` with run inventories, failure/retry accounting, and matched scenario/calibration/policy versions.
 - [ ] Evaluate all six heuristic policies plus `person_1`'s `simpler_rl`, current-state-only learned ablation, and forecast-enabled `ns_crpo` across normal/burst/overload, handovers, synthetic failures, LENS-calibrated runs, and held-out seeds.

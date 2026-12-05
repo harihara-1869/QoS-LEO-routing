@@ -14,7 +14,7 @@ Start with the [project README](../README.md) for setup and overview, [handoff.m
 | Using Mission Control, native development and mentor walkthrough | [dashboard/GUIDE.md](dashboard/GUIDE.md) |
 | Dashboard architecture, contracts and release acceptance specification | [dashboard/DESIGN.md](dashboard/DESIGN.md) |
 | Current physical assumptions, terminal/timing refinement and measured cases | [research/FIDELITY.md](research/FIDELITY.md) |
-| LENS measurement calibration, held-out validation, and `v1.0.0` limits | [research/CALIBRATION_REPORT.md](research/CALIBRATION_REPORT.md) |
+| LENS measurement calibration, held-out validation, and `v1.1.0` results/limits | [research/CALIBRATION_REPORT.md](research/CALIBRATION_REPORT.md) |
 | Research positioning & literature gap screen | [research/RESEARCH_SCOPE.md](research/RESEARCH_SCOPE.md) |
 | Phase 5 scientific constraints & RL handoff summary | [research/LEARNING_HANDOFF.md](research/LEARNING_HANDOFF.md) |
 

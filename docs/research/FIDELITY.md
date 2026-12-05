@@ -78,7 +78,7 @@ Actual optical/RF link budgets, rain/interference/pointing-error distributions, 
 
 Routing updates remain centralized and instantaneous at each control tick; Python decision wall time does not add simulated delay. Distributed/stale telemetry and control-plane signaling are not modeled.
 
-Orbital availability forecasts still share the simulator's physical model. The reference-vector tests verify the implementation, while held-out measured trajectories and link telemetry are needed to quantify forecast uncertainty in practice. Phase 6 calibration remains necessary for claims about a real operator's absolute latency, throughput or loss. Phase 5 learned routing has not been implemented by this update.
+Orbital availability forecasts still share the simulator's physical model. The reference-vector tests verify the implementation, while held-out measured trajectories and link telemetry are needed to quantify forecast uncertainty in practice. Phase 6 calibration (`v1.1.0`) now provides aggregate endpoint access-delay, jitter, and directional-loss calibration with a `w1–w5` held-out benchmark, but it does not infer internal operator ISL queues or routing; absolute operator latency, throughput or loss claims still require matched internal telemetry. Phase 5 learned routing has not been implemented by this update.
 
 ## Recorded results
 

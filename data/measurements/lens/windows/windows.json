@@ -1,0 +1,76 @@
+{
+  "raw_archive_sha256": "e5593e829a346d6b95723b65f16af68cb369ade9ae45e17ab796edb7bc64d2b5",
+  "raw_archive_filename": "irtt-sttlwax1-10ms-1h-2026-01-15-00-00-00.json.gz",
+  "window_samples": 60000,
+  "nominal_window_s": 600.0,
+  "max_windows": 6,
+  "source_total_samples": 359304,
+  "windows": {
+    "w0": {
+      "filename": "w0.csv",
+      "sample_count": 60000,
+      "sha256": "bb7dcc9ad0724d367142453a1a28cb0983d1f459ddca49e71d4716957d6ee42e",
+      "filesize_bytes": 2990921,
+      "time_span": {
+        "start_timestamp_ns": 1768435200076257819,
+        "end_timestamp_ns": 1768435801005984705,
+        "duration_s": 600.93
+      }
+    },
+    "w1": {
+      "filename": "w1.csv",
+      "sample_count": 60000,
+      "sha256": "ec01507a301027a513448ac38cafc4d20d409552d43e84fb32324d3b6c41bf51",
+      "filesize_bytes": 2996580,
+      "time_span": {
+        "start_timestamp_ns": 1768435801015841027,
+        "end_timestamp_ns": 1768436402125586068,
+        "duration_s": 601.11
+      }
+    },
+    "w2": {
+      "filename": "w2.csv",
+      "sample_count": 60000,
+      "sha256": "142fe256532931f2f45acb07233f9dee163ed82dd22c6bf2347c3d5f0532fff4",
+      "filesize_bytes": 2996004,
+      "time_span": {
+        "start_timestamp_ns": 1768436402136260388,
+        "end_timestamp_ns": 1768437003296096101,
+        "duration_s": 601.16
+      }
+    },
+    "w3": {
+      "filename": "w3.csv",
+      "sample_count": 60000,
+      "sha256": "fc3955a4458a7880d7cb2c2086c0f6b015a6f6506a1a5caa5f2f465a861a17b7",
+      "filesize_bytes": 2993146,
+      "time_span": {
+        "start_timestamp_ns": 1768437003305866421,
+        "end_timestamp_ns": 1768437604346202529,
+        "duration_s": 601.04
+      }
+    },
+    "w4": {
+      "filename": "w4.csv",
+      "sample_count": 60000,
+      "sha256": "746a27d73e48c199230bc5dadcbf4925f49077ba7f4b9604830044de5a39f495",
+      "filesize_bytes": 2995829,
+      "time_span": {
+        "start_timestamp_ns": 1768437604355547616,
+        "end_timestamp_ns": 1768438205836099620,
+        "duration_s": 601.481
+      }
+    },
+    "w5": {
+      "filename": "w5.csv",
+      "sample_count": 59304,
+      "sha256": "b638e7f450941bef3065e109d364fe2378bad68cda5346ceb659703bd76ed678",
+      "filesize_bytes": 2964512,
+      "time_span": {
+        "start_timestamp_ns": 1768438205845968137,
+        "end_timestamp_ns": 1768438800065329860,
+        "duration_s": 594.219
+      }
+    }
+  }
+}

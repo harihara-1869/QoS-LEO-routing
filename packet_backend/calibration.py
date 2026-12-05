@@ -57,6 +57,16 @@ def list_calibrations() -> list[dict[str, Any]]:
                 "observable_parameters": data.get("observable_parameters", {}),
                 "simulation_overrides": data.get("simulation_overrides", {}),
                 "validation_passed": bool(data.get("validation_report", {}).get("validation_passed", False)),
+                "test_passed": bool(data.get("test_report", {}).get("validation_passed", False)),
+                "window_benchmark_passed": bool(
+                    data.get("window_benchmarks", {}).get("all_passed", False)
+                ),
+                "window_benchmark_count": int(
+                    data.get("window_benchmarks", {}).get("window_count", 0)
+                ),
+                "window_benchmark_passed_count": int(
+                    data.get("window_benchmarks", {}).get("passed_count", 0)
+                ),
                 "architectural_limits": data.get("architectural_limits", []),
             }
         )

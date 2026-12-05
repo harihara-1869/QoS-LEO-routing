@@ -142,6 +142,9 @@ def compute_statistics(samples: list[MeasurementSample]) -> dict[str, Any]:
     delivered = [s for s in samples if not s.is_loss and s.rtt_ms is not None]
     up_loss = sum(1 for s in lost if s.loss_type in ("uplink", "bilateral"))
     down_loss = sum(1 for s in lost if s.loss_type in ("downlink", "bilateral"))
+    bilateral_loss = sum(1 for s in lost if s.loss_type == "bilateral")
+    up_only_loss = sum(1 for s in lost if s.loss_type == "uplink")
+    down_only_loss = sum(1 for s in lost if s.loss_type == "downlink")
 
     rtts = sorted(s.rtt_ms for s in delivered if s.rtt_ms is not None)
     rtt_stats: dict[str, Any] = {}
@@ -196,6 +199,9 @@ def compute_statistics(samples: list[MeasurementSample]) -> dict[str, Any]:
         "loss_rate_pct": round((len(lost) / total) * 100.0, 4),
         "uplink_loss_rate_pct": round((up_loss / total) * 100.0, 4),
         "downlink_loss_rate_pct": round((down_loss / total) * 100.0, 4),
+        "bilateral_loss_rate_pct": round((bilateral_loss / total) * 100.0, 4),
+        "uplink_only_loss_rate_pct": round((up_only_loss / total) * 100.0, 4),
+        "downlink_only_loss_rate_pct": round((down_only_loss / total) * 100.0, 4),
         "rtt_ms": rtt_stats,
         "jitter_ms": jitter_stats,
         "outage_events": len(gaps),

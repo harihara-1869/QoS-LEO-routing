@@ -50,6 +50,12 @@ class LensLoaderTests(unittest.TestCase):
         self.assertEqual(stats["delivered_probes"], 2)
         self.assertEqual(stats["lost_probes"], 3)
         self.assertAlmostEqual(stats["rtt_ms"]["median_ms"], 26.5)
+        self.assertAlmostEqual(stats["bilateral_loss_rate_pct"], 20.0)
+        self.assertAlmostEqual(stats["uplink_only_loss_rate_pct"], 20.0)
+        self.assertAlmostEqual(stats["downlink_only_loss_rate_pct"], 20.0)
+        # Marginal directional rates include bilateral losses.
+        self.assertAlmostEqual(stats["uplink_loss_rate_pct"], 40.0)
+        self.assertAlmostEqual(stats["downlink_loss_rate_pct"], 40.0)
 
 
 if __name__ == "__main__":
