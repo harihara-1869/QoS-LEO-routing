@@ -11,7 +11,9 @@ import time
 from typing import Any, Dict, List
 import numpy as np
 import yaml
-
+from packet_backend.learning.constraints import ConstraintConfig
+from packet_backend.learning.env import SatelliteRoutingEnv
+from packet_backend.learning.rewards import RewardConfig
 try:
     import torch
     HAS_TORCH = True
@@ -52,22 +54,28 @@ def _build_model(model_type: str, hidden_dim: int, init_std: float, num_edges: i
         return CorrectedMLPActorCritic(state_dim=16100, num_edges=num_edges, hidden_dim=hidden_dim), "flat", "CorrectedMLPActorCritic"
     raise ValueError(f"Unsupported model_type: {model_type}")
 
-
 def evaluate_frozen(
-    trainer: PPOLagrangianTrainerV2,
-    val_scenarios: List[dict],
-    eval_dir: Path,
+    trainer,
+    val_scenarios,
+    eval_dir,
     *,
-    obs_mode: str,
-    use_queue_forecast: bool,
-    use_orbital_forecast: bool,
-    reward_cfg: RewardConfig,
-    constraint_cfg: ConstraintConfig,
-    factor_baselines: np.ndarray | None = None,
-    seed_base: int = 7000,
-) -> Dict[str, Any]:
-    """Run frozen deterministic validation on exact current weights."""
-    trainer.model.eval()
+    obs_mode,
+    use_queue_forecast,
+    use_orbital_forecast,
+    reward_cfg,
+    constraint_cfg,
+    factor_baselines=None,
+    seed_base=7000,
+    linear_policy=None,
+):
+    """Evaluate a frozen policy using deterministic actions."""
+
+    if not val_scenarios:
+        raise ValueError("Validation scenarios cannot be empty")
+
+    if linear_policy is None:
+        trainer.model.eval()
+
     env = SatelliteRoutingEnv(
         val_scenarios[0],
         eval_dir / "val_scratch",
@@ -79,57 +87,166 @@ def evaluate_frozen(
         factor_baselines=factor_baselines,
         binary=None,
     )
+
     ep_rewards = []
-    ctrl_v, ctrl_r, rt_v, rt_r = 0.0, 0.0, 0.0, 0.0
+
+    ctrl_v = ctrl_r = 0.0
+    rt_v = rt_r = 0.0
+
     bulk_bytes = 0.0
-    total_gen, total_deliv = 0.0, 0.0
+    total_gen = total_deliv = 0.0
     total_dur_s = 0.0
+
     try:
         for i, sc in enumerate(val_scenarios):
-            obs, _ = env.reset(seed=seed_base + i, scenario_override=sc)
+
+            seed = (
+                int(sc["seed"])
+                if seed_base is None
+                else seed_base + i
+            )
+
+            obs, _ = env.reset(
+                seed=seed,
+                scenario_override=sc
+            )
+
             done = False
-            ep_rew = 0.0
+            ep_reward = 0.0
+
             while not done:
-                _, u, *_ = trainer.act(obs, deterministic=True)
-                act = 0.5 * (u + 1.0) if obs_mode == "flat" else u
-                obs, rew, _, term, trunc, info = env.step(act)
-                done = term or trunc
-                ep_rew += rew
-                bulk_bytes += info["reward_terms"]["delta_bulk_bytes"]
-            total_dur_s += float(sc.get("duration_s", 5.0))
-            ft = info.get("flow_telemetry", {})
-            for f in ft.values():
+
+                if linear_policy is not None:
+                    from packet_backend.learning.simpler_rl import (
+                        LINEAR_Q_PRESETS
+                    )
+
+                    action = linear_policy.select_action(
+                        obs,
+                        deterministic=True
+                    )
+
+                    env.factor_baselines = (
+                        LINEAR_Q_PRESETS[action]
+                    )
+
+                    act = np.zeros(
+                        18,
+                        dtype=np.float32
+                    )
+
+                else:
+                    _, u, *_ = trainer.act(
+                        obs,
+                        deterministic=True
+                    )
+
+                    act = (
+                        0.5 * (u + 1.0)
+                        if obs_mode == "flat"
+                        else u
+                    )
+
+                obs, reward, _, terminated, truncated, info = (
+                    env.step(act)
+                )
+
+                done = terminated or truncated
+
+                ep_reward += reward
+
+                bulk_bytes += info[
+                    "reward_terms"
+                ]["delta_bulk_bytes"]
+
+            total_dur_s += float(info["time_s"])
+
+            telemetry = info.get(
+                "flow_telemetry", {}
+            )
+
+            for f in telemetry.values():
+
                 total_gen += f.get("udp_generated", 0)
                 total_deliv += f.get("udp_delivered", 0)
+
+                violations = (
+                    f["late"]
+                    + f["deadline_dropped"]
+                    + f["deadline_expired"]
+                )
+
+                resolved = f["on_time"] + violations
+
                 if f["class_id"] == 0:
-                    ctrl_v += f["late"] + f["deadline_dropped"] + f["deadline_expired"]
-                    ctrl_r += f["on_time"] + f["late"] + f["deadline_dropped"] + f["deadline_expired"]
+                    ctrl_v += violations
+                    ctrl_r += resolved
+
                 elif f["class_id"] == 1:
-                    rt_v += f["late"] + f["deadline_dropped"] + f["deadline_expired"]
-                    rt_r += f["on_time"] + f["late"] + f["deadline_dropped"] + f["deadline_expired"]
-            ep_rewards.append(ep_rew)
+                    rt_v += violations
+                    rt_r += resolved
+
+            ep_rewards.append(ep_reward)
+
     finally:
         env.close()
 
-    ctrl_miss = (ctrl_v / ctrl_r) if ctrl_r > 0 else 0.0
-    rt_miss = (rt_v / rt_r) if rt_r > 0 else 0.0
+    if not ctrl_r or not rt_r or not total_gen:
+        raise ValueError(
+            "Validation produced insufficient packet outcomes"
+        )
+
+    ctrl_miss = ctrl_v / ctrl_r
+    rt_miss = rt_v / rt_r
+
     ctrl_rate = 1.0 - ctrl_miss
     rt_rate = 1.0 - rt_miss
-    pdr = (total_deliv / total_gen) if total_gen > 0 else 1.0
-    bulk_kbps = (bulk_bytes * 8.0 / max(total_dur_s, 1e-6)) / 1000.0
-    pareto = 0.40 * ctrl_rate + 0.40 * rt_rate + 0.10 * min(bulk_kbps / 5500.0, 1.5) + 0.10 * pdr
+
+    pdr = total_deliv / total_gen
+
+    bulk_kbps = (
+        bulk_bytes * 8.0
+        / max(total_dur_s, 1e-6)
+        / 1000.0
+    )
+
+    pareto = (
+        0.40 * ctrl_rate
+        + 0.40 * rt_rate
+        + 0.10 * min(bulk_kbps / 5500.0, 1.5)
+        + 0.10 * pdr
+    )
+
     if ctrl_rate < 0.85 or rt_rate < 0.85:
         pareto -= 0.50
 
     return {
-        "val_mean_reward": float(np.mean(ep_rewards)) if ep_rewards else 0.0,
-        "val_ctrl_miss_rate": ctrl_miss if ctrl_r > 0 else None,
-        "val_rt_miss_rate": rt_miss if rt_r > 0 else None,
-        "val_ctrl_on_time_pct": float(ctrl_rate * 100.0),
-        "val_rt_on_time_pct": float(rt_rate * 100.0),
+        "val_scenario_count": len(val_scenarios),
+        "val_duration_s": total_dur_s,
+        "val_udp_generated": total_gen,
+        "val_udp_delivered": total_deliv,
+
+        "val_ctrl_resolved": ctrl_r,
+        "val_rt_resolved": rt_r,
+
+        "val_mean_reward": float(np.mean(ep_rewards)),
+
+        "val_ctrl_miss_rate": float(ctrl_miss),
+        "val_rt_miss_rate": float(rt_miss),
+
+        "val_ctrl_on_time_pct": float(
+            ctrl_rate * 100.0
+        ),
+
+        "val_rt_on_time_pct": float(
+            rt_rate * 100.0
+        ),
+
         "val_pdr_pct": float(pdr * 100.0),
+
         "val_bulk_kbps": float(bulk_kbps),
         "val_bulk_bytes": float(bulk_bytes),
+
         "val_pareto_score": float(pareto),
     }
 

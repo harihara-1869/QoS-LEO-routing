@@ -175,7 +175,7 @@ class SimplerRLPolicy:
         self.lr = learning_rate
         # Linear weights: [bias, delay, queue_len, drop_rate]
         self.weights = np.array([0.0, -1.0, -0.005, -0.1], dtype=np.float32)
-        if weight_file and Path(weight_file).exists():
+        if weight_file is not None:
             self.load(weight_file)
 
     def reset(self):
