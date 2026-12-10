@@ -1,0 +1,88 @@
+{
+  "algorithm": "Double DQN",
+  "architecture": "candidate-aware 80-64-64-2 MLP",
+  "steps_done": 3500,
+  "additional_decisions": 500,
+  "episodes_done": 140,
+  "local_episodes": 20,
+  "simulator_control_steps": 2000,
+  "action_hold_s": 0.2,
+  "topology_and_route_update_s": 0.05,
+  "action_shares": [
+    0.0,
+    0.4
+  ],
+  "replay_capacity": 4000,
+  "replay_size": 1194,
+  "batch_size": 64,
+  "n_step": 5,
+  "gamma": 0.98,
+  "learning_rate": 0.0001,
+  "realtime_drop_penalty": 1.5,
+  "temporal_state_features": true,
+  "replay_reward_relabelled_at_migration": false,
+  "action_set_migration": false,
+  "migrated_compatible_replay": 0,
+  "discarded_removed_action_replay": 0,
+  "gradient_steps": 3371,
+  "action_counts": {
+    "0": 337,
+    "1": 163
+  },
+  "per_scenario_action_counts": {
+    "train_000": [
+      36,
+      14
+    ],
+    "train_001": [
+      34,
+      16
+    ],
+    "train_002": [
+      44,
+      6
+    ],
+    "train_003": [
+      39,
+      11
+    ],
+    "train_004": [
+      17,
+      33
+    ],
+    "train_005": [
+      40,
+      10
+    ],
+    "train_006": [
+      37,
+      13
+    ],
+    "train_007": [
+      38,
+      12
+    ],
+    "train_008": [
+      39,
+      11
+    ],
+    "train_009": [
+      13,
+      37
+    ]
+  },
+  "epsilon_start": 0.55,
+  "epsilon_end": 0.08,
+  "epsilon_decay_decisions": 1500,
+  "epsilon_schedule_origin": 3000,
+  "training_seconds": 763.7047905769996,
+  "randomize_orbital_start": true,
+  "q_prior_checkpoint": "runs/realtime_split_dqn_v23/initialization_candidate/checkpoint_step_003000.pt",
+  "q_prior_regularization": 2.0,
+  "scheduler_update_command_sent": false,
+  "scheduler": "hybrid_edf_drr",
+  "all_ten_train_scenarios_balanced": true,
+  "validation_gradients": false,
+  "test_split_used": false,
+  "resumed_from": "runs/realtime_split_dqn_v23/initialization_candidate/checkpoint_step_003000.pt"
+}

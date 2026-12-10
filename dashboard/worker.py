@@ -1,6 +1,5 @@
 """Owned worker: browser clients never drive the packet clock."""
 
-import csv
 import json
 import hashlib
 import sys
@@ -14,6 +13,7 @@ from dashboard.data import (
     flow_routes,
     metadata,
     read_json,
+    read_available_event_rows,
 )
 from experiments.run import run
 
@@ -49,15 +49,14 @@ def main(directory):
             plan = read_json(directory / "prepared.json")
             geometry = Geometry(config, directory / "constellation.csv")
             metrics = Metrics(plan["flows"])
-            source = (directory / "events.tsv").open()
-            header = source.readline().strip().split("\t")
+            source = (directory / "events.tsv").open(encoding="utf-8", newline="")
+            header = source.readline().rstrip("\r\n").split("\t")
             observe.header = header
         for flow in obs.get("active_flows", []):
             if flow["id"] not in metrics.flows:
                 metrics.flows[flow["id"]] = flow
                 plan["flows"].append(flow)
-        while line := source.readline():
-            row = dict(zip(observe.header, next(csv.reader([line], delimiter="\t"))))
+        for row in read_available_event_rows(source, observe.header):
             metrics.event(row)
         now = obs["time_s"]
         active = {e["id"] for e in obs["links"]}
@@ -142,10 +141,8 @@ def main(directory):
                            for path in (directory / "messages").glob("*.json")
                            if (request := read_json(path))["id"] not in processed]
         if source:
-            while line := source.readline():
-                metrics.event(
-                    dict(zip(observe.header, next(csv.reader([line], delimiter="\t"))))
-                )
+            for row in read_available_event_rows(source, observe.header):
+                metrics.event(row)
             source.close()
         if plan is not None:
             final = {

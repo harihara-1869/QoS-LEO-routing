@@ -1,0 +1,46 @@
+{
+  "purpose": "final post-pilot confirmation only; do not use for tuning",
+  "source_split_manifest_sha256": "ab949e313493b6f2c8d39f01abc154a509e0751c58947a99e75d93a4727fa3eb",
+  "scenarios": [
+    {
+      "id": "confirm_000",
+      "family": "low_feasible",
+      "seed": 15000,
+      "orbital_start_s": 332.84,
+      "path": "scenarios/v2_final_confirmation/confirm_000_low_feasible.json",
+      "sha256": "e80434db33946cfb335f8c6bce4bdda80219f67447a109ff8dce54c552ce4be9"
+    },
+    {
+      "id": "confirm_001",
+      "family": "nominal",
+      "seed": 15001,
+      "orbital_start_s": 339.12,
+      "path": "scenarios/v2_final_confirmation/confirm_001_nominal.json",
+      "sha256": "9547ffbda56152546ce15c5633d1fd74b0948b315ca2e0f2d3b99c7dc6f532eb"
+    },
+    {
+      "id": "confirm_002",
+      "family": "burst",
+      "seed": 15002,
+      "orbital_start_s": 338.21,
+      "path": "scenarios/v2_final_confirmation/confirm_002_burst.json",
+      "sha256": "1c4ed0e40def2404812561ca9d3856568a5e069fa1710d911bd26d9ce9645a31"
+    },
+    {
+      "id": "confirm_003",
+      "family": "handover",
+      "seed": 15003,
+      "orbital_start_s": 316.46,
+      "path": "scenarios/v2_final_confirmation/confirm_003_handover.json",
+      "sha256": "0bce3ccb398b081e205f39e51dd291dcb81294e0fe04a8f334cb99aaee9db158"
+    },
+    {
+      "id": "confirm_004",
+      "family": "overload",
+      "seed": 15004,
+      "orbital_start_s": 326.61,
+      "path": "scenarios/v2_final_confirmation/confirm_004_overload.json",
+      "sha256": "693b59538c4e84f51d32845df611b1e4f6e21f420ece31fe656f084c5ed0b2d0"
+    }
+  ]
+}

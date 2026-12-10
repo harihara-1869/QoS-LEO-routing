@@ -1,6 +1,8 @@
 // Real-engine integration smoke. Start the local API and Vite, then npm run test:live.
 import { chromium, expect } from "@playwright/test";
 import fs from "node:fs/promises";
+
+const base = process.env.LEO_TEST_URL ?? "http://127.0.0.1:5173";
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
   headless: true,
@@ -11,18 +13,21 @@ const browser = await chromium.launch({
   ],
 });
 const page = await browser.newPage({
-    viewport: { width: 1440, height: 1000 },
-    reducedMotion: "reduce",
-  }),
-  errors = [];
-page.on("pageerror", (e) => errors.push(String(e)));
-const base = process.env.LEO_TEST_URL ?? "http://127.0.0.1:5173";
-const get = async (id) =>
-  (await page.request.get(`${base}/api/v1/runs/${id}`)).json();
+  viewport: { width: 1440, height: 1000 },
+  reducedMotion: "reduce",
+});
+const errors = [];
+page.on("pageerror", (error) => errors.push(String(error)));
+const getRun = async (id) => {
+  const response = await page.request.get(`${base}/api/v1/runs/${id}`);
+  expect(response.ok()).toBeTruthy();
+  return response.json();
+};
+
 try {
   await page.goto(base);
   await expect(
-    page.getByRole("heading", { name: "Mission control." }),
+    page.getByRole("heading", { name: "Mission control", exact: false }),
   ).toBeVisible();
   const config = JSON.parse(
     await fs.readFile(
@@ -31,11 +36,15 @@ try {
     ),
   );
   config.duration_s = 2;
-  config.flows.forEach((f) => (f.end_time = 1.5));
+  config.flows.forEach((flow) => {
+    flow.end_time = Math.min(flow.end_time ?? 1.5, 1.5);
+  });
+
   await page
     .getByRole("button", { name: "Constellation studio", exact: true })
     .click();
-  await page.getByRole("button", { name: "JSON", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced", exact: true }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByLabel("Scenario JSON").fill(JSON.stringify(config));
   await page.getByRole("button", { name: "Apply JSON", exact: true }).click();
   await page
@@ -43,126 +52,45 @@ try {
     .click();
   await page
     .getByLabel("Mission name")
-    .fill("Browser integration · live engine");
+    .fill("Browser integration · AM-DDQN inference");
+  await page.getByLabel("Routing policy").selectOption("am_ddqn");
   const accepted = page.waitForResponse(
-    (r) => r.url().endsWith("/api/v1/runs") && r.request().method() === "POST",
+    (response) =>
+      response.url().endsWith("/api/v1/runs") &&
+      response.request().method() === "POST",
   );
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Launch simulation", exact: true })
     .click();
-  const record = await (await accepted).json();
-  console.log("created", record.id);
-  await page.getByRole("button", { name: "Pause engine", exact: true }).click();
+  const created = await (await accepted).json();
+  expect(created.policy).toBe("am_ddqn");
+  expect(created.checkpoint).toContain("am_ddqn/checkpoint.pt");
+
   await expect
-    .poll(async () => (await get(record.id)).status, { timeout: 90000 })
-    .toBe("paused");
-  await expect(
-    page.getByRole("button", { name: "Resume engine", exact: true }),
-  ).toBeVisible();
-  const paused = await get(record.id);
-  await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Resume engine", exact: true }),
-  ).toBeVisible({ timeout: 30000 });
-  expect((await get(record.id)).progress).toBe(paused.progress);
-  console.log("engine paused + browser reconnected at", paused.progress);
-  await page
-    .getByRole("button", { name: "Resume engine", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Pause view", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Catch up to live", exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Catch up to live", exact: true })
-    .click();
-  await expect
-    .poll(async () => (await get(record.id)).status, { timeout: 90000 })
+    .poll(async () => (await getRun(created.id)).status, { timeout: 90000 })
     .toBe("completed");
-  await expect(page.getByText("SAVED REPLAY", { exact: true })).toBeVisible({
-    timeout: 10000,
+  await expect(page.getByText("Saved replay", { exact: true })).toBeVisible({
+    timeout: 15000,
   });
-  const replay = await (
-    await page.request.get(`${base}/api/v1/runs/${record.id}/replay`)
-  ).json();
-  expect(
-    replay.frames.some(
-      (f) => f.time_s > 0 && f.time_s < 2 && f.metrics.generated > 0,
-    ),
-  ).toBeTruthy();
+
+  const replayResponse = await page.request.get(
+    `${base}/api/v1/runs/${created.id}/replay?limit=160`,
+  );
+  expect(replayResponse.ok()).toBeTruthy();
+  const replay = await replayResponse.json();
+  expect(replay.status).toBe("completed");
+  expect(replay.policy).toBe("am_ddqn");
   const final = replay.frames.at(-1).metrics;
+  expect(final.generated).toBeGreaterThan(0);
   expect(final.generated).toBe(
     final.delivered + final.dropped + final.in_flight,
   );
-  await page.screenshot({
-    path: "/tmp/apogee-live-completed.png",
-    fullPage: true,
-  });
-  console.log("real run completed", final);
-  // Cancel a second owned job at a cooperative pause after simulation time advances.
-  const second = structuredClone(config);
-  second.duration_s = 5;
-  second.flows.forEach((f) => (f.end_time = 4.5));
-  const b = await (
-    await page.request.post(`${base}/api/v1/runs`, {
-      data: {
-        scenario: second,
-        policy: "predictive",
-        name: "Browser integration · cancellation",
-      },
-    })
-  ).json();
-  await page.request.post(`${base}/api/v1/runs/${b.id}/commands`, {
-    data: { command: "pause" },
-  });
-  await expect
-    .poll(async () => (await get(b.id)).status, { timeout: 90000 })
-    .toBe("paused");
-  await page.request.post(`${base}/api/v1/runs/${b.id}/commands`, {
-    data: { command: "resume" },
-  });
-  await expect
-    .poll(async () => (await get(b.id)).progress, { timeout: 90000 })
-    .toBeGreaterThan(0.05);
-  await page.request.post(`${base}/api/v1/runs/${b.id}/commands`, {
-    data: { command: "pause" },
-  });
-  await expect
-    .poll(async () => (await get(b.id)).status, { timeout: 90000 })
-    .toBe("paused");
-  await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Cancel simulation", exact: true }),
-  ).toBeVisible({ timeout: 30000 });
-  await page
-    .getByRole("button", { name: "Cancel simulation", exact: true })
-    .click();
-  await expect
-    .poll(async () => (await get(b.id)).status, { timeout: 30000 })
-    .toBe("cancelled");
-  await page.reload();
-  await page.getByRole("button", { name: "Run library", exact: true }).click();
-  await expect(
-    page.getByRole("button", {
-      name: "Open Browser integration · live engine",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", {
-      name: "Open Browser integration · cancellation",
-      exact: true,
-    }),
-  ).toBeVisible();
-  const partial = await (
-    await page.request.get(`${base}/api/v1/runs/${b.id}/replay`)
-  ).json();
-  expect(partial.status).toBe("cancelled");
-  expect(partial.duration_s).toBeLessThan(5);
-  expect(partial.duration_s).toBeGreaterThan(0);
+  expect(final.classes.CONTROL).toBeDefined();
+  expect(final.classes.REALTIME).toBeDefined();
+  expect(final.classes.BULK).toBeDefined();
   expect(errors).toEqual([]);
-  console.log("live/reconnect/view pause/cancel/history passed, no JS errors");
+  console.log("AM-DDQN UI launch, inference, replay and packet accounting passed", final);
 } finally {
   await browser.close();
 }

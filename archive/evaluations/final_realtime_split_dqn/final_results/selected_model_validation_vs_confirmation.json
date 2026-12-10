@@ -1,0 +1,19 @@
+{
+  "validation_selection_metrics": {
+    "control": 91.74961715160796,
+    "realtime": 79.44851357173631,
+    "pdr": 86.34869502333838,
+    "bulk": 4811.136
+  },
+  "post_selection_confirmation_metrics": {
+    "control_on_time_pct": 92.41003062787136,
+    "realtime_on_time_pct": 67.94485135717363,
+    "realtime_pdr_pct": 78.50064627315813,
+    "macro_pdr_pct": 88.05754814541311,
+    "bulk_goodput_kbps_macro": 4780.032,
+    "macro_mean_latency_ms": 88.77261966738193,
+    "macro_p95_latency_ms": 158.74415187999998,
+    "total_route_churn": 978
+  },
+  "confirmation_used_for_selection_or_tuning": false
+}

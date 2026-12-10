@@ -1,0 +1,21 @@
+{
+  "architecture": "realtime_split_double_dqn_v2_2",
+  "state_feature_schema": "compact_access_candidate_paths_temporal_v2_1",
+  "state_dim": 80,
+  "hidden_dim": 64,
+  "hidden_layers": [
+    64,
+    64
+  ],
+  "parameter_count": 9730,
+  "action_shares": [
+    0.0,
+    0.4
+  ],
+  "action_hold_s": 0.2,
+  "route_tree_refresh_s": 0.05,
+  "scheduler": "hybrid_edf_drr",
+  "scheduler_update_command_sent": false,
+  "algorithm": "Double DQN",
+  "inference": "greedy argmax Q, causal 80-feature state, Welford normalizer"
+}\n

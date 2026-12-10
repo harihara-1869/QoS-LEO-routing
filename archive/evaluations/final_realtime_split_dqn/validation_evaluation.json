@@ -1,0 +1,311 @@
+{
+  "split": "val",
+  "checkpoint": "runs/realtime_split_dqn_v23/conservative_stage2_3500/checkpoint_step_003500.pt",
+  "test_split_used": false,
+  "scenario_results": [
+    {
+      "scenario_id": "val_000",
+      "family": "low_feasible",
+      "seed": 5000,
+      "control_on_time_pct": 100.0,
+      "realtime_on_time_pct": 100.0,
+      "pdr_pct": 100.0,
+      "bulk_kbps": 3200.64,
+      "mean_latency_ms": 62.18952123996145,
+      "p95_latency_ms": 75.53229799999971,
+      "route_churn": 0,
+      "counts": {
+        "control": {
+          "generated": 977,
+          "delivered": 977,
+          "dropped": 0,
+          "on_time_count": 977,
+          "late_count": 0
+        },
+        "realtime": {
+          "generated": 469,
+          "delivered": 469,
+          "dropped": 0,
+          "on_time_count": 469,
+          "late_count": 0
+        },
+        "bulk": {
+          "generated": 1667,
+          "delivered": 1667,
+          "dropped": 0,
+          "on_time_count": 0,
+          "late_count": 0
+        }
+      },
+      "realtime_route_variant_packets": {
+        "0": 469,
+        "1": 0
+      },
+      "observed_realtime_alternate_share": 0.0,
+      "action_counts": {
+        "0": 25,
+        "1": 0
+      },
+      "mean_q_values": [
+        10.102249279022217,
+        9.856847463846206
+      ],
+      "mean_selected_split": 0.0,
+      "decision_count": 25,
+      "decision_hold_s": 0.2,
+      "scheduler": "hybrid_edf_drr",
+      "scheduler_update_command_sent": false,
+      "parameter_count": 9730,
+      "result": "runs/realtime_split_dqn_v23/conservative2_validation_3500/val_000/results.json"
+    },
+    {
+      "scenario_id": "val_001",
+      "family": "nominal",
+      "seed": 5001,
+      "control_on_time_pct": 100.0,
+      "realtime_on_time_pct": 99.89327641408752,
+      "pdr_pct": 95.83735133397622,
+      "bulk_kbps": 5902.08,
+      "mean_latency_ms": 104.55029750176087,
+      "p95_latency_ms": 201.23183120000007,
+      "route_churn": 245,
+      "counts": {
+        "control": {
+          "generated": 1952,
+          "delivered": 1952,
+          "dropped": 0,
+          "on_time_count": 1952,
+          "late_count": 0
+        },
+        "realtime": {
+          "generated": 937,
+          "delivered": 937,
+          "dropped": 0,
+          "on_time_count": 936,
+          "late_count": 1
+        },
+        "bulk": {
+          "generated": 3333,
+          "delivered": 3074,
+          "dropped": 259,
+          "on_time_count": 0,
+          "late_count": 0
+        }
+      },
+      "realtime_route_variant_packets": {
+        "0": 937,
+        "1": 0
+      },
+      "observed_realtime_alternate_share": 0.0,
+      "action_counts": {
+        "0": 25,
+        "1": 0
+      },
+      "mean_q_values": [
+        9.965558967590333,
+        9.764400299787521
+      ],
+      "mean_selected_split": 0.0,
+      "decision_count": 25,
+      "decision_hold_s": 0.2,
+      "scheduler": "hybrid_edf_drr",
+      "scheduler_update_command_sent": false,
+      "parameter_count": 9730,
+      "result": "runs/realtime_split_dqn_v23/conservative2_validation_3500/val_001/results.json"
+    },
+    {
+      "scenario_id": "val_002",
+      "family": "burst",
+      "seed": 5002,
+      "control_on_time_pct": 67.31133864239666,
+      "realtime_on_time_pct": 62.82194848824189,
+      "pdr_pct": 80.54249547920433,
+      "bulk_kbps": 3840.0,
+      "mean_latency_ms": 68.85452726627751,
+      "p95_latency_ms": 104.43499854999995,
+      "route_churn": 89,
+      "counts": {
+        "control": {
+          "generated": 2637,
+          "delivered": 1775,
+          "dropped": 862,
+          "on_time_count": 1775,
+          "late_count": 0
+        },
+        "realtime": {
+          "generated": 893,
+          "delivered": 679,
+          "dropped": 214,
+          "on_time_count": 561,
+          "late_count": 118
+        },
+        "bulk": {
+          "generated": 2000,
+          "delivered": 2000,
+          "dropped": 0,
+          "on_time_count": 0,
+          "late_count": 0
+        }
+      },
+      "realtime_route_variant_packets": {
+        "0": 893,
+        "1": 0
+      },
+      "observed_realtime_alternate_share": 0.0,
+      "action_counts": {
+        "0": 25,
+        "1": 0
+      },
+      "mean_q_values": [
+        9.924429669380189,
+        9.631875103712082
+      ],
+      "mean_selected_split": 0.0,
+      "decision_count": 25,
+      "decision_hold_s": 0.2,
+      "scheduler": "hybrid_edf_drr",
+      "scheduler_update_command_sent": false,
+      "parameter_count": 9730,
+      "result": "runs/realtime_split_dqn_v23/conservative2_validation_3500/val_002/results.json"
+    },
+    {
+      "scenario_id": "val_003",
+      "family": "handover",
+      "seed": 5003,
+      "control_on_time_pct": 100.0,
+      "realtime_on_time_pct": 100.0,
+      "pdr_pct": 98.98232458489555,
+      "bulk_kbps": 5650.56,
+      "mean_latency_ms": 94.3093943814935,
+      "p95_latency_ms": 164.86012765000015,
+      "route_churn": 275,
+      "counts": {
+        "control": {
+          "generated": 1758,
+          "delivered": 1758,
+          "dropped": 0,
+          "on_time_count": 1758,
+          "late_count": 0
+        },
+        "realtime": {
+          "generated": 843,
+          "delivered": 843,
+          "dropped": 0,
+          "on_time_count": 843,
+          "late_count": 0
+        },
+        "bulk": {
+          "generated": 3000,
+          "delivered": 2943,
+          "dropped": 57,
+          "on_time_count": 0,
+          "late_count": 0
+        }
+      },
+      "realtime_route_variant_packets": {
+        "0": 843,
+        "1": 0
+      },
+      "observed_realtime_alternate_share": 0.0,
+      "action_counts": {
+        "0": 25,
+        "1": 0
+      },
+      "mean_q_values": [
+        9.999566345214843,
+        9.773483954668045
+      ],
+      "mean_selected_split": 0.0,
+      "decision_count": 25,
+      "decision_hold_s": 0.2,
+      "scheduler": "hybrid_edf_drr",
+      "scheduler_update_command_sent": false,
+      "parameter_count": 9730,
+      "result": "runs/realtime_split_dqn_v23/conservative2_validation_3500/val_003/results.json"
+    },
+    {
+      "scenario_id": "val_004",
+      "family": "overload",
+      "seed": 5004,
+      "control_on_time_pct": 100.0,
+      "realtime_on_time_pct": 58.599999999999994,
+      "pdr_pct": 72.26797910807554,
+      "bulk_kbps": 5462.4,
+      "mean_latency_ms": 122.14239809256428,
+      "p95_latency_ms": 291.4591093000002,
+      "route_churn": 327,
+      "counts": {
+        "control": {
+          "generated": 3124,
+          "delivered": 3124,
+          "dropped": 0,
+          "on_time_count": 3124,
+          "late_count": 0
+        },
+        "realtime": {
+          "generated": 1500,
+          "delivered": 1226,
+          "dropped": 274,
+          "on_time_count": 879,
+          "late_count": 347
+        },
+        "bulk": {
+          "generated": 5332,
+          "delivered": 2845,
+          "dropped": 2487,
+          "on_time_count": 0,
+          "late_count": 0
+        }
+      },
+      "realtime_route_variant_packets": {
+        "0": 914,
+        "1": 586
+      },
+      "observed_realtime_alternate_share": 0.39066666666666666,
+      "action_counts": {
+        "0": 5,
+        "1": 20
+      },
+      "mean_q_values": [
+        2.068276677131653,
+        2.768624650835991
+      ],
+      "mean_selected_split": 0.32,
+      "decision_count": 25,
+      "decision_hold_s": 0.2,
+      "scheduler": "hybrid_edf_drr",
+      "scheduler_update_command_sent": false,
+      "parameter_count": 9730,
+      "result": "runs/realtime_split_dqn_v23/conservative2_validation_3500/val_004/results.json"
+    }
+  ],
+  "aggregate": {
+    "control_on_time_pct": 91.74961715160796,
+    "realtime_on_time_pct": 79.44851357173631,
+    "pdr_pct": 86.34869502333838,
+    "bulk_kbps_macro": 4811.136,
+    "class_counts": {
+      "control": {
+        "generated": 10448,
+        "delivered": 9586,
+        "dropped": 862,
+        "on_time_count": 9586,
+        "late_count": 0
+      },
+      "realtime": {
+        "generated": 4642,
+        "delivered": 4154,
+        "dropped": 488,
+        "on_time_count": 3688,
+        "late_count": 466
+      },
+      "bulk": {
+        "generated": 15332,
+        "delivered": 12529,
+        "dropped": 2803,
+        "on_time_count": 0,
+        "late_count": 0
+      }
+    }
+  }
+}

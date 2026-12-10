@@ -1,0 +1,16 @@
+{
+  "status": "frozen final validation-selected candidate; confirmation pending",
+  "checkpoint": "runs/final_realtime_split_dqn/checkpoint.pt",
+  "checkpoint_sha256": "b8320bd0b589ffaf2d28d650f118f11ccf04532040bb14eb73ec06fcffb62656",
+  "steps_done": 3500,
+  "gradient_steps": 3371,
+  "training_seed": 63,
+  "training_configuration": "training_configuration.json",
+  "feature_normalizer": "feature_normalizer.json",
+  "resume_state": "full_resumable_training_state.pt",
+  "q_prior_checkpoint": "training_q_prior_checkpoint.pt",
+  "validation": "validation_evaluation.json",
+  "confirmation_split_used_for_selection": false,
+  "test_split_used": false,
+  "scheduler": "hybrid_edf_drr; no update commands"
+}\n

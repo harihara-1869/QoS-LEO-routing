@@ -109,9 +109,8 @@ function App() {
     [draft, setDraft] = useState<Scenario>(),
     [view, setView] = useState<View>("mission"),
     [time, setTime] = useState(1.25),
-    [playing, setPlaying] = useState(
-      () => !matchMedia("(prefers-reduced-motion: reduce)").matches,
-    ),
+    [playing, setPlaying] = useState(false),
+    [hasSelectedRun, setHasSelectedRun] = useState(false),
     [selected, setSelected] = useState<number | null>(null),
     [speed, setSpeed] = useState(1),
     [loop, setLoop] = useState(false),
@@ -376,6 +375,7 @@ function App() {
       stream.current?.close();
       setLive(undefined);
       setRun(next);
+      setHasSelectedRun(true);
       setTime(0);
       setPlaying(false);
       setSelected(null);
@@ -403,6 +403,7 @@ function App() {
     }
   }
   function startStream(record: RunRecord, config: Scenario) {
+    setHasSelectedRun(true);
     stream.current?.close();
     const source = new EventSource(`/api/v1/runs/${record.id}/stream`);
     stream.current = source;
@@ -1271,6 +1272,30 @@ function App() {
               </section>
             );
           })()
+        ) : view === "mission" && !hasSelectedRun ? (
+          <section className="view">
+            <div className="title-row">
+              <div>
+                <h1>Mission control</h1>
+                <p className="sub">
+                  No mission has been started. Launch one when you are ready, or open a saved replay from the library.
+                </p>
+              </div>
+              <span className="badge">Ready</span>
+            </div>
+            <div className="card panel" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px", padding: "24px" }}>
+              <div>
+                <h2 style={{ margin: "0 0 6px" }}>Start a mission on your terms</h2>
+                <p className="sub" style={{ margin: 0 }}>
+                  Choose a routing policy and launch it to run the packet simulation.
+                </p>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                <button className="btn pri" onClick={openLaunch}>New simulation</button>
+                <button className="btn" onClick={() => setView("studio")}>Create a custom mission</button>
+              </div>
+            </div>
+          </section>
         ) : view === "studio" ? (
           <section className="view">
             <div className="title-row">
@@ -1347,7 +1372,10 @@ function App() {
                     </button>
                   </div>
                 </div>
-                {studioHasGeometry && run.frames.length > 1 && timelineBar}
+                {(hasSelectedRun || run.status === "preview") &&
+                  studioHasGeometry &&
+                  run.frames.length > 1 &&
+                  timelineBar}
               </div>
             </div>
           </section>

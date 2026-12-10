@@ -1,0 +1,4502 @@
+[
+  {
+    "decision": 3001,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.7040433883667,
+      10.473856925964355
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3002,
+    "scenario_id": "train_000",
+    "q_values": [
+      8.638683319091797,
+      8.356263160705566
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3003,
+    "scenario_id": "train_000",
+    "q_values": [
+      9.561059951782227,
+      9.024370193481445
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3004,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.986989974975586,
+      10.662625312805176
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3005,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.953230857849121,
+      10.65445327758789
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3006,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.922538757324219,
+      10.649443626403809
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3007,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.942952156066895,
+      10.66038990020752
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3008,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.943815231323242,
+      10.665214538574219
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3009,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.904404640197754,
+      10.634202003479004
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3010,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.782501220703125,
+      10.514863014221191
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3011,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.676689147949219,
+      10.46161937713623
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3012,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.910524368286133,
+      10.606034278869629
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3013,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.947050094604492,
+      10.687490463256836
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3014,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.980756759643555,
+      10.686457633972168
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3015,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.974007606506348,
+      10.689661979675293
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3016,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.972881317138672,
+      10.693527221679688
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3017,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.95754337310791,
+      10.704280853271484
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3018,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.973787307739258,
+      10.69914722442627
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3019,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.963051795959473,
+      10.720261573791504
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3020,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.971334457397461,
+      10.711334228515625
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3021,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.974702835083008,
+      10.71209716796875
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3022,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.969365119934082,
+      10.716160774230957
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3023,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.96920394897461,
+      10.721902847290039
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3024,
+    "scenario_id": "train_000",
+    "q_values": [
+      1.8212502002716064,
+      0.19588758051395416
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3025,
+    "scenario_id": "train_000",
+    "q_values": [
+      1.873793363571167,
+      0.931384265422821
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3026,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.548554420471191,
+      10.390403747558594
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3027,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.627079010009766,
+      10.45494556427002
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3028,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.569425582885742,
+      10.414740562438965
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3029,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.969327926635742,
+      10.743288040161133
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3030,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.933855056762695,
+      10.755199432373047
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3031,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.93679141998291,
+      10.780531883239746
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3032,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.915417671203613,
+      10.77627182006836
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3033,
+    "scenario_id": "train_001",
+    "q_values": [
+      9.964944839477539,
+      10.18276309967041
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3034,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.92345142364502,
+      10.750290870666504
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3035,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.95031452178955,
+      10.74894905090332
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3036,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.909526824951172,
+      10.743313789367676
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3037,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.807404518127441,
+      10.71136474609375
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3038,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.712202072143555,
+      10.675040245056152
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3039,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.678869247436523,
+      10.625368118286133
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3040,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.929553031921387,
+      10.73785400390625
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3041,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.766356468200684,
+      10.673060417175293
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3042,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.73784351348877,
+      10.690047264099121
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3043,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.892683029174805,
+      10.722929000854492
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3044,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.655994415283203,
+      10.61929702758789
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3045,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.895410537719727,
+      10.694350242614746
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3046,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.543277740478516,
+      10.492476463317871
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3047,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.704465866088867,
+      10.638484001159668
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3048,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.860384941101074,
+      10.672874450683594
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3049,
+    "scenario_id": "train_001",
+    "q_values": [
+      1.2497568130493164,
+      -0.21627908945083618
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3050,
+    "scenario_id": "train_001",
+    "q_values": [
+      1.223578691482544,
+      -0.07657454907894135
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3051,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.791072845458984,
+      10.443244934082031
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3052,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.784449577331543,
+      10.433992385864258
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3053,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.708195686340332,
+      10.414809226989746
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3054,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.951512336730957,
+      10.66248607635498
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3055,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.936141014099121,
+      10.709052085876465
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3056,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.940524101257324,
+      10.710248947143555
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3057,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.934065818786621,
+      10.707270622253418
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3058,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.921974182128906,
+      10.704755783081055
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3059,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.415664672851562,
+      9.864555358886719
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3060,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.507280349731445,
+      10.076590538024902
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3061,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.936250686645508,
+      10.766016006469727
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3062,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.909481048583984,
+      10.662116050720215
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3063,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.913470268249512,
+      10.668338775634766
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3064,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.913726806640625,
+      10.666454315185547
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3065,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.910916328430176,
+      10.668343544006348
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3066,
+    "scenario_id": "train_002",
+    "q_values": [
+      8.327531814575195,
+      7.344831943511963
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3067,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.374327659606934,
+      9.832626342773438
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3068,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.874128341674805,
+      10.667871475219727
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3069,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.879673957824707,
+      10.644076347351074
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3070,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.900350570678711,
+      10.651636123657227
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3071,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.90085220336914,
+      10.654203414916992
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3072,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.904747009277344,
+      10.653589248657227
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3073,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.852659225463867,
+      10.660041809082031
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3074,
+    "scenario_id": "train_002",
+    "q_values": [
+      1.2870677709579468,
+      -0.1149977445602417
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3075,
+    "scenario_id": "train_002",
+    "q_values": [
+      0.9830523729324341,
+      -0.00077056884765625
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3076,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.835829734802246,
+      10.57748031616211
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3077,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.910757064819336,
+      10.619658470153809
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3078,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.844404220581055,
+      10.518362998962402
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3079,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.904319763183594,
+      10.705418586730957
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3080,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.8935546875,
+      10.728204727172852
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3081,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.771560668945312,
+      10.711810111999512
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3082,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.895966529846191,
+      10.733393669128418
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3083,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.785623550415039,
+      10.727170944213867
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3084,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.804805755615234,
+      10.70158576965332
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3085,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.80224895477295,
+      10.713953971862793
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3086,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.762456893920898,
+      10.709186553955078
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3087,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.817699432373047,
+      10.683112144470215
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3088,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.738860130310059,
+      10.666792869567871
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3089,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.735790252685547,
+      10.63375186920166
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3090,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.709797859191895,
+      10.626561164855957
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3091,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.82726001739502,
+      10.674576759338379
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3092,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.733295440673828,
+      10.660842895507812
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3093,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.734514236450195,
+      10.633131980895996
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3094,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.827377319335938,
+      10.678531646728516
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3095,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.701387405395508,
+      10.646281242370605
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3096,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.485184669494629,
+      10.416600227355957
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3097,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.446534156799316,
+      10.384319305419922
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3098,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.357730865478516,
+      10.330821990966797
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3099,
+    "scenario_id": "train_003",
+    "q_values": [
+      1.540987253189087,
+      0.03285972774028778
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3100,
+    "scenario_id": "train_003",
+    "q_values": [
+      1.1984943151474,
+      -0.11077752709388733
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3101,
+    "scenario_id": "train_004",
+    "q_values": [
+      10.72865104675293,
+      10.541415214538574
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3102,
+    "scenario_id": "train_004",
+    "q_values": [
+      10.631834030151367,
+      10.526105880737305
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3103,
+    "scenario_id": "train_004",
+    "q_values": [
+      10.528282165527344,
+      10.524476051330566
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3104,
+    "scenario_id": "train_004",
+    "q_values": [
+      4.071284770965576,
+      4.3128204345703125
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3105,
+    "scenario_id": "train_004",
+    "q_values": [
+      -0.45038461685180664,
+      0.706651508808136
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3106,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.18744897842407227,
+      1.3756778240203857
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3107,
+    "scenario_id": "train_004",
+    "q_values": [
+      3.0347023010253906,
+      4.401684761047363
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3108,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.642176628112793,
+      -0.7753899693489075
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3109,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.3316932916641235,
+      2.784200429916382
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3110,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.8500518798828125,
+      -0.5778248310089111
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3111,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.8270254135131836,
+      -0.6953961849212646
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3112,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.4285061359405518,
+      -0.1849081665277481
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3113,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.5329675674438477,
+      -0.42880165576934814
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3114,
+    "scenario_id": "train_004",
+    "q_values": [
+      -0.8461432456970215,
+      0.788345992565155
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3115,
+    "scenario_id": "train_004",
+    "q_values": [
+      -0.8461544513702393,
+      0.741905689239502
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3116,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.7232580184936523,
+      1.8087096214294434
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3117,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.076653003692627,
+      -0.1564454436302185
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3118,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.36307406425476074,
+      1.439582109451294
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3119,
+    "scenario_id": "train_004",
+    "q_values": [
+      -0.2924060821533203,
+      0.7410073280334473
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3120,
+    "scenario_id": "train_004",
+    "q_values": [
+      -0.10608792304992676,
+      1.0530685186386108
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3121,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.4186170101165771,
+      -0.632811427116394
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3122,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.6406009197235107,
+      -0.48451998829841614
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3123,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.38591861724853516,
+      1.3479406833648682
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3124,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.2281122207641602,
+      0.06821854412555695
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3125,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.9657191038131714,
+      -0.41200852394104004
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3126,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.843442916870117,
+      10.377214431762695
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3127,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.757879257202148,
+      10.295323371887207
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3128,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.596670150756836,
+      10.183086395263672
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3129,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.98760986328125,
+      10.707965850830078
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3130,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.927041053771973,
+      10.698433876037598
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3131,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.933738708496094,
+      10.701828002929688
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3132,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.937402725219727,
+      10.702969551086426
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3133,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.938560485839844,
+      10.700763702392578
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3134,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.925102233886719,
+      10.691359519958496
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3135,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.951205253601074,
+      10.68838119506836
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3136,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.949597358703613,
+      10.686290740966797
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3137,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.943767547607422,
+      10.684563636779785
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3138,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.919941902160645,
+      10.684518814086914
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3139,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.946605682373047,
+      10.684732437133789
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3140,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.9450044631958,
+      10.682852745056152
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3141,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.923133850097656,
+      10.683809280395508
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3142,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.940290451049805,
+      10.681682586669922
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3143,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.942390441894531,
+      10.680967330932617
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3144,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.920435905456543,
+      10.68132209777832
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3145,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.914093017578125,
+      10.677874565124512
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3146,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.93816089630127,
+      10.679914474487305
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3147,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.943593978881836,
+      10.681283950805664
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3148,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.943307876586914,
+      10.680947303771973
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3149,
+    "scenario_id": "train_005",
+    "q_values": [
+      1.844270944595337,
+      0.39596235752105713
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3150,
+    "scenario_id": "train_005",
+    "q_values": [
+      2.0848934650421143,
+      1.42964506149292
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3151,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.71828556060791,
+      10.52131175994873
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3152,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.610258102416992,
+      10.400312423706055
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3153,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.601095199584961,
+      10.35147762298584
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3154,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.880308151245117,
+      10.65984058380127
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3155,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.874381065368652,
+      10.702446937561035
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3156,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.933032989501953,
+      10.753191947937012
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3157,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.694686889648438,
+      10.65207576751709
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3158,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.940552711486816,
+      10.741941452026367
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3159,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.78176212310791,
+      10.668264389038086
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3160,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.916523933410645,
+      10.705195426940918
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3161,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.726749420166016,
+      10.663532257080078
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3162,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.745259284973145,
+      10.646200180053711
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3163,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.594315528869629,
+      10.52220630645752
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3164,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.491252899169922,
+      10.528279304504395
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3165,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.345041275024414,
+      10.363761901855469
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3166,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.88919448852539,
+      10.699150085449219
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3167,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.595086097717285,
+      10.544307708740234
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3168,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.306974411010742,
+      10.319205284118652
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3169,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.845978736877441,
+      10.686212539672852
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3170,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.764760971069336,
+      10.64330768585205
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3171,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.732175827026367,
+      10.64360523223877
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3172,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.74306869506836,
+      10.626980781555176
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3173,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.54372787475586,
+      10.565417289733887
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3174,
+    "scenario_id": "train_006",
+    "q_values": [
+      1.3262782096862793,
+      -0.05568233132362366
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3175,
+    "scenario_id": "train_006",
+    "q_values": [
+      1.143293857574463,
+      -0.09597823023796082
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3176,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.753555297851562,
+      10.3624849319458
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3177,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.738433837890625,
+      10.328245162963867
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3178,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.796724319458008,
+      10.417529106140137
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3179,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.841833114624023,
+      10.626471519470215
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3180,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.780915260314941,
+      10.603209495544434
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3181,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.774802207946777,
+      10.602399826049805
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3182,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.77016830444336,
+      10.59789752960205
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3183,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.787637710571289,
+      10.606894493103027
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3184,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.345136642456055,
+      9.91499137878418
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3185,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.799370765686035,
+      10.364777565002441
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3186,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.825122833251953,
+      10.72775650024414
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3187,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.766132354736328,
+      10.637664794921875
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3188,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.787251472473145,
+      10.65259075164795
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3189,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.746492385864258,
+      10.606675148010254
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3190,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.71877670288086,
+      10.556355476379395
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3191,
+    "scenario_id": "train_007",
+    "q_values": [
+      9.067940711975098,
+      8.32518196105957
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3192,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.765571594238281,
+      10.5272855758667
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3193,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.923735618591309,
+      10.73947525024414
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3194,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.696202278137207,
+      10.57190990447998
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3195,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.701308250427246,
+      10.51298999786377
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3196,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.700539588928223,
+      10.505000114440918
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3197,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.581002235412598,
+      10.4016695022583
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3198,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.593997955322266,
+      10.403518676757812
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3199,
+    "scenario_id": "train_007",
+    "q_values": [
+      1.4800125360488892,
+      -0.004694536328315735
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3200,
+    "scenario_id": "train_007",
+    "q_values": [
+      1.1811349391937256,
+      0.09484086185693741
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3201,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.807989120483398,
+      10.483346939086914
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3202,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.818400382995605,
+      10.493858337402344
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3203,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.825899124145508,
+      10.470579147338867
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3204,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.951138496398926,
+      10.708755493164062
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3205,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.84533405303955,
+      10.681755065917969
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3206,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.907585144042969,
+      10.701197624206543
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3207,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.815178871154785,
+      10.665719985961914
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3208,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.693258285522461,
+      10.502154350280762
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3209,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.555974960327148,
+      10.466582298278809
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3210,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.395079612731934,
+      10.331740379333496
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3211,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.503642082214355,
+      10.382040023803711
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3212,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.468951225280762,
+      10.368744850158691
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3213,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.510065078735352,
+      10.407511711120605
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3214,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.47828483581543,
+      10.37690258026123
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3215,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.848508834838867,
+      10.647709846496582
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3216,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.723094940185547,
+      10.619596481323242
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3217,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.351357460021973,
+      10.258020401000977
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3218,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.156282424926758,
+      10.110041618347168
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3219,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.520119667053223,
+      10.39029598236084
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3220,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.792618751525879,
+      10.619712829589844
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3221,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.70911979675293,
+      10.516188621520996
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3222,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.707880973815918,
+      10.628379821777344
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3223,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.741728782653809,
+      10.605417251586914
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3224,
+    "scenario_id": "train_008",
+    "q_values": [
+      1.1939220428466797,
+      -0.20418813824653625
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3225,
+    "scenario_id": "train_008",
+    "q_values": [
+      0.942020058631897,
+      -0.1546480506658554
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3226,
+    "scenario_id": "train_009",
+    "q_values": [
+      10.777138710021973,
+      10.524052619934082
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3227,
+    "scenario_id": "train_009",
+    "q_values": [
+      10.783432960510254,
+      10.518204689025879
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3228,
+    "scenario_id": "train_009",
+    "q_values": [
+      10.781235694885254,
+      10.48674488067627
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3229,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.2187285423278809,
+      1.6103966236114502
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3230,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.22288548946380615,
+      1.6731570959091187
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3231,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.7868804931640625,
+      2.058897018432617
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3232,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.5869157314300537,
+      2.0275235176086426
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3233,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.5772178173065186,
+      2.921065092086792
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3234,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.9652624130249023,
+      2.185620069503784
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3235,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.5164957046508789,
+      1.9013094902038574
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3236,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.40312933921813965,
+      1.4996017217636108
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3237,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.8560209274291992,
+      2.056595802307129
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3238,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.845278263092041,
+      3.0573599338531494
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3239,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.691113829612732,
+      2.838426351547241
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3240,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.1796941757202148,
+      2.384066104888916
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3241,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.5282458066940308,
+      1.1845229864120483
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3242,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.3279722929000854,
+      2.402369260787964
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3243,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.4837688207626343,
+      1.7963330745697021
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3244,
+    "scenario_id": "train_009",
+    "q_values": [
+      2.3878092765808105,
+      3.466599941253662
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3245,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.378406286239624,
+      1.5776655673980713
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3246,
+    "scenario_id": "train_009",
+    "q_values": [
+      2.2273497581481934,
+      3.3367505073547363
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3247,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.9743283987045288,
+      2.094745397567749
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3248,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.1878631114959717,
+      2.4848945140838623
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3249,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.4142005443572998,
+      0.06588676571846008
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3250,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.8731311559677124,
+      -0.31974202394485474
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3251,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.766959190368652,
+      10.46325397491455
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3252,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.67615032196045,
+      10.33238410949707
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3253,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.646112442016602,
+      10.300372123718262
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3254,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.904152870178223,
+      10.710726737976074
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3255,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.842521667480469,
+      10.692350387573242
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3256,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.8244047164917,
+      10.663204193115234
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3257,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.824679374694824,
+      10.664946556091309
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3258,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.816579818725586,
+      10.660595893859863
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3259,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.81937026977539,
+      10.640359878540039
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3260,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.8106050491333,
+      10.657965660095215
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3261,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.808114051818848,
+      10.655660629272461
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3262,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.815471649169922,
+      10.641993522644043
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3263,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.825820922851562,
+      10.67524528503418
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3264,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.83222770690918,
+      10.69332504272461
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3265,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.81689453125,
+      10.657389640808105
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3266,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.819375991821289,
+      10.676460266113281
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3267,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.823346138000488,
+      10.664673805236816
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3268,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.82791519165039,
+      10.660517692565918
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3269,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.833036422729492,
+      10.662819862365723
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3270,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.813728332519531,
+      10.672675132751465
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3271,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.794159889221191,
+      10.632420539855957
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3272,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.791457176208496,
+      10.630315780639648
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3273,
+    "scenario_id": "train_000",
+    "q_values": [
+      10.794191360473633,
+      10.63126277923584
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3274,
+    "scenario_id": "train_000",
+    "q_values": [
+      1.7456321716308594,
+      0.21274380385875702
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3275,
+    "scenario_id": "train_000",
+    "q_values": [
+      1.999734878540039,
+      0.96971595287323
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3276,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.811151504516602,
+      10.449651718139648
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3277,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.685144424438477,
+      10.283439636230469
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3278,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.630208969116211,
+      10.232553482055664
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3279,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.919641494750977,
+      10.730067253112793
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3280,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.817987442016602,
+      10.71745491027832
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3281,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.859142303466797,
+      10.754136085510254
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3282,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.840087890625,
+      10.671102523803711
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3283,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.742805480957031,
+      10.563772201538086
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3284,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.789356231689453,
+      10.637374877929688
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3285,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.792638778686523,
+      10.689120292663574
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3286,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.897112846374512,
+      10.785431861877441
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3287,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.842307090759277,
+      10.718093872070312
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3288,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.937223434448242,
+      10.737995147705078
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3289,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.639405250549316,
+      10.515856742858887
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3290,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.834766387939453,
+      10.749794006347656
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3291,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.840846061706543,
+      10.74685001373291
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3292,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.831849098205566,
+      10.735462188720703
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3293,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.650343894958496,
+      10.602631568908691
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3294,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.780375480651855,
+      10.643575668334961
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3295,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.846936225891113,
+      10.717162132263184
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3296,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.855268478393555,
+      10.706954956054688
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3297,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.392611503601074,
+      10.436528205871582
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3298,
+    "scenario_id": "train_001",
+    "q_values": [
+      10.844045639038086,
+      10.672673225402832
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3299,
+    "scenario_id": "train_001",
+    "q_values": [
+      1.103053331375122,
+      -0.12577351927757263
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3300,
+    "scenario_id": "train_001",
+    "q_values": [
+      1.1380720138549805,
+      -0.1662473976612091
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3301,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.887531280517578,
+      10.481391906738281
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3302,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.801817893981934,
+      10.344917297363281
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3303,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.638866424560547,
+      10.124021530151367
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3304,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.844942092895508,
+      10.675481796264648
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3305,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.774928092956543,
+      10.634324073791504
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3306,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.747982025146484,
+      10.622600555419922
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3307,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.750372886657715,
+      10.619867324829102
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3308,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.745853424072266,
+      10.606964111328125
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3309,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.397756576538086,
+      10.032570838928223
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3310,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.715807914733887,
+      10.51778793334961
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3311,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.801700592041016,
+      10.650934219360352
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3312,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.668999671936035,
+      10.555963516235352
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3313,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.679797172546387,
+      10.559686660766602
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3314,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.687150955200195,
+      10.559586524963379
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3315,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.651612281799316,
+      10.538290023803711
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3316,
+    "scenario_id": "train_002",
+    "q_values": [
+      9.995662689208984,
+      9.552740097045898
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3317,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.836523056030273,
+      10.559158325195312
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3318,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.861165046691895,
+      10.747696876525879
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3319,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.662546157836914,
+      10.56096076965332
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3320,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.63715648651123,
+      10.555463790893555
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3321,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.656428337097168,
+      10.560028076171875
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3322,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.680219650268555,
+      10.568906784057617
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3323,
+    "scenario_id": "train_002",
+    "q_values": [
+      10.691039085388184,
+      10.565847396850586
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3324,
+    "scenario_id": "train_002",
+    "q_values": [
+      1.633190631866455,
+      0.12070432305335999
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3325,
+    "scenario_id": "train_002",
+    "q_values": [
+      1.4878268241882324,
+      0.27619731426239014
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3326,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.80607795715332,
+      10.565849304199219
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3327,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.636975288391113,
+      10.425012588500977
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3328,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.566304206848145,
+      10.35657787322998
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3329,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.859807968139648,
+      10.682162284851074
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3330,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.853848457336426,
+      10.705774307250977
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3331,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.876258850097656,
+      10.727899551391602
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3332,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.850543975830078,
+      10.713144302368164
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3333,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.66183090209961,
+      10.649296760559082
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3334,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.635796546936035,
+      10.592875480651855
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3335,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.644819259643555,
+      10.597063064575195
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3336,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.615984916687012,
+      10.590612411499023
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3337,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.608345985412598,
+      10.576711654663086
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3338,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.805213928222656,
+      10.653098106384277
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3339,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.535196304321289,
+      10.465682983398438
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3340,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.489152908325195,
+      10.422895431518555
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3341,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.48785400390625,
+      10.41921329498291
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3342,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.493613243103027,
+      10.420818328857422
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3343,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.514213562011719,
+      10.433093070983887
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3344,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.723835945129395,
+      10.588643074035645
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3345,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.567448616027832,
+      10.548249244689941
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3346,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.476007461547852,
+      10.447009086608887
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3347,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.476494789123535,
+      10.455693244934082
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3348,
+    "scenario_id": "train_003",
+    "q_values": [
+      10.425360679626465,
+      10.434846878051758
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3349,
+    "scenario_id": "train_003",
+    "q_values": [
+      1.412797451019287,
+      -0.008464694023132324
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3350,
+    "scenario_id": "train_003",
+    "q_values": [
+      1.119075059890747,
+      0.026891812682151794
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3351,
+    "scenario_id": "train_004",
+    "q_values": [
+      10.46314811706543,
+      10.361180305480957
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3352,
+    "scenario_id": "train_004",
+    "q_values": [
+      10.357443809509277,
+      10.297414779663086
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3353,
+    "scenario_id": "train_004",
+    "q_values": [
+      10.414031028747559,
+      10.359342575073242
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3354,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.1172890663146973,
+      1.4645648002624512
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3355,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.25689697265625,
+      1.856742262840271
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3356,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.3114737272262573,
+      2.583177328109741
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3357,
+    "scenario_id": "train_004",
+    "q_values": [
+      -1.3948678970336914,
+      -0.19164815545082092
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3358,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.6127036809921265,
+      3.0703470706939697
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3359,
+    "scenario_id": "train_004",
+    "q_values": [
+      3.3300702571868896,
+      4.476844310760498
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3360,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.2673311233520508,
+      1.180944800376892
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3361,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.7365446090698242,
+      3.1070683002471924
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3362,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.0191292762756348,
+      2.292015552520752
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3363,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.1598219871520996,
+      1.3184534311294556
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3364,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.9744030237197876,
+      2.1910996437072754
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3365,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.707527756690979,
+      2.070117950439453
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3366,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.6311326026916504,
+      1.4486980438232422
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3367,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.4687137603759766,
+      2.6360957622528076
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3368,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.0084221363067627,
+      2.2168102264404297
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3369,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.6078178882598877,
+      1.617128849029541
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3370,
+    "scenario_id": "train_004",
+    "q_values": [
+      -0.17450833320617676,
+      1.0004892349243164
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3371,
+    "scenario_id": "train_004",
+    "q_values": [
+      -0.18701720237731934,
+      0.9160712957382202
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3372,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.3930778503417969,
+      2.506525993347168
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3373,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.5620987415313721,
+      1.0557366609573364
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3374,
+    "scenario_id": "train_004",
+    "q_values": [
+      1.320871353149414,
+      0.1559477001428604
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3375,
+    "scenario_id": "train_004",
+    "q_values": [
+      0.883171558380127,
+      -0.30981990694999695
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3376,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.901875495910645,
+      10.509706497192383
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3377,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.90737533569336,
+      10.472661972045898
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3378,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.923090934753418,
+      10.477165222167969
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3379,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.867233276367188,
+      10.671563148498535
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3380,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.783164978027344,
+      10.62352466583252
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3381,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.771556854248047,
+      10.607251167297363
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3382,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.715522766113281,
+      10.544530868530273
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3383,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.753658294677734,
+      10.58861255645752
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3384,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.716089248657227,
+      10.543335914611816
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3385,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.709223747253418,
+      10.539080619812012
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3386,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.709493637084961,
+      10.537161827087402
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3387,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.698503494262695,
+      10.527674674987793
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3388,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.702080726623535,
+      10.527896881103516
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3389,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.69845962524414,
+      10.524450302124023
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3390,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.705530166625977,
+      10.525367736816406
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3391,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.696982383728027,
+      10.516827583312988
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3392,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.709569931030273,
+      10.52226734161377
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3393,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.704063415527344,
+      10.516471862792969
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3394,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.6975679397583,
+      10.509767532348633
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3395,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.732949256896973,
+      10.548049926757812
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3396,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.70460033416748,
+      10.512890815734863
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3397,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.698291778564453,
+      10.508522033691406
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3398,
+    "scenario_id": "train_005",
+    "q_values": [
+      10.600818634033203,
+      10.35826301574707
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3399,
+    "scenario_id": "train_005",
+    "q_values": [
+      0.848151683807373,
+      0.8583686947822571
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3400,
+    "scenario_id": "train_005",
+    "q_values": [
+      8.518038749694824,
+      7.696131229400635
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3401,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.65533447265625,
+      10.14368724822998
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3402,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.561214447021484,
+      10.10064697265625
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3403,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.458394050598145,
+      10.076456069946289
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3404,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.869911193847656,
+      10.664190292358398
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3405,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.908064842224121,
+      10.738158226013184
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3406,
+    "scenario_id": "train_006",
+    "q_values": [
+      9.915453910827637,
+      9.997870445251465
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3407,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.916681289672852,
+      10.78980827331543
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3408,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.474645614624023,
+      10.496471405029297
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3409,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.9440336227417,
+      10.78231430053711
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3410,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.640743255615234,
+      10.658601760864258
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3411,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.542352676391602,
+      10.507964134216309
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3412,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.219151496887207,
+      10.189390182495117
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3413,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.739748001098633,
+      10.622962951660156
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3414,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.66481876373291,
+      10.602743148803711
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3415,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.46358871459961,
+      10.439506530761719
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3416,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.920888900756836,
+      10.71823787689209
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3417,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.676833152770996,
+      10.584847450256348
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3418,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.408820152282715,
+      10.45203971862793
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3419,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.556009292602539,
+      10.529600143432617
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3420,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.600406646728516,
+      10.547466278076172
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3421,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.83598804473877,
+      10.716017723083496
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3422,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.346752166748047,
+      10.44463062286377
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3423,
+    "scenario_id": "train_006",
+    "q_values": [
+      10.824004173278809,
+      10.704898834228516
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3424,
+    "scenario_id": "train_006",
+    "q_values": [
+      1.5769450664520264,
+      0.15263360738754272
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3425,
+    "scenario_id": "train_006",
+    "q_values": [
+      1.065658450126648,
+      -0.07492463290691376
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3426,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.801212310791016,
+      10.5508451461792
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3427,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.587373733520508,
+      10.387901306152344
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3428,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.425101280212402,
+      10.254090309143066
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3429,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.857732772827148,
+      10.657238006591797
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3430,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.77550983428955,
+      10.617701530456543
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3431,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.681836128234863,
+      10.540493965148926
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3432,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.683451652526855,
+      10.539237976074219
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3433,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.68762493133545,
+      10.539590835571289
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3434,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.611371994018555,
+      10.191200256347656
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3435,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.753434181213379,
+      10.442113876342773
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3436,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.724506378173828,
+      10.607208251953125
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3437,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.701698303222656,
+      10.576950073242188
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3438,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.74951457977295,
+      10.63129711151123
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3439,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.685653686523438,
+      10.569188117980957
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3440,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.699918746948242,
+      10.568071365356445
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3441,
+    "scenario_id": "train_007",
+    "q_values": [
+      8.958263397216797,
+      8.144022941589355
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3442,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.730801582336426,
+      10.457213401794434
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3443,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.918362617492676,
+      10.743441581726074
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3444,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.636983871459961,
+      10.51353931427002
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3445,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.547900199890137,
+      10.443390846252441
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3446,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.699247360229492,
+      10.572863578796387
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3447,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.694947242736816,
+      10.570483207702637
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3448,
+    "scenario_id": "train_007",
+    "q_values": [
+      10.68080997467041,
+      10.547043800354004
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3449,
+    "scenario_id": "train_007",
+    "q_values": [
+      1.500359058380127,
+      0.031227856874465942
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3450,
+    "scenario_id": "train_007",
+    "q_values": [
+      1.2964540719985962,
+      0.23781748116016388
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3451,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.705533981323242,
+      10.489949226379395
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3452,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.640593528747559,
+      10.450810432434082
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3453,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.661125183105469,
+      10.489398956298828
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3454,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.882083892822266,
+      10.710372924804688
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3455,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.850433349609375,
+      10.747252464294434
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3456,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.550920486450195,
+      10.553088188171387
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3457,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.801534652709961,
+      10.690630912780762
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3458,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.631826400756836,
+      10.573840141296387
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3459,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.620231628417969,
+      10.587101936340332
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3460,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.772604942321777,
+      10.670624732971191
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3461,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.614971160888672,
+      10.625250816345215
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3462,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.764476776123047,
+      10.66683292388916
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3463,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.525925636291504,
+      10.499035835266113
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3464,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.318532943725586,
+      10.282416343688965
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3465,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.09329605102539,
+      10.056617736816406
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3466,
+    "scenario_id": "train_008",
+    "q_values": [
+      9.996105194091797,
+      9.992408752441406
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3467,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.932450294494629,
+      10.7388277053833
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3468,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.591642379760742,
+      10.618973731994629
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3469,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.879775047302246,
+      10.710443496704102
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3470,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.577363967895508,
+      10.572458267211914
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3471,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.432295799255371,
+      10.421090126037598
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3472,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.489482879638672,
+      10.451574325561523
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3473,
+    "scenario_id": "train_008",
+    "q_values": [
+      10.450385093688965,
+      10.423105239868164
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3474,
+    "scenario_id": "train_008",
+    "q_values": [
+      1.2994965314865112,
+      -0.10445250570774078
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3475,
+    "scenario_id": "train_008",
+    "q_values": [
+      1.2982265949249268,
+      0.08788318932056427
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3476,
+    "scenario_id": "train_009",
+    "q_values": [
+      10.56999397277832,
+      10.348114013671875
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3477,
+    "scenario_id": "train_009",
+    "q_values": [
+      10.546143531799316,
+      10.320083618164062
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3478,
+    "scenario_id": "train_009",
+    "q_values": [
+      10.388727188110352,
+      10.182036399841309
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3479,
+    "scenario_id": "train_009",
+    "q_values": [
+      4.5817975997924805,
+      4.81886100769043
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3480,
+    "scenario_id": "train_009",
+    "q_values": [
+      -0.9369566440582275,
+      0.1278061866760254
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3481,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.7441962957382202,
+      2.1744518280029297
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3482,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.2272093296051025,
+      0.09218855202198029
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3483,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.0667061805725098,
+      0.1648096889257431
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3484,
+    "scenario_id": "train_009",
+    "q_values": [
+      -0.8788919448852539,
+      0.569333016872406
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3485,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.6379830837249756,
+      -0.5618674159049988
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3486,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.86004638671875,
+      -0.7317225933074951
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3487,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.2168407440185547,
+      -0.028943777084350586
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3488,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.2737596035003662,
+      0.010946691036224365
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3489,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.1928441524505615,
+      0.09166183322668076
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3490,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.2768303155899048,
+      1.5623832941055298
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3491,
+    "scenario_id": "train_009",
+    "q_values": [
+      -0.560265064239502,
+      0.8364098072052002
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3492,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.7099261283874512,
+      -0.8337485790252686
+    ],
+    "selected_action": 0
+  },
+  {
+    "decision": 3493,
+    "scenario_id": "train_009",
+    "q_values": [
+      3.806140899658203,
+      4.626184940338135
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3494,
+    "scenario_id": "train_009",
+    "q_values": [
+      -1.2711613178253174,
+      -0.48774588108062744
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3495,
+    "scenario_id": "train_009",
+    "q_values": [
+      -0.5124452114105225,
+      1.0752348899841309
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3496,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.8859463930130005,
+      3.116264581680298
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3497,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.0613142251968384,
+      2.3303263187408447
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3498,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.5111370086669922,
+      2.718031883239746
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3499,
+    "scenario_id": "train_009",
+    "q_values": [
+      1.3952739238739014,
+      0.2014016956090927
+    ],
+    "selected_action": 1
+  },
+  {
+    "decision": 3500,
+    "scenario_id": "train_009",
+    "q_values": [
+      0.9055832624435425,
+      -0.33952274918556213
+    ],
+    "selected_action": 0
+  }
+]

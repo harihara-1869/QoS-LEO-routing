@@ -1,5 +1,6 @@
 """Authoritative simulation → bounded browser data adapters."""
 
+import csv
 import hashlib
 import json
 import math
@@ -305,11 +306,15 @@ class Metrics:
         self.tcp_bytes = 0
 
     def event(self, e):
-        kind = e["kind"]
-        fid = int(e["item"])
-        pid = int(e["a"])
-        t = float(e["time_s"])
+        # The ns-3 event stream also contains link, route, queue and scheduler
+        # telemetry. Only packet lifecycle records contribute to these totals.
+        kind = e.get("kind")
+        if kind not in {"udp_created", "udp_delivered", "udp_dropped", "tcp_receive"}:
+            return
         if kind == "udp_created":
+            fid = int(e["item"])
+            pid = int(e["a"])
+            t = float(e["time_s"])
             self.packets[pid] = dict(
                 flow_id=fid,
                 size_bytes=int(float(e["value"])),
@@ -317,10 +322,13 @@ class Metrics:
                 status="in_flight",
                 ended_s=t,
             )
-        elif kind in ("udp_delivered", "udp_dropped") and pid in self.packets:
-            self.packets[pid].update(
-                status="delivered" if kind == "udp_delivered" else "dropped", ended_s=t
-            )
+        elif kind in ("udp_delivered", "udp_dropped"):
+            pid = int(e["a"])
+            if pid in self.packets:
+                self.packets[pid].update(
+                    status="delivered" if kind == "udp_delivered" else "dropped",
+                    ended_s=float(e["time_s"]),
+                )
         elif kind == "tcp_receive":
             self.tcp_bytes += float(e["value"])
 
@@ -331,6 +339,29 @@ class Metrics:
             t,
             self.tcp_bytes,
         )
+
+
+def read_available_event_rows(source, header):
+    """Read complete TSV records from an event file still being appended to.
+
+    A text file's final row can be visible before the simulator has written its
+    terminating newline. Rewind to that row so the next observation reads it
+    again once complete, rather than consuming and losing its prefix.
+    """
+    rows = []
+    while True:
+        start = source.tell()
+        line = source.readline()
+        if not line:
+            break
+        if not line.endswith("\n"):
+            source.seek(start)
+            break
+        columns = next(csv.reader([line], delimiter="\t"))
+        if len(columns) != len(header):
+            continue
+        rows.append(dict(zip(header, columns)))
+    return rows
 
 
 def flow_routes(plan, obs):

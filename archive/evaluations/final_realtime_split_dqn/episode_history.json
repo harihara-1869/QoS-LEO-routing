@@ -1,0 +1,362 @@
+[
+  {
+    "episodes_done": 121,
+    "scenario_id": "train_000",
+    "seed": 1000,
+    "decisions": 25,
+    "steps_done": 3025,
+    "episode_reward": -16.129916050712524,
+    "action_counts": [
+      19,
+      6
+    ],
+    "replay_size": 719,
+    "gradient_steps": 2896,
+    "mean_q_values": [
+      10.051046371459961,
+      9.68931770324707
+    ]
+  },
+  {
+    "episodes_done": 122,
+    "scenario_id": "train_001",
+    "seed": 1001,
+    "decisions": 25,
+    "steps_done": 3050,
+    "episode_reward": 0.8659740864578148,
+    "action_counts": [
+      13,
+      12
+    ],
+    "replay_size": 744,
+    "gradient_steps": 2921,
+    "mean_q_values": [
+      9.996257781982422,
+      9.776040077209473
+    ]
+  },
+  {
+    "episodes_done": 123,
+    "scenario_id": "train_002",
+    "seed": 1002,
+    "decisions": 25,
+    "steps_done": 3075,
+    "episode_reward": -8.817859024287468,
+    "action_counts": [
+      22,
+      3
+    ],
+    "replay_size": 769,
+    "gradient_steps": 2946,
+    "mean_q_values": [
+      9.950364112854004,
+      9.566057205200195
+    ]
+  },
+  {
+    "episodes_done": 124,
+    "scenario_id": "train_003",
+    "seed": 1003,
+    "decisions": 25,
+    "steps_done": 3100,
+    "episode_reward": -16.40469796018682,
+    "action_counts": [
+      19,
+      6
+    ],
+    "replay_size": 794,
+    "gradient_steps": 2971,
+    "mean_q_values": [
+      10.002656936645508,
+      9.776144981384277
+    ]
+  },
+  {
+    "episodes_done": 125,
+    "scenario_id": "train_004",
+    "seed": 1004,
+    "decisions": 25,
+    "steps_done": 3125,
+    "episode_reward": -6.4437946210876715,
+    "action_counts": [
+      10,
+      15
+    ],
+    "replay_size": 819,
+    "gradient_steps": 2996,
+    "mean_q_values": [
+      1.168887972831726,
+      1.9525479078292847
+    ]
+  },
+  {
+    "episodes_done": 126,
+    "scenario_id": "train_005",
+    "seed": 1005,
+    "decisions": 25,
+    "steps_done": 3150,
+    "episode_reward": -2.655926843197668,
+    "action_counts": [
+      19,
+      6
+    ],
+    "replay_size": 844,
+    "gradient_steps": 3021,
+    "mean_q_values": [
+      10.19592571258545,
+      9.857748031616211
+    ]
+  },
+  {
+    "episodes_done": 127,
+    "scenario_id": "train_006",
+    "seed": 1006,
+    "decisions": 25,
+    "steps_done": 3175,
+    "episode_reward": -11.890243135816279,
+    "action_counts": [
+      18,
+      7
+    ],
+    "replay_size": 869,
+    "gradient_steps": 3046,
+    "mean_q_values": [
+      9.949762344360352,
+      9.738263130187988
+    ]
+  },
+  {
+    "episodes_done": 128,
+    "scenario_id": "train_007",
+    "seed": 1007,
+    "decisions": 25,
+    "steps_done": 3200,
+    "episode_reward": -21.446263657488167,
+    "action_counts": [
+      20,
+      5
+    ],
+    "replay_size": 894,
+    "gradient_steps": 3071,
+    "mean_q_values": [
+      9.916952133178711,
+      9.587324142456055
+    ]
+  },
+  {
+    "episodes_done": 129,
+    "scenario_id": "train_008",
+    "seed": 1008,
+    "decisions": 25,
+    "steps_done": 3225,
+    "episode_reward": -21.548777108259323,
+    "action_counts": [
+      20,
+      5
+    ],
+    "replay_size": 919,
+    "gradient_steps": 3096,
+    "mean_q_values": [
+      9.890538215637207,
+      9.643096923828125
+    ]
+  },
+  {
+    "episodes_done": 130,
+    "scenario_id": "train_009",
+    "seed": 1009,
+    "decisions": 25,
+    "steps_done": 3250,
+    "episode_reward": 3.0867905799609874,
+    "action_counts": [
+      8,
+      17
+    ],
+    "replay_size": 944,
+    "gradient_steps": 3121,
+    "mean_q_values": [
+      2.2389800548553467,
+      3.0333220958709717
+    ]
+  },
+  {
+    "episodes_done": 131,
+    "scenario_id": "train_000",
+    "seed": 1000,
+    "decisions": 25,
+    "steps_done": 3275,
+    "episode_reward": -13.357748099890333,
+    "action_counts": [
+      17,
+      8
+    ],
+    "replay_size": 969,
+    "gradient_steps": 3146,
+    "mean_q_values": [
+      10.090906143188477,
+      9.820935249328613
+    ]
+  },
+  {
+    "episodes_done": 132,
+    "scenario_id": "train_001",
+    "seed": 1001,
+    "decisions": 25,
+    "steps_done": 3300,
+    "episode_reward": 25.929558067558816,
+    "action_counts": [
+      21,
+      4
+    ],
+    "replay_size": 994,
+    "gradient_steps": 3171,
+    "mean_q_values": [
+      10.012895584106445,
+      9.76822566986084
+    ]
+  },
+  {
+    "episodes_done": 133,
+    "scenario_id": "train_002",
+    "seed": 1002,
+    "decisions": 25,
+    "steps_done": 3325,
+    "episode_reward": 3.726674129307297,
+    "action_counts": [
+      22,
+      3
+    ],
+    "replay_size": 1019,
+    "gradient_steps": 3196,
+    "mean_q_values": [
+      9.957475662231445,
+      9.66368293762207
+    ]
+  },
+  {
+    "episodes_done": 134,
+    "scenario_id": "train_003",
+    "seed": 1003,
+    "decisions": 25,
+    "steps_done": 3350,
+    "episode_reward": -13.322730649641075,
+    "action_counts": [
+      20,
+      5
+    ],
+    "replay_size": 1044,
+    "gradient_steps": 3221,
+    "mean_q_values": [
+      9.885714530944824,
+      9.699625015258789
+    ]
+  },
+  {
+    "episodes_done": 135,
+    "scenario_id": "train_004",
+    "seed": 1004,
+    "decisions": 25,
+    "steps_done": 3375,
+    "episode_reward": 2.735147493440477,
+    "action_counts": [
+      7,
+      18
+    ],
+    "replay_size": 1069,
+    "gradient_steps": 3246,
+    "mean_q_values": [
+      1.993869662284851,
+      2.7872536182403564
+    ]
+  },
+  {
+    "episodes_done": 136,
+    "scenario_id": "train_005",
+    "seed": 1005,
+    "decisions": 25,
+    "steps_done": 3400,
+    "episode_reward": -17.199724049230724,
+    "action_counts": [
+      21,
+      4
+    ],
+    "replay_size": 1094,
+    "gradient_steps": 3271,
+    "mean_q_values": [
+      10.258955001831055,
+      10.030701637268066
+    ]
+  },
+  {
+    "episodes_done": 137,
+    "scenario_id": "train_006",
+    "seed": 1006,
+    "decisions": 25,
+    "steps_done": 3425,
+    "episode_reward": -14.448415825451796,
+    "action_counts": [
+      19,
+      6
+    ],
+    "replay_size": 1119,
+    "gradient_steps": 3296,
+    "mean_q_values": [
+      9.871458053588867,
+      9.663448333740234
+    ]
+  },
+  {
+    "episodes_done": 138,
+    "scenario_id": "train_007",
+    "seed": 1007,
+    "decisions": 25,
+    "steps_done": 3450,
+    "episode_reward": -18.330628168047628,
+    "action_counts": [
+      18,
+      7
+    ],
+    "replay_size": 1144,
+    "gradient_steps": 3321,
+    "mean_q_values": [
+      9.883602142333984,
+      9.597367286682129
+    ]
+  },
+  {
+    "episodes_done": 139,
+    "scenario_id": "train_008",
+    "seed": 1008,
+    "decisions": 25,
+    "steps_done": 3475,
+    "episode_reward": -14.66139179640598,
+    "action_counts": [
+      19,
+      6
+    ],
+    "replay_size": 1169,
+    "gradient_steps": 3346,
+    "mean_q_values": [
+      9.855252265930176,
+      9.680222511291504
+    ]
+  },
+  {
+    "episodes_done": 140,
+    "scenario_id": "train_009",
+    "seed": 1009,
+    "decisions": 25,
+    "steps_done": 3500,
+    "episode_reward": 3.3433320235385846,
+    "action_counts": [
+      5,
+      20
+    ],
+    "replay_size": 1194,
+    "gradient_steps": 3371,
+    "mean_q_values": [
+      1.2931218147277832,
+      2.0953195095062256
+    ]
+  }
+]
