@@ -1,0 +1,118 @@
+{
+  "algorithm": "Double DQN",
+  "architecture": "candidate-aware 80-64-64-5 MLP",
+  "steps_done": 2000,
+  "additional_decisions": 250,
+  "episodes_done": 80,
+  "local_episodes": 10,
+  "simulator_control_steps": 1000,
+  "action_hold_s": 0.2,
+  "topology_and_route_update_s": 0.05,
+  "action_shares": [
+    0.0,
+    0.25,
+    0.4,
+    0.5,
+    0.75
+  ],
+  "replay_capacity": 4000,
+  "replay_size": 2000,
+  "batch_size": 64,
+  "n_step": 5,
+  "gamma": 0.98,
+  "learning_rate": 0.0001,
+  "realtime_drop_penalty": 1.5,
+  "temporal_state_features": true,
+  "replay_reward_relabelled_at_migration": false,
+  "gradient_steps": 1871,
+  "action_counts": {
+    "0": 25,
+    "1": 136,
+    "2": 46,
+    "3": 19,
+    "4": 24
+  },
+  "per_scenario_action_counts": {
+    "train_000": [
+      2,
+      15,
+      3,
+      3,
+      2
+    ],
+    "train_001": [
+      2,
+      19,
+      0,
+      1,
+      3
+    ],
+    "train_002": [
+      3,
+      14,
+      2,
+      3,
+      3
+    ],
+    "train_003": [
+      0,
+      17,
+      3,
+      1,
+      4
+    ],
+    "train_004": [
+      6,
+      6,
+      12,
+      0,
+      1
+    ],
+    "train_005": [
+      1,
+      13,
+      2,
+      5,
+      4
+    ],
+    "train_006": [
+      2,
+      16,
+      2,
+      2,
+      3
+    ],
+    "train_007": [
+      4,
+      17,
+      3,
+      1,
+      0
+    ],
+    "train_008": [
+      5,
+      14,
+      3,
+      1,
+      2
+    ],
+    "train_009": [
+      0,
+      5,
+      16,
+      2,
+      2
+    ]
+  },
+  "epsilon_start": 0.55,
+  "epsilon_end": 0.08,
+  "epsilon_decay_decisions": 1500,
+  "epsilon_schedule_origin": 1500,
+  "training_seconds": 251.9720968649999,
+  "scheduler_update_command_sent": false,
+  "scheduler": "hybrid_edf_drr",
+  "all_ten_train_scenarios_balanced": true,
+  "validation_gradients": false,
+  "test_split_used": false,
+  "resumed_from": "runs/realtime_split_dqn_v22/stage_1750/checkpoint_step_001750.pt"
+}

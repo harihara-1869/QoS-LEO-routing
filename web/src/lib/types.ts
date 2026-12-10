@@ -80,6 +80,38 @@ export interface FlowRoute {
   src: number;
   dst: number;
   path: number[];
+  alternate_path?: number[] | null;
+  primary_share?: number | null;
+}
+export interface SendMessage {
+  source: string;
+  destination: string;
+  traffic_class: ClassName;
+  start_s?: number;
+}
+export interface MessageResult {
+  packet_id: number;
+  status: string;
+  delay_s: number | null;
+  deadline_met: boolean | null;
+  reason: string;
+  path: string[];
+  computed_path_at_send: string[];
+  computed_changes: {time_s: number; path: string[]}[];
+}
+export interface RoutingTiming {
+  checkpoint: string;
+  inference_seconds: number | null;
+  decision_seconds: number;
+  diagnostics?: {
+    action_index?: number;
+    action_share?: number;
+    primary_share?: number;
+    available_action_shares?: number[];
+    q_values_by_share?: Record<string, number>;
+    parameter_count?: number;
+    scheduler_update_command_sent?: boolean;
+  } | null;
 }
 export interface Frame {
   time_s: number;
@@ -93,6 +125,8 @@ export interface Frame {
     packets?: number;
     bytes?: number;
   }[];
+  learned_routing?: RoutingTiming | null;
+  messages?: MessageResult[];
   forecast?: {
     flow_id: number;
     estimated_delay_s: number | null;
@@ -135,6 +169,9 @@ export interface Replay {
       threshold_s?: number;
     };
   };
+  unsent_messages?: {id: string; source: string; destination: string}[];
+  model_checkpoint?: {path: string; sha256: string} | null;
+  messages?: MessageResult[];
   total_frames?: number;
   sampled?: boolean;
 }
@@ -161,6 +198,8 @@ export interface Policy {
   kind: "heuristic" | "learned";
   available: boolean;
   checkpoint_required: boolean;
+  checkpoint?: string | null;
+  error?: string | null;
   observation_version: number;
   action_version: number;
 }

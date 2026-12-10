@@ -20,3 +20,5 @@ web/playwright-report/
 .env.*
 
 .local/
+data/measurements/
+archive/

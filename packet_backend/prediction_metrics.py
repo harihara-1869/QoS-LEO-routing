@@ -9,7 +9,12 @@ def mean(values):
 
 
 def summarize_predictions(observations, config):
-    lookup = {round(o['time_s']*1e9): o for o in observations}
+    queues_at = {}
+    links_at = {}
+    for observation in observations:
+        time_ns = round(observation['time_s'] * 1e9)
+        queues_at[time_ns] = {(q['link_id'], q['direction']): q for q in observation['queues']}
+        links_at[time_ns] = {link['id']: link for link in observation['links']}
     queue_errors, persistence_errors, busy_errors = [], [], []
     per_class = {name: [] for name in CLASSES}
     queue_missing = 0
@@ -21,11 +26,11 @@ def summarize_predictions(observations, config):
         fallbacks.extend(report.get('fallbacks', []))
         decisions.extend(report.get('decisions', []))
         for prediction in report.get('queue_forecasts', []):
-            target = lookup.get(round(prediction['at_s']*1e9))
+            target = queues_at.get(round(prediction['at_s']*1e9))
             if target is None:
                 queue_missing += 3
                 continue
-            actual = next(q for q in target['queues'] if q['link_id']==prediction['link_id'] and q['direction']==prediction['direction'])
+            actual = target[prediction['link_id'], prediction['direction']]
             for name, values in prediction['classes'].items():
                 outcome = actual['classes'][name]['bytes']
                 error = abs(values['predicted_bytes']-outcome)
@@ -39,11 +44,11 @@ def summarize_predictions(observations, config):
             for sample in prediction['samples']:
                 if sample['at_s'] <= obs['time_s']:
                     continue
-                target = lookup.get(round(sample['at_s']*1e9))
+                target = links_at.get(round(sample['at_s']*1e9))
                 if target is None:
                     availability['unscored'] += 1
                     continue
-                actual = next((e for e in target['links'] if e['id']==prediction['link_id']), None)
+                actual = target.get(prediction['link_id'])
                 exists = actual is not None
                 availability['samples'] += 1
                 availability['correct'] += sample['available']==exists

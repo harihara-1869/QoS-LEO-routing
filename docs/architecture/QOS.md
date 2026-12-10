@@ -79,6 +79,7 @@ Evidence: [native test transcript](../evidence/phase3-native-tests.txt), [Docker
 
 Propagation-only routing keeps concentrating load on the shortest bottleneck even when an alternate path exists. The congestion baseline uses that path but reacts to sampled queues, causing churn even when normal-load delivery needs no improvement. Under overload it improves Realtime/Bulk delivery while **worsening Control deadlines**. Neither policy guarantees urgent service. All ten cases have no Bulk class service gaps above 250 ms, yet hotspot Bulk Jain fairness is only about 0.45: a positive class share does not ensure equal per-flow service.
 
-## Handoff
+## Current project reference
 
-Remaining implementation is assigned by complete area to `person_1` through `person_4` in [the remaining-work roadmap](../REMAINING_WORK.md). The current-state callback, queue traces, fixed service semantics and matched baseline runner remain the starting point. Keep scheduler/traffic/topology fixed when comparing routing; use held-out seeds and calibrated orbital cases before broader claims.
+The frozen AM-DDQN routing integration leaves the existing hybrid EDF-DRR scheduler and physical queue configuration unchanged. See [AM-DDQN training and evaluation](../../AM_DDQN_TRAINING_AND_EVALUATION.md) for workload-specific deadlines, benchmark methodology and scenario results.
+

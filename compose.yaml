@@ -10,5 +10,9 @@ services:
       - "${LEO_RUNS_DIR:-./runs}:/workspace/runs"
     environment:
       LEO_DASHBOARD_DATA: /workspace/runs/dashboard
+      LEO_NS_CRPO_CHECKPOINT: ${LEO_NS_CRPO_CHECKPOINT:-}
+      LEO_LINEAR_Q_CHECKPOINT: ${LEO_LINEAR_Q_CHECKPOINT:-}
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
     init: true
     stop_grace_period: 15s

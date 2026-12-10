@@ -303,6 +303,7 @@ class EngineSession:
                         "flow_type": f["flow_type"],
                         "protocol": f["protocol"],
                         "size": f["size"],
+                        "rate_bps": f["rate"],
                         "deadline_s": f["deadline_s"],
                         "min_goodput_bps": f["min_goodput_bps"],
                     }
@@ -325,11 +326,60 @@ class EngineSession:
 
         return kind, observation
 
-    def send_routes(self, routes: dict) -> None:
+    def inject_messages(self, requests, observation):
+        """Extend the current state with newly registered, unsent UDP messages."""
+        if not self.telemetry_v2 or not self.plan["class_routing"]:
+            raise EngineProtocolError("Runtime messages require LEO6 class routing")
+        if self._process is None or self._process.stdin is None:
+            raise EngineProtocolError("Cannot inject messages: engine process is not running")
+        flows = self.plan["flows"]
+        by_name = {name: index for index, name in enumerate(self.plan["nodes"])}
+        assigned = []
+        for request in requests:
+            src, dst = by_name[request["source"]], by_name[request["destination"]]
+            class_id = CLASSES.index(request["traffic_class"])
+            if src == dst:
+                raise ValueError("Message endpoints must be distinct")
+            fid = max((flow["id"] for flow in flows), default=0) + 1
+            if fid > 2**32 - 1 or len(flows) >= 56000:
+                raise ValueError("Simulation has reached its flow limit")
+            flow = dict(id=fid, src=src, dst=dst, class_id=class_id, flow_type=CLASSES[class_id],
+                        protocol="udp", size=256, deadline_s=(.075, .100, None)[class_id],
+                        min_goodput_bps=0, start=observation["time_s"], end=self.plan["duration_s"],
+                        rate=2048 / (self.plan["duration_s"] + 1), max_bytes=0,
+                        message_id=request["id"])
+            flows.append(flow)
+            assigned.append(flow)
+            observation["active_flows"].append({
+                key: flow[key] for key in ("id", "src", "dst", "class_id", "flow_type", "protocol",
+                                           "size", "deadline_s", "min_goodput_bps")
+            })
+            observation["flow_telemetry"][fid] = dict(
+                flow_id=fid, class_id=class_id, active=True,
+                **dict.fromkeys(("udp_generated", "udp_delivered", "udp_dropped",
+                                 "udp_in_flight", "udp_delivered_bytes", "on_time", "late",
+                                 "deadline_dropped", "deadline_expired", "overdue_in_flight",
+                                 "pending_not_due", "tcp_accepted_bytes", "tcp_delivered_bytes",
+                                 "tcp_retransmissions"), 0),
+            )
+        self.destinations = sorted(set(self.destinations).union(f["dst"] for f in assigned))
+        observation["destinations"] = list(self.destinations)
+        rows = "".join(f"{f['id']} {f['src']} {f['dst']} {f['class_id']}\n" for f in assigned)
+        self._process.stdin.write(f"INJECT {len(assigned)}\n" + rows)
+        self._process.stdin.flush()
+        return assigned
+
+    def send_routes(self, routes: dict, splits: dict[int, float] | None = None,
+                    scheduler_weights: tuple[int, int, int] | None = None) -> None:
         if self._process is None or self._process.stdin is None:
             raise EngineProtocolError("Cannot send routes: engine process is not running")
         rows = [(*key, nxt) for key, nxt in sorted(routes.items())]
-        payload = f"ROUTES {len(rows)}\n" + "".join(" ".join(map(str, row)) + "\n" for row in rows)
+        payload = ""
+        if splits is not None:
+            payload += f"SPLITS {len(splits)}\n" + "".join(f"{fid} {ratio:.9g}\n" for fid, ratio in sorted(splits.items()))
+        if scheduler_weights is not None:
+            payload += "SCHEDULER 3\n" + " ".join(str(max(1, min(1000, int(w)))) for w in scheduler_weights) + "\n"
+        payload += f"ROUTES {len(rows)}\n" + "".join(" ".join(map(str, row)) + "\n" for row in rows)
         self._process.stdin.write(payload)
         self._process.stdin.flush()
 
@@ -360,6 +410,8 @@ class EngineSession:
                         self._process.wait(timeout=2.0)
                 if self._reader_thread is not None and self._reader_thread.is_alive():
                     self._reader_thread.join(timeout=1.0)
+                if self._process.stdout is not None:
+                    self._process.stdout.close()
         finally:
             if self._stderr_file is not None:
                 try:

@@ -2,7 +2,7 @@
 
 Phase 4 adds class route tables and causal forecasting; see [the Phase 4 contract and reproduction guide](PREDICTIVE_ROUTING.md). The private generated plan is `LEO4` (or `LEO5` when calibrated UDL channel jitter/loss parameters are nonzero), and class-routing results use schema 4. Legacy two-part route keys remain supported.
 
-Phase 3 extensions are specified in [QoS configuration and metric semantics](QOS.md). Omitting `qos` preserves FIFO; enabling it selects class queues and result schema 3. Phase 5 RL adapters (`simpler_rl`, `ns_crpo`) are documented in [rl_handoff.md](../../rl_handoff.md), and Phase 6 `LEO5` calibration profiles in [CALIBRATION_REPORT.md](../research/CALIBRATION_REPORT.md).
+Phase 3 extensions are specified in [QoS configuration and metric semantics](QOS.md). QoS enables class queues. The LEO6 controller uses full flow and link telemetry for frozen learned routing. See the [deployment guide](../research/FINAL_EVALUATION.md).
 
 The Python runner prepares topology/workloads, the compiled ns-3 process owns all packet events, and Python returns routing decisions when that process requests an observation. `constellation/snapshots.py::TopologySnapshots` supplies orbital graphs before execution. There is no second Python packet scheduler. The supported CLI is `python -m experiments.run` (and `python -m experiments.compare_all` for 8-policy benchmarks including RL).
 
@@ -11,7 +11,7 @@ The Python runner prepares topology/workloads, the compiled ns-3 process owns al
 - `experiments.run.run(scenario, output, policy=shortest_routes, ns3_python=None, timeout_s=120, calibration=None)` accepts a JSON path or configuration dictionary, optionally applies a verified calibration profile (`packet_backend/calibration.py`), and returns the parsed result. Each call starts a fresh ns-3 process, providing reset isolation.
 - `packet_backend/scenario.py` validates configuration, assigns stable numeric identities and writes `prepared.json` and the private numeric `engine.plan` format (`LEO4` or `LEO5`).
 - `packet_backend/build.py` locates the pinned wheel using its environment's package metadata and compiles/caches the adapter. `engine.cc` links directly against ns-3.44 libraries; the runtime does not import Cppyy.
-- `packet_backend/controller.py` receives observations, resolves and calls the Python policy (baselines, predictive heuristics, `simpler_rl`, or `ns_crpo`), validates actions and supplies routes to the paused engine.
+- `packet_backend/controller.py` receives observations, resolves and calls the Python policy (baselines, predictive heuristics, trained Linear Q-learning, or AM-DDQN), validates actions and supplies routes to the paused engine.
 - `packet_backend/results.py` calculates packet/stream outcomes, delay, run-window goodput, queue occupancy and route changes.
 
 `engine.plan` is an internal generated format, not a public alternative to JSON validation. Run the Python entry point rather than feeding arbitrary files to the executable.
@@ -67,7 +67,7 @@ A policy receives a dictionary containing only current information:
 
 It returns `{(source_node_id, destination_node_id): next_hop_node_id}`. The default policy is propagation-weighted Dijkstra with stable tie breaking. Every installed chain must reach its destination over currently available links; unknown endpoints, unavailable links, cycles and dead ends fail the run. Omitting routes is permitted and produces unreachable outcomes. All actions for one observation are applied within one ns-3 event before packet execution resumes.
 
-The callback receives no future snapshots or realised traffic. `control.json` records each observation/action. Phase 3 adds per-class queue observations and scheduling, the congestion policy, and optional control ticks. Phase 4 optionally installs separate destination-based tables for each class and adds current active-demand metadata plus cumulative arrival/service/drop counters. Phase 5 adds `SatelliteRoutingEnv` and frozen `LearnedPolicy` (`NS-CRPO`) / `SimplerRLPolicy` via `controller.resolve_policy()`. Wall-time measurements are recorded separately in the manifest and excluded from the deterministic result hash.
+The callback receives no future snapshots or realised traffic. `control.json` records each observation/action. Phase 3 adds per-class queue observations and scheduling, the congestion policy, and optional control ticks. Phase 4 optionally installs separate destination-based tables for each class and adds current active-demand metadata plus cumulative arrival/service/drop counters. The active learned policies are the trained Linear Q-learning baseline and AM-DDQN direct Realtime split control, both resolved by `controller.resolve_policy()`. AM-DDQN changes only Realtime flow splits and never sends a scheduler update. Wall-time measurements are recorded separately in the manifest and excluded from the deterministic result hash.
 
 ## Results and accounting
 
@@ -86,3 +86,6 @@ TCP is a byte stream: report requested, accepted, delivered, unaccepted and outs
 See [FIDELITY_UPDATE.md](../research/FIDELITY.md) for the current contract. `orbital_start_s` advances physical propagation from the OMM epoch without resetting orbital phase; `allow_ground_transit` controls gateway forwarding. `record_control_details: false` retains compact scoring/control records while policies still receive complete current observations. Compact records are marked `recording_mode: compact`; queue histories retain per-class bytes and forecasts retain the fields required for scoring, while full counter/rate diagnostics are omitted. Enable detailed recording when those diagnostics are needed.
 
 Topology and control periods remain separate. The orbital predictor replays acquisition and attachment history on the same physical topology grid, independent of future packet results. ISL pairing offsets remain fixed during an episode. Acquisition, dwell, hysteresis and terminal counts are configured under `links`; legacy defaults retain zero acquisition/hysteresis and an initially established network. The refined fixtures select explicit nonzero values.
+
+LEO6 sessions may submit an optional `INJECT count` batch before a tick?s `ROUTES` reply. Each row contains the flow ID, source index, destination index and service class. The controller adds the new destination and zero-initialized flow telemetry before policy inference. The engine schedules the datagrams at that tick after installing the class forwarding tables.
+

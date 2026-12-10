@@ -348,6 +348,10 @@ def flow_routes(plan, obs):
                 src=f["src"],
                 dst=f["dst"],
                 path=route_path(rows, f["src"], f["dst"]),
+                alternate_path=(obs.get("prediction", {}).get("realtime_flow_alternate_paths", {}).get(str(f["id"]))
+                                if f["class_id"] == 1 else None),
+                primary_share=(obs.get("prediction", {}).get("realtime_flow_primary_shares", {}).get(str(f["id"]))
+                               if f["class_id"] == 1 else None),
             )
         )
     return result

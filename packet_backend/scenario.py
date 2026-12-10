@@ -174,7 +174,8 @@ def prepare(config: dict, output: Path, *, class_routing=False, telemetry_v2=Fal
             'source_scenario': config}
     weights = [qos['weights'][name] for name in CLASSES] if qos else [4, 2, 1]
     quantum = qos['quantum_bytes'] if qos else 1500
-    sched_mode = 1 if (qos and qos.get('scheduler') == 'hybrid_edf_drr') else 0
+    sched_mode = (2 if qos and qos.get('scheduler') == 'packet_edf_drr' else
+                  1 if qos and qos.get('scheduler') == 'hybrid_edf_drr' else 0)
     calibrated_channel = any(v > 0 for v in (jitter_median, up_loss, down_loss)) and bool(ground_nodes)
     if telemetry_v2:
         magic = 'LEO6'
@@ -211,3 +212,32 @@ def prepare(config: dict, output: Path, *, class_routing=False, telemetry_v2=Fal
     (output / 'engine.plan').write_text('\n'.join(lines)+'\n')
     (output / 'prepared.json').write_text(json.dumps(plan, indent=2, allow_nan=False)+'\n')
     return plan
+
+def with_message(config, source, destination, traffic_class, *, start_s=0):
+    """Schedule one UDP datagram in a new run on the existing ns-3 workload interface."""
+    traffic_class = traffic_class.upper()
+    if traffic_class not in CLASSES or source == destination:
+        raise ValueError("Choose distinct endpoints and Control, Realtime or Bulk")
+    duration = config["duration_s"]
+    start_s = positive(start_s, "message start", zero=True)
+    if start_s >= duration:
+        raise ValueError("Message start must precede the simulation horizon")
+    config = deepcopy(config)
+    qos = config.setdefault("qos", {})
+    qos.setdefault("scheduler", "hybrid_edf_drr")
+    message_id = max((flow["flow_id"] for flow in config["flows"]), default=0) + 1
+    config["flows"].append({
+        "flow_id": message_id,
+        "src": source,
+        "dst": destination,
+        "flow_type": traffic_class,
+        "protocol": "udp",
+        "start_time": start_s,
+        "end_time": duration,
+        "packet_size_bytes": 256,
+        "data_rate_bps": 2048 / (duration + 1),
+        **({"deadline_s": {"CONTROL": 0.075, "REALTIME": 0.100}[traffic_class]}
+           if traffic_class != "BULK" else {}),
+    })
+    config["message_flow_id"] = message_id
+    return config

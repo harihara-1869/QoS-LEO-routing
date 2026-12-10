@@ -1,4 +1,4 @@
-import type { Capabilities, Replay, RunRecord, Scenario } from "./types";
+import type { Capabilities, Replay, RunRecord, Scenario, SendMessage } from "./types";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -48,12 +48,17 @@ export const api = {
     scenario: Scenario,
     policy: string,
     name: string,
-    checkpoint_id?: string,
     calibration?: string,
+    message?: SendMessage,
   ) =>
     request<RunRecord>("/runs", {
       method: "POST",
-      body: JSON.stringify({ scenario, policy, name, checkpoint_id, calibration }),
+      body: JSON.stringify({ scenario, policy, name, calibration, message }),
+    }),
+  sendMessage: (id: string, message: SendMessage) =>
+    request<{ id: string; status: string }>(`/runs/${id}/messages`, {
+      method: "POST",
+      body: JSON.stringify(message),
     }),
   command: (id: string, command: string) =>
     request<RunRecord>(`/runs/${id}/commands`, {

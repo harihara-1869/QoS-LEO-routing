@@ -28,6 +28,8 @@ from dashboard.data import (
     validate_bundle,
 )
 from packet_backend.build import ROOT
+from packet_backend.controller import LEARNED_POLICIES, selected_checkpoint
+from packet_backend.scenario import with_message
 from packet_backend.calibration import apply_calibration, list_calibrations, load_calibration
 
 STORE = Path(os.environ.get("LEO_DASHBOARD_DATA", ROOT / "runs/dashboard")).resolve()
@@ -208,12 +210,29 @@ async def invalid(request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=422)
 
 
+def learned_policy_entries():
+    labels = {"linear_q": "Linear Q-learning", "am_ddqn": "AM-DDQN · Adaptive Multipath Double DQN"}
+    for policy in LEARNED_POLICIES:
+        label = labels.get(policy, policy.replace("_", " ").title())
+        try:
+            configured = os.environ.get(f"LEO_{policy.upper()}_CHECKPOINT")
+            checkpoint = Path(configured) if configured else selected_checkpoint(policy)
+            if not checkpoint.is_file():
+                raise FileNotFoundError(checkpoint)
+            available, error = True, None
+        except (OSError, ValueError, KeyError) as exc:
+            checkpoint, available, error = None, False, str(exc)
+        yield dict(id=policy, label=label, kind="learned", available=available,
+                   checkpoint_required=True, checkpoint=str(checkpoint) if checkpoint else None,
+                   error=error, observation_version=2, action_version=2)
+
+
 @app.get("/api/v1/capabilities")
 def capabilities():
     python = os.environ.get("LEO_NS3_PYTHON", str(ROOT / ".venv-ns3/bin/python"))
     return dict(
         version="1.0.0",
-        policies=POLICIES,
+        policies=[*POLICIES, *learned_policy_entries()],
         calibrations=list_calibrations(),
         engine_available=Path(python).exists(),
         training_available=False,
@@ -281,10 +300,18 @@ def create_run(body: dict):
             "calibration_name": artifact.get("calibration_name"),
             "calibration_sha256": artifact.get("calibration_sha256"),
         }
+    message = body.get("message")
+    if message is not None:
+        c = with_message(c, message["source"], message["destination"], message["traffic_class"],
+                         start_s=message.get("start_s", 0))
     check_limits(c)
     policy = body.get("policy", "predictive")
-    if policy not in {p["id"] for p in POLICIES}:
-        raise ValueError("Unknown or unavailable policy; learned policies are deferred")
+    options = {p["id"]: p for p in [*POLICIES, *learned_policy_entries()]}
+    if policy not in options:
+        raise ValueError(f"Unknown policy: {policy}")
+    option = options[policy]
+    if not option["available"]:
+        raise ValueError(option["error"])
     run_id = uuid.uuid4().hex
     d = STORE / run_id
     d.mkdir()
@@ -299,8 +326,8 @@ def create_run(body: dict):
         scenario_hash=digest,
         metrics=None,
         progress=0,
-        checkpoint=body.get("checkpoint"),
-        encoder_version=body.get("encoder_version"),
+        checkpoint=option.get("checkpoint"),
+        encoder_version=option["observation_version"],
         calibration=calibration_meta.get("calibration"),
         calibration_name=calibration_meta.get("calibration_name"),
         calibration_sha256=calibration_meta.get("calibration_sha256"),
@@ -309,6 +336,31 @@ def create_run(body: dict):
     atomic_json(d / "job.json", {**r, "scenario": c})
     save(r)
     return r
+
+
+@app.post("/api/v1/runs/{run_id}/messages", status_code=202)
+def send_message(run_id: str, body: dict):
+    record = get_run(run_id)
+    if record["status"] not in {"running", "paused"}:
+        raise HTTPException(409, "Messages require a running or paused simulation")
+    d = directory(run_id)
+    if read_json(d / "ui-state.json", {}).get("status") in TERMINAL:
+        raise HTTPException(409, "The simulator has reached the end of the run")
+    job = read_json(d / "job.json")
+    if "qos" not in job["scenario"]:
+        raise HTTPException(409, "Runtime messages require a QoS scenario")
+    plan = read_json(d / "prepared.json")
+    src, dst = body["source"], body["destination"]
+    traffic_class = body["traffic_class"]
+    if src == dst or src not in plan["nodes"] or dst not in plan["nodes"]:
+        raise ValueError("Choose distinct nodes from the active constellation")
+    if traffic_class not in ("CONTROL", "REALTIME", "BULK"):
+        raise ValueError("Choose Control, Realtime or Bulk")
+    spool = d / "messages"
+    message = dict(id=uuid.uuid4().hex, source=src, destination=dst,
+                   traffic_class=traffic_class, status="queued")
+    atomic_json(spool / f"{message['id']}.json", message)
+    return message
 
 
 @app.post("/api/v1/runs/{run_id}/commands", status_code=202)
@@ -474,6 +526,14 @@ def replay(run_id: str, center_s: float | None = None, limit: int = 160):
             capabilities=dict(metrics=True, geometry=True, forecast=False),
         )
     if bundle and entries:
+        if bundle.get("status") == "completed" and (d / "messages").is_dir():
+            transmitted = {message["message_id"] for message in bundle.get("messages", [])
+                           if message.get("message_id")}
+            bundle["unsent_messages"] = [
+                {**request, "status": "not_sent"}
+                for path in sorted((d / "messages").glob("*.json"))
+                if (request := read_json(path)) and request["id"] not in transmitted
+            ]
         total = len(entries)
         if total <= limit:
             chosen = list(range(total))

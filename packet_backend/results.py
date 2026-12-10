@@ -1,5 +1,5 @@
 """Keep UDP datagram accounting separate from TCP byte-stream outcomes."""
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import json
 from pathlib import Path
@@ -38,6 +38,8 @@ def summarize(plan: dict, output: Path, control: dict) -> dict:
     packets = []
     for row in load_rows(output/'udp.tsv'):
         packet = {key:int(row[key]) for key in ('packet_id','flow_id','size_bytes')}
+        if 'route_variant' in row:
+            packet['route_variant'] = int(row['route_variant'])
         packet.update({key:float(row[key]) for key in ('created_s','ended_s')})
         packet.update(status=row['status'], reason=row['reason'], path=[names[int(i)] for i in row['path'].split(',')])
         packet['delay_s'] = packet['ended_s']-packet['created_s'] if packet['status']=='delivered' else None
@@ -49,21 +51,49 @@ def summarize(plan: dict, output: Path, control: dict) -> dict:
         for key in ('item','a','b'):
             event[key] = int(event[key])
     tcp = [{key:int(value) for key,value in row.items()} for row in load_rows(output/'tcp.tsv')]
+    packet_groups = defaultdict(list)
+    queue_events = defaultdict(list)
+    tcp_receptions = defaultdict(list)
+    for packet in packets:
+        packet_groups[packet['flow_id']].append(packet)
+    for event in events:
+        if event['kind'] == 'queue':
+            queue_events[event['item'], event['a']].append(event)
+        elif event['kind'] == 'tcp_receive':
+            tcp_receptions[event['item']].append(event['time_s'])
     tcp_by_id = {f['flow_id']:f for f in tcp}
     flows = []
+    route_maps = []
+    for observation in control['observations']:
+        if 'class_routes' in observation:
+            mapping = {(c, a, b): n for c, a, b, n in observation['class_routes']}
+        else:
+            mapping = {(None, a, b): n for a, b, n in observation['routes']}
+        route_maps.append((observation['time_s'], mapping))
     for f in plan['flows']:
         route_changes = 0
         last_path = None
-        for observation in control['observations']:
-            rows = [row[1:] for row in observation['class_routes'] if row[0]==f['class_id']] if 'class_routes' in observation else observation['routes']
-            path = route_path(rows, f['src'], f['dst'])
-            if last_path is not None and last_path != path:
-                route_changes += 1
+        history = []
+        c = f['class_id'] if plan['class_routing'] else None
+        for now, mapping in route_maps:
+            path = [f['src']]
+            while path[-1] != f['dst']:
+                nxt = mapping.get((c, path[-1], f['dst']))
+                if nxt is None:
+                    path = []
+                    break
+                path.append(nxt)
+            if last_path != path:
+                history.append({'time_s': now, 'path': [names[i] for i in path]})
+                if last_path is not None:
+                    route_changes += 1
             last_path = path
         summary = {'flow_id':f['id'], 'protocol':f['protocol'], 'src':names[f['src']], 'dst':names[f['dst']],
-                   'route_changes':route_changes}
+                   'route_changes':route_changes, 'computed_route_history':history}
+        if 'message_id' in f:
+            summary['message_id'] = f['message_id']
         if f['protocol']=='udp':
-            subset = [p for p in packets if p['flow_id']==f['id']]
+            subset = packet_groups[f['id']]
             counts = Counter(p['status'] for p in subset)
             delays = [p['delay_s'] for p in subset if p['status']=='delivered']
             delivered_bytes = sum(p['size_bytes'] for p in subset if p['status']=='delivered')
@@ -82,7 +112,7 @@ def summarize(plan: dict, output: Path, control: dict) -> dict:
             summary['outstanding_bytes'] = summary['accepted_bytes']-summary['delivered_bytes']
             summary['complete'] = summary['delivered_bytes']==f['max_bytes']
             summary['congestion_control'] = 'ns3::TcpLinuxReno'
-            receptions = [e['time_s'] for e in events if e['kind']=='tcp_receive' and e['item']==f['id']]
+            receptions = tcp_receptions[f['id']]
             summary['first_delivery_s'] = receptions[0] if receptions else None
             summary['completion_s'] = receptions[-1] if summary['complete'] else None
             summary['completion_delay_s'] = summary['completion_s']-f['start'] if summary['complete'] else None
@@ -93,7 +123,7 @@ def summarize(plan: dict, output: Path, control: dict) -> dict:
     queues = []
     for link in plan['links']:
         for direction in (0,1):
-            selected = [e for e in events if e['kind']=='queue' and e['item']==link['id'] and e['a']==direction]
+            selected = queue_events[link['id'], direction]
             count, previous, area, maximum = 0, 0.0, 0.0, 0
             for e in selected:
                 area += count*(e['time_s']-previous)

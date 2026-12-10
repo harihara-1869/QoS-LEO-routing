@@ -34,6 +34,7 @@ import {
 import type {
   Capabilities,
   LiveSnapshot,
+  Policy,
   Replay,
   RunRecord,
   Scenario,
@@ -57,13 +58,15 @@ const tabs: { id: View; label: string; icon: typeof Orbit }[] = [
   { id: "compare", label: "Compare runs", icon: GitCompareArrows },
   { id: "policies", label: "Policy lab", icon: Waypoints },
 ];
-const fallbackPolicies = [
+const fallbackPolicies: Policy[] = [
   ["propagation", "Propagation Dijkstra"],
   ["congestion", "Congestion-aware Dijkstra"],
   ["qos_current", "Current-state QoS"],
   ["lifetime", "Link lifetime"],
   ["queue_forecast", "Queue forecast"],
   ["predictive", "Predictive QoS"],
+  ["linear_q", "Linear Q-learning"],
+  ["am_ddqn", "AM-DDQN · Adaptive multipath Double DQN"],
 ].map(([id, label]) => ({
   id,
   label,
@@ -146,7 +149,10 @@ function App() {
     [busy, setBusy] = useState(false),
     [toast, setToast] = useState(""),
     [launchOpen, setLaunchOpen] = useState(false),
-    [checkpoint, setCheckpoint] = useState(""),
+    [sendMessage, setSendMessage] = useState(false),
+    [messageSource, setMessageSource] = useState(""),
+    [messageDestination, setMessageDestination] = useState(""),
+    [messageClass, setMessageClass] = useState<"CONTROL" | "REALTIME" | "BULK">("CONTROL"),
     [name, setName] = useState("Aurora · Custom mission"),
     [live, setLive] = useState<RunRecord>(),
     [followLive, setFollowLive] = useState(true),
@@ -514,8 +520,8 @@ function App() {
         draft,
         policy,
         name.trim() || "Untitled mission",
-        checkpoint || undefined,
         calibration || undefined,
+        sendMessage ? {source: messageSource, destination: messageDestination, traffic_class: messageClass} : undefined,
       );
       setLaunchOpen(false);
       setView("mission");
@@ -991,9 +997,7 @@ function App() {
             </div>
             <div className="later">
               <b>A place for learned intelligence.</b>
-              Training and checkpoint inference are deferred until dashboard
-              acceptance. The policy registry reserves versioned observations,
-              actions and checkpoint compatibility. No trained model is active.
+              Learned policies use frozen, server-configured checkpoints. The run records the model and packet-engine results.
             </div>
           </section>
         ) : view === "compare" ? (
@@ -1365,6 +1369,64 @@ function App() {
                 <p className="sub">
                   {run.name}, running on the {policyLabel} policy.
                 </p>
+                {current?.learned_routing && (
+                  <p className="muted">
+                    {current.learned_routing.checkpoint} · Inference {((current.learned_routing.inference_seconds ?? 0) * 1000).toFixed(2)} ms · Routing decision {(current.learned_routing.decision_seconds * 1000).toFixed(2)} ms
+                  </p>
+                )}
+                {current?.learned_routing?.diagnostics && (
+                  <p className="muted">
+                    AM-DDQN action {current.learned_routing.diagnostics.action_index} · alternate Realtime {(100 * (current.learned_routing.diagnostics.action_share ?? 0)).toFixed(0)}% · primary {(100 * (current.learned_routing.diagnostics.primary_share ?? 1)).toFixed(0)}% · {current.learned_routing.diagnostics.parameter_count?.toLocaleString()} parameters
+                  </p>
+                )}
+                {activeLive && live && run.scenario.qos && (
+                  <form className="fg" onSubmit={async (event) => {
+                    event.preventDefault();
+                    try {
+                      await api.sendMessage(live.id, {source: messageSource, destination: messageDestination, traffic_class: messageClass});
+                      notify("Message queued for the next simulation control tick.");
+                    } catch (e) { notify(String(e)); }
+                  }}>
+                    <label className="field-label">Message source
+                      <select required value={messageSource} onChange={(e) => setMessageSource(e.target.value)}>
+                        <option value="">Choose source</option>
+                        {run.nodes.map((node) => <option key={node.id}>{node.name}</option>)}
+                      </select>
+                    </label>
+                    <label className="field-label">Message destination
+                      <select required value={messageDestination} onChange={(e) => setMessageDestination(e.target.value)}>
+                        <option value="">Choose destination</option>
+                        {run.nodes.filter((node) => node.name !== messageSource).map((node) => <option key={node.id}>{node.name}</option>)}
+                      </select>
+                    </label>
+                    <label className="field-label">Message traffic class
+                      <select value={messageClass} onChange={(e) => setMessageClass(e.target.value as typeof messageClass)}>
+                        <option value="CONTROL">Control</option>
+                        <option value="REALTIME">Realtime</option>
+                        <option value="BULK">Bulk</option>
+                      </select>
+                    </label>
+                    <button className="btn" type="submit" disabled={!messageSource || !messageDestination || messageSource === messageDestination}>Send message</button>
+                  </form>
+                )}
+                {run.unsent_messages?.map((message) => (
+                  <p key={message.id}>Message {message.source} ? {message.destination} was queued after the final control tick.</p>
+                ))}
+                {(run.messages ?? current?.messages ?? []).map((message) => (
+                  <section key={message.packet_id}>
+                    <strong>Message {message.status}</strong>
+                    <p>Actual path {message.path.join(" ? ")}</p>
+                    <p>Computed path at send {message.computed_path_at_send.join(" ? ") || "Unavailable"}</p>
+                    <p>{message.delay_s == null ? message.reason : `${(message.delay_s * 1000).toFixed(2)} ms`}
+                      {message.deadline_met == null ? "" : message.deadline_met ? " ? Deadline met" : " ? Deadline missed"}
+                    </p>
+                    <details><summary>{message.computed_changes.length} computed route changes during transmission</summary>
+                      {message.computed_changes.map((change) =>
+                        <p key={change.time_s}>{change.time_s.toFixed(3)} s ? {change.path.join(" ? ") || "Unreachable"}</p>
+                      )}
+                    </details>
+                  </section>
+                ))}
               </div>
               <button
                 className="btn"
@@ -1716,20 +1778,41 @@ function App() {
                 </select>
               </label>
             )}
-            {policies.find((p) => p.id === policy)?.checkpoint_required && (
-              <label className="field-label" style={{ marginBottom: "14px" }}>
-                <span>Checkpoint manifest ID</span>
-                <input
-                  aria-label="Checkpoint manifest ID"
-                  value={checkpoint}
-                  onChange={(e) => setCheckpoint(e.target.value)}
-                  placeholder="Select a compatible registered checkpoint"
-                />
-                <small style={{ color: "var(--mute)", fontSize: "11px", marginTop: "2px" }}>
-                  Observation/action compatibility is validated by the policy
-                  backend.
-                </small>
-              </label>
+            {policies.find((p) => p.id === policy)?.checkpoint && (
+              <p className="field-label">Checkpoint {policies.find((p) => p.id === policy)?.checkpoint}</p>
+            )}
+            <label className="field-label">
+              <span>Send a UDP message with this run</span>
+              <input type="checkbox" checked={sendMessage} onChange={(e) => setSendMessage(e.target.checked)} />
+            </label>
+            {sendMessage && (
+              <div className="fg">
+                <label className="field-label">
+                  <span>Message source</span>
+                  <input list="message-endpoints" value={messageSource} onChange={(e) => setMessageSource(e.target.value)} />
+                </label>
+                <label className="field-label">
+                  <span>Message destination</span>
+                  <input list="message-endpoints" value={messageDestination} onChange={(e) => setMessageDestination(e.target.value)} />
+                </label>
+                <datalist id="message-endpoints">
+                  {(draft?.ground_stations ?? []).map(([node]) => <option key={node} value={node} />)}
+                  {Array.from({length: draft?.constellation?.n_planes ?? 0}, (_, plane) =>
+                    Array.from({length: draft?.constellation?.sats_per_plane ?? 0}, (_, position) => {
+                      const node = `SAT-${String(plane).padStart(2, "0")}-${String(position).padStart(2, "0")}`;
+                      return <option key={node} value={node} />;
+                    }),
+                  )}
+                </datalist>
+                <label className="field-label">
+                  <span>Message traffic class</span>
+                  <select value={messageClass} onChange={(e) => setMessageClass(e.target.value as typeof messageClass)}>
+                    <option value="CONTROL">Control</option>
+                    <option value="REALTIME">Realtime</option>
+                    <option value="BULK">Bulk</option>
+                  </select>
+                </label>
+              </div>
             )}
             <div className="launch-summary">
               <span className="launch-chip">
@@ -1764,10 +1847,7 @@ function App() {
                   busy ||
                   !online ||
                   !cap?.engine_available ||
-                  Boolean(
-                    policies.find((p) => p.id === policy)?.checkpoint_required &&
-                    !checkpoint.trim(),
-                  )
+                  (sendMessage && (!messageSource || !messageDestination || messageSource === messageDestination))
                 }
                 onClick={launch}
               >
