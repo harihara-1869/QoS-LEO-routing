@@ -1,6 +1,5 @@
 """Owned worker: browser clients never drive the packet clock."""
 
-import csv
 import json
 import hashlib
 import sys
@@ -14,6 +13,7 @@ from dashboard.data import (
     flow_routes,
     metadata,
     read_json,
+    read_available_event_rows,
 )
 from experiments.run import run
 
@@ -33,17 +33,30 @@ def main(directory):
         directory / "ui-state.json", dict(status="preparing", time_s=0, sequence=seq)
     )
 
+    seen_requests = set()
+
+    def poll_messages(_observation):
+        requests = []
+        for path in sorted((directory / "messages").glob("*.json")):
+            if path not in seen_requests:
+                requests.append(read_json(path))
+                seen_requests.add(path)
+        return requests
+
     def observe(obs):
         nonlocal plan, geometry, metrics, source, seq, last_links, last_frame, last_frame_time
         if plan is None:
             plan = read_json(directory / "prepared.json")
             geometry = Geometry(config, directory / "constellation.csv")
             metrics = Metrics(plan["flows"])
-            source = (directory / "events.tsv").open()
-            header = source.readline().strip().split("\t")
+            source = (directory / "events.tsv").open(encoding="utf-8", newline="")
+            header = source.readline().rstrip("\r\n").split("\t")
             observe.header = header
-        while line := source.readline():
-            row = dict(zip(observe.header, next(csv.reader([line], delimiter="\t"))))
+        for flow in obs.get("active_flows", []):
+            if flow["id"] not in metrics.flows:
+                metrics.flows[flow["id"]] = flow
+                plan["flows"].append(flow)
+        for row in read_available_event_rows(source, observe.header):
             metrics.event(row)
         now = obs["time_s"]
         active = {e["id"] for e in obs["links"]}
@@ -65,6 +78,7 @@ def main(directory):
             routes=flow_routes(plan, obs),
             queues=obs["queues"],
             forecast=obs.get("prediction", {}).get("decisions", []),
+            learned_routing=obs.get("learned_routing"),
         )
         if last_frame is None or now - last_frame_time >= 0.099999:
             encoded = (json.dumps(frame, separators=(",", ":")) + "\n").encode()
@@ -97,12 +111,38 @@ def main(directory):
 
     started = time.time()
     try:
-        result = run(config, directory, policy=job["policy"], observer=observe)
+        checkpoint = job.get("checkpoint")
+        policy = f"{job['policy']}:{checkpoint}" if checkpoint else job["policy"]
+        result = run(config, directory, policy=policy, observer=observe,
+                     message_source=poll_messages if "qos" in config else None)
+        message_flows = {f["flow_id"]: f for f in result["flows"]
+                         if "message_id" in f or f["flow_id"] == config.get("message_flow_id")}
+        messages = []
+        for packet in result["udp_packets"]:
+            flow = message_flows.get(packet["flow_id"])
+            if flow is None:
+                continue
+            deadline = flow["deadline_s"]
+            computed = flow["computed_route_history"]
+            before = [r for r in computed if r["time_s"] <= packet["created_s"] + 1e-9]
+            changes = [r for r in computed if packet["created_s"] + 1e-9 < r["time_s"] <= packet["ended_s"]]
+            messages.append({**packet, "message_id": flow.get("message_id"), "flow_type": flow["flow_type"],
+                             "deadline_s": deadline,
+                             "deadline_met": (packet["delay_s"] <= deadline + 1e-9
+                                              if packet["delay_s"] is not None and deadline is not None else
+                                              False if deadline is not None and (
+                                                  packet["status"] == "dropped" or
+                                                  packet["ended_s"] - packet["created_s"] > deadline
+                                              ) else None),
+                             "computed_path_at_send": before[-1]["path"] if before else [],
+                             "computed_changes": changes})
+        processed = {m["message_id"] for m in messages}
+        unsent_messages = [{**request, "status": "not_sent"}
+                           for path in (directory / "messages").glob("*.json")
+                           if (request := read_json(path))["id"] not in processed]
         if source:
-            while line := source.readline():
-                metrics.event(
-                    dict(zip(observe.header, next(csv.reader([line], delimiter="\t"))))
-                )
+            for row in read_available_event_rows(source, observe.header):
+                metrics.event(row)
             source.close()
         if plan is not None:
             final = {
@@ -110,6 +150,7 @@ def main(directory):
                 "time_s": config["duration_s"],
                 "positions": geometry.positions(config["duration_s"]),
                 "metrics": metrics.at(config["duration_s"]),
+                "messages": messages,
             }
             encoded = (json.dumps(final, separators=(",", ":")) + "\n").encode()
             with (directory / "frames.jsonl").open("ab") as file:
@@ -134,6 +175,9 @@ def main(directory):
             calibration_name=job.get("calibration_name"),
             calibration_sha256=job.get("calibration_sha256"),
             summary=result.get("qos"),
+            model_checkpoint=result.get("checkpoint"),
+            messages=messages,
+            unsent_messages=unsent_messages,
             source=(
                 f"Calibrated ns-3 simulation ({job.get('calibration')})"
                 if job.get("calibration")

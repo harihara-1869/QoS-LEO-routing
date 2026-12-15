@@ -1,0 +1,198 @@
+{
+  "splits": {
+    "train": [
+      {
+        "id": "train_000",
+        "family": "low_feasible",
+        "seed": 1000,
+        "orbital_start_s": 31.09,
+        "path": "scenarios/v2_splits/train/train_000_low_feasible.json",
+        "sha256": "0a5a8a5d23e8248e0f7b0adebe6cdcab743c99d839e658614f00e71b7066d27f"
+      },
+      {
+        "id": "train_001",
+        "family": "nominal",
+        "seed": 1001,
+        "orbital_start_s": 26.79,
+        "path": "scenarios/v2_splits/train/train_001_nominal.json",
+        "sha256": "bc2d65cc89eeb9f2a4f362c95c54aadae88474a198939180518a5bead10c5532"
+      },
+      {
+        "id": "train_002",
+        "family": "burst",
+        "seed": 1002,
+        "orbital_start_s": 3.97,
+        "path": "scenarios/v2_splits/train/train_002_burst.json",
+        "sha256": "0a21ffc8c0bbb7b01ab9bf8b7e353a67e53dcb07c87047fe4a97d63cda8d4330"
+      },
+      {
+        "id": "train_003",
+        "family": "handover",
+        "seed": 1003,
+        "orbital_start_s": 14.12,
+        "path": "scenarios/v2_splits/train/train_003_handover.json",
+        "sha256": "e9deba2c48b4183924b32e8810a1925e6f87b343032b42768ad3ed108b847491"
+      },
+      {
+        "id": "train_004",
+        "family": "overload",
+        "seed": 1004,
+        "orbital_start_s": 18.72,
+        "path": "scenarios/v2_splits/train/train_004_overload.json",
+        "sha256": "88f74f85420a974593265f3be1905b6dd8ecb1d4bdee9553522aa7e5352faa24"
+      },
+      {
+        "id": "train_005",
+        "family": "low_feasible",
+        "seed": 1005,
+        "orbital_start_s": 21.39,
+        "path": "scenarios/v2_splits/train/train_005_low_feasible.json",
+        "sha256": "812f32440f92c4fbe0a9228405cb4590adda1ac5d7e544f5f6e8c3729f0f4ab4"
+      },
+      {
+        "id": "train_006",
+        "family": "nominal",
+        "seed": 1006,
+        "orbital_start_s": 39.13,
+        "path": "scenarios/v2_splits/train/train_006_nominal.json",
+        "sha256": "879775636971dd3daa25ad832b9f324547bdf98afa018199cc3dea89260acdb5"
+      },
+      {
+        "id": "train_007",
+        "family": "burst",
+        "seed": 1007,
+        "orbital_start_s": 5.21,
+        "path": "scenarios/v2_splits/train/train_007_burst.json",
+        "sha256": "64f9ceebea02965c5c1aa5ea46b8f0dabe22200d9ff6d07d0d0beaa5ace84061"
+      },
+      {
+        "id": "train_008",
+        "family": "handover",
+        "seed": 1008,
+        "orbital_start_s": 26.85,
+        "path": "scenarios/v2_splits/train/train_008_handover.json",
+        "sha256": "ec3b5c226079610ed6982bd90f94df6e417fac17e879fdc6bd6e11906b8008c1"
+      },
+      {
+        "id": "train_009",
+        "family": "overload",
+        "seed": 1009,
+        "orbital_start_s": 14.57,
+        "path": "scenarios/v2_splits/train/train_009_overload.json",
+        "sha256": "e18ffd570bf3eb5c9c477aa3ea2015b509465ea401b360bd13e22f1abeb4fab1"
+      }
+    ],
+    "val": [
+      {
+        "id": "val_000",
+        "family": "low_feasible",
+        "seed": 5000,
+        "orbital_start_s": 109.32,
+        "path": "scenarios/v2_splits/val/val_000_low_feasible.json",
+        "sha256": "cad2a3033e781778a296820dfd885e8972e96eb3368760be8e9e043405a30996"
+      },
+      {
+        "id": "val_001",
+        "family": "nominal",
+        "seed": 5001,
+        "orbital_start_s": 131.32,
+        "path": "scenarios/v2_splits/val/val_001_nominal.json",
+        "sha256": "0b00ab0d64e02495a5f7f6fb91bd9f17dff3d1d38c38272edb3b4b0d034d2551"
+      },
+      {
+        "id": "val_002",
+        "family": "burst",
+        "seed": 5002,
+        "orbital_start_s": 118.21,
+        "path": "scenarios/v2_splits/val/val_002_burst.json",
+        "sha256": "d2f6c392485399a0da1896cba3c3ff541965f29fc822de100d8929da6ac0bef3"
+      },
+      {
+        "id": "val_003",
+        "family": "handover",
+        "seed": 5003,
+        "orbital_start_s": 120.07,
+        "path": "scenarios/v2_splits/val/val_003_handover.json",
+        "sha256": "e8387f152e1e5ea1ba4d9ad5961c18edcba5aea0f7359233716ac9c2fa097445"
+      },
+      {
+        "id": "val_004",
+        "family": "overload",
+        "seed": 5004,
+        "orbital_start_s": 133.58,
+        "path": "scenarios/v2_splits/val/val_004_overload.json",
+        "sha256": "379b4c10d0eff2d0ea861ab5a807675413bd60023ea3c973ed0dcf39152e795a"
+      }
+    ],
+    "test": [
+      {
+        "id": "test_000",
+        "family": "low_feasible",
+        "seed": 9000,
+        "orbital_start_s": 213.76,
+        "path": "scenarios/v2_splits/test/test_000_low_feasible.json",
+        "sha256": "1fd86b79c34d50a778ffb8ce9addb34bd45ce6c70f35fbea364e598f8b722b4d"
+      },
+      {
+        "id": "test_001",
+        "family": "nominal",
+        "seed": 9001,
+        "orbital_start_s": 223.82,
+        "path": "scenarios/v2_splits/test/test_001_nominal.json",
+        "sha256": "a01dabe6f65087df7c32db4ce737644a5558bc5cf031fdda7d74d51d9219d91f"
+      },
+      {
+        "id": "test_002",
+        "family": "burst",
+        "seed": 9002,
+        "orbital_start_s": 201.26,
+        "path": "scenarios/v2_splits/test/test_002_burst.json",
+        "sha256": "ec3cd941d4b61ba78d23778c0ca31ea176cb7ee921e5e816187b20d25c9fd98c"
+      },
+      {
+        "id": "test_003",
+        "family": "handover",
+        "seed": 9003,
+        "orbital_start_s": 205.87,
+        "path": "scenarios/v2_splits/test/test_003_handover.json",
+        "sha256": "4446a0b893b028e656fcd0f9448c049d39b7071469a41da9f9e3b8709092b3c1"
+      },
+      {
+        "id": "test_004",
+        "family": "overload",
+        "seed": 9004,
+        "orbital_start_s": 217.34,
+        "path": "scenarios/v2_splits/test/test_004_overload.json",
+        "sha256": "fa701139494934f2b934f2e58f9db3c540ffb22f00d4db8a8cf5601978708ba7"
+      }
+    ]
+  },
+  "hashes": {
+    "train": [
+      "0a5a8a5d23e8248e0f7b0adebe6cdcab743c99d839e658614f00e71b7066d27f",
+      "bc2d65cc89eeb9f2a4f362c95c54aadae88474a198939180518a5bead10c5532",
+      "0a21ffc8c0bbb7b01ab9bf8b7e353a67e53dcb07c87047fe4a97d63cda8d4330",
+      "e9deba2c48b4183924b32e8810a1925e6f87b343032b42768ad3ed108b847491",
+      "88f74f85420a974593265f3be1905b6dd8ecb1d4bdee9553522aa7e5352faa24",
+      "812f32440f92c4fbe0a9228405cb4590adda1ac5d7e544f5f6e8c3729f0f4ab4",
+      "879775636971dd3daa25ad832b9f324547bdf98afa018199cc3dea89260acdb5",
+      "64f9ceebea02965c5c1aa5ea46b8f0dabe22200d9ff6d07d0d0beaa5ace84061",
+      "ec3b5c226079610ed6982bd90f94df6e417fac17e879fdc6bd6e11906b8008c1",
+      "e18ffd570bf3eb5c9c477aa3ea2015b509465ea401b360bd13e22f1abeb4fab1"
+    ],
+    "val": [
+      "cad2a3033e781778a296820dfd885e8972e96eb3368760be8e9e043405a30996",
+      "0b00ab0d64e02495a5f7f6fb91bd9f17dff3d1d38c38272edb3b4b0d034d2551",
+      "d2f6c392485399a0da1896cba3c3ff541965f29fc822de100d8929da6ac0bef3",
+      "e8387f152e1e5ea1ba4d9ad5961c18edcba5aea0f7359233716ac9c2fa097445",
+      "379b4c10d0eff2d0ea861ab5a807675413bd60023ea3c973ed0dcf39152e795a"
+    ],
+    "test": [
+      "1fd86b79c34d50a778ffb8ce9addb34bd45ce6c70f35fbea364e598f8b722b4d",
+      "a01dabe6f65087df7c32db4ce737644a5558bc5cf031fdda7d74d51d9219d91f",
+      "ec3cd941d4b61ba78d23778c0ca31ea176cb7ee921e5e816187b20d25c9fd98c",
+      "4446a0b893b028e656fcd0f9448c049d39b7071469a41da9f9e3b8709092b3c1",
+      "fa701139494934f2b934f2e58f9db3c540ffb22f00d4db8a8cf5601978708ba7"
+    ]
+  }
+}

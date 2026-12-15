@@ -11,6 +11,8 @@ from pathlib import Path
 from packet_backend.build import ROOT, build_engine
 from packet_backend.calibration import apply_calibration, load_calibration
 from packet_backend.controller import (
+    BENCHMARK_POLICIES,
+    LEARNED_POLICIES,
     execute,
     policy_name,
     resolve_policy,
@@ -29,6 +31,8 @@ def _run(
     timeout_s=120,
     observer=None,
     calibration=None,
+    telemetry_v2=False,
+    message_source=None,
 ):
     config = (
         json.loads(Path(scenario).read_text())
@@ -49,24 +53,25 @@ def _run(
     output.mkdir(parents=True, exist_ok=True)
     from packet_backend.predictive import MODES, PredictivePolicy
 
-    class_routing = (
-        "prediction" in config
-        or isinstance(policy, PredictivePolicy)
-        or (
-            isinstance(policy, str)
-            and (
-                policy in MODES
-                or policy == "simpler_rl"
-                or policy.startswith("learned")
-                or policy.startswith("ns_crpo")
-            )
-        )
+    key = policy.partition(":")[0] if isinstance(policy, str) else ""
+    learned = key in LEARNED_POLICIES or hasattr(policy, "checkpoint_path")
+    legacy_learned = (
+        key in ("simpler_rl", "ns_crpo", "learned")
+        or key.startswith("ns_crpo")
         or (
             hasattr(policy, "name")
             and any(tag in getattr(policy, "name", "") for tag in ("learned", "simpler_rl", "ns_crpo"))
         )
     )
-    plan = prepare(config, output, class_routing=class_routing)
+    telemetry_v2 = telemetry_v2 or learned or message_source is not None
+    class_routing = (
+        telemetry_v2
+        or "prediction" in config
+        or key in MODES
+        or isinstance(policy, PredictivePolicy)
+        or legacy_learned
+    )
+    plan = prepare(config, output, class_routing=class_routing, telemetry_v2=telemetry_v2)
     policy = resolve_policy(policy, plan, output)
     if isinstance(policy, PredictivePolicy) and policy.config != plan["prediction"]:
         raise ValueError(
@@ -74,7 +79,9 @@ def _run(
         )
     binary = build_engine(ns3_python)
     start = time.perf_counter()
-    control = execute(binary, plan, output, policy, timeout_s, observer=observer)
+    control = execute(binary, plan, output, policy, timeout_s, observer=observer, message_source=message_source)
+    if message_source is not None:
+        (output / "prepared.json").write_text(json.dumps(plan, indent=2) + "\n")
     elapsed = time.perf_counter() - start
     result = summarize(plan, output, control)
     if plan["qos"]:
@@ -99,6 +106,22 @@ def _run(
             else "Conventional policy; no predictive fallback."
         )
     result["routing_policy"] = policy_name(policy)
+    with (output / "engine.plan").open() as engine_plan:
+        result["engine_protocol"] = engine_plan.readline().split()[0]
+    if control["terminal"] is not None:
+        result["terminal_flow_telemetry"] = control["terminal"]["flow_telemetry"]
+    if getattr(policy, "checkpoint_path", None):
+        from packet_backend.checksums import compute_file_hash
+        checkpoint = policy.checkpoint_path
+        result["checkpoint"] = {
+            "path": str(checkpoint),
+            "sha256": compute_file_hash(checkpoint),
+            "size_bytes": checkpoint.stat().st_size,
+            "parameter_count": (
+                sum(p.numel() for p in policy.model.parameters())
+                if hasattr(policy, "model") else int(policy.weights.size)
+            ),
+        }
     if calibration_meta is not None:
         result["calibration"] = calibration_meta
         result["assumptions"]["calibration"] = (
@@ -120,7 +143,7 @@ def _run(
     sources = [
         *sorted((ROOT / "experiments").glob("*.py")),
         *sorted((ROOT / "constellation").glob("*.py")),
-        *sorted((ROOT / "packet_backend").glob("*.py")),
+        *sorted((ROOT / "packet_backend").rglob("*.py")),
         ROOT / "packet_backend/engine.cc",
         *sorted((ROOT / "packet_backend").glob("*.h")),
         ROOT / "requirements/base.txt",
@@ -166,6 +189,8 @@ def run(
     timeout_s=120,
     observer=None,
     calibration=None,
+    telemetry_v2=False,
+    message_source=None,
 ):
     """Overwrite generated results in output; a failed run never retains stale success files."""
     output = Path(output).resolve()
@@ -183,6 +208,8 @@ def run(
             timeout_s=timeout_s,
             observer=observer,
             calibration=calibration,
+            telemetry_v2=telemetry_v2,
+            message_source=message_source,
         )
     except Exception as exc:
         status.write_text(json.dumps({"status": "failed", "error": str(exc)}) + "\n")
@@ -197,14 +224,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", default="runs/packet-baseline")
     parser.add_argument(
         "--policy",
-        choices=(
-            "propagation",
-            "congestion",
-            "qos_current",
-            "lifetime",
-            "queue_forecast",
-            "predictive",
-        ),
+        choices=BENCHMARK_POLICIES,
         default="propagation",
     )
     parser.add_argument(
@@ -214,16 +234,25 @@ if __name__ == "__main__":
         "--calibration",
         help="Optional verified calibration profile ID (under calibrations/) or JSON path",
     )
+    parser.add_argument("--checkpoint", type=Path, help="Explicit frozen checkpoint for a learned policy")
+    parser.add_argument("--message", nargs=3, metavar=("SOURCE", "DESTINATION", "CLASS"),
+                        help="Send one UDP message in the selected scenario")
     args = parser.parse_args()
-    print(
-        json.dumps(
-            run(
-                args.scenario,
+    if args.checkpoint and args.policy not in LEARNED_POLICIES:
+        parser.error("--checkpoint requires a learned policy")
+    scenario = args.scenario
+    if args.message:
+        from packet_backend.scenario import with_message
+        scenario = with_message(json.loads(Path(scenario).read_text()), *args.message)
+    result = run(
+                scenario,
                 args.output,
                 ns3_python=args.ns3_python,
-                policy=args.policy,
+                policy=f"{args.policy}:{args.checkpoint}" if args.checkpoint else args.policy,
                 calibration=args.calibration,
-            )["flows"],
-            indent=2,
-        )
-    )
+            )
+    records = ([
+        packet for packet in result["udp_packets"] if packet["flow_id"] == scenario["message_flow_id"]
+    ] if args.message else result["flows"])
+    print(json.dumps(records, indent=2))
+

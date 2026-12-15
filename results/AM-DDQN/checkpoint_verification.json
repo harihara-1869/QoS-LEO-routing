@@ -1,0 +1,8 @@
+{
+  "model": "AM-DDQN",
+  "checkpoint": "models/am_ddqn/checkpoint.pt",
+  "sha256": "0a8eb416e896152d951414446ba388ff8c528c371f65075e0945e97bd5b2158f",
+  "expected_sha256": "0a8eb416e896152d951414446ba388ff8c528c371f65075e0945e97bd5b2158f",
+  "verified": true,
+  "historical_selected_checkpoint": "archive/runs/realtime_split_dqn_v22/stage_2000/checkpoint_step_002000.pt"
+}

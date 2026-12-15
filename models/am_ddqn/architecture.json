@@ -1,0 +1,14 @@
+{
+  "architecture": "realtime_split_double_dqn_v2_2",
+  "state_dim": 80,
+  "hidden_dim": 64,
+  "action_shares": [
+    0.0,
+    0.25,
+    0.4,
+    0.5,
+    0.75
+  ],
+  "state_feature_schema": "compact_access_candidate_paths_temporal_v2_1",
+  "action_hold_s": 0.2
+}

@@ -12,6 +12,7 @@ from dashboard.data import (
     Metrics,
     check_limits,
     packet_metrics,
+    read_available_event_rows,
     validate_bundle,
     Geometry,
 )
@@ -21,6 +22,32 @@ from experiments.run import run
 
 
 class DashboardMetricTests(unittest.TestCase):
+    def test_live_event_reader_retains_an_incomplete_trailing_row(self):
+        header = "time_s\tkind\titem\ta\tb\tvalue\tdetail\n"
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "events.tsv"
+            path.write_text(header + "0.0\tudp_created\t1\t7\t-1\t100\t-\n0.1\tudp_delivered\t1\t")
+            with path.open(encoding="utf-8", newline="") as stream:
+                stream.readline()
+                first = read_available_event_rows(stream, header.rstrip().split("\t"))
+                self.assertEqual([row["kind"] for row in first], ["udp_created"])
+                with path.open("a", encoding="utf-8", newline="") as append:
+                    append.write("7\t-1\t100\t-\n")
+                second = read_available_event_rows(stream, header.rstrip().split("\t"))
+                self.assertEqual([row["kind"] for row in second], ["udp_delivered"])
+                self.assertEqual(second[0]["a"], "7")
+
+    def test_packet_metrics_ignore_non_packet_engine_events(self):
+        model = Metrics([dict(id=1, flow_type="CONTROL", deadline_s=0.05)])
+        model.event(dict(kind="class_queue", item="326", a="up", b="0", value="1"))
+        model.event(dict(kind="link", item="-", a="-", time_s="0"))
+        model.event(dict(kind="udp_created", item="1", a="10", time_s="0", value="100"))
+        model.event(dict(kind="udp_delivered", item="1", a="10", time_s="0.02", value="100"))
+        metrics = model.at(0.1)
+        self.assertEqual(metrics["generated"], 1)
+        self.assertEqual(metrics["delivered"], 1)
+        self.assertEqual(metrics["dropped"], 0)
+
     def test_live_deadline_outcomes_balance_and_censor_pending(self):
         flows = [dict(id=1, flow_type="CONTROL", deadline_s=0.05)]
         model = Metrics(flows)

@@ -1,0 +1,42 @@
+{
+  "algorithm": "Double DQN",
+  "architecture": "candidate-aware 80-64-64-5 MLP",
+  "state_feature_schema": "compact_access_candidate_paths_temporal_v2_1",
+  "action_shares": [
+    0.0,
+    0.25,
+    0.4,
+    0.5,
+    0.75
+  ],
+  "action_hold_s": 0.2,
+  "route_tree_refresh_s": 0.05,
+  "state_normalization": "online Welford; persisted across resumes",
+  "reward": "per-interval rates for Realtime on-time/late/drop; Control failure penalty; Bulk demand-normalized delivered payload; Bulk/all-class PDR drops; deadline risk",
+  "realtime_drop_penalty": 1.5,
+  "realtime_pdr_bonus": 0.2,
+  "n_step": 5,
+  "discount": 0.98,
+  "replay_capacity": 4000,
+  "balanced_replay_by_scenario": true,
+  "batch_size": 64,
+  "warmup": 128,
+  "target_sync_gradient_steps": 100,
+  "learning_rate": 0.0001,
+  "epsilon": {
+    "start": 0.55,
+    "end": 0.08,
+    "decay_decisions": 1500,
+    "schedule_origin": 1500
+  },
+  "warm_started_from_v2": false,
+  "action_set_migration": false,
+  "optimizer_state_reset_on_action_migration": false,
+  "optimizer_state_reset_on_feature_migration": false,
+  "training_split_only": true,
+  "validation_gradients": false,
+  "confirmation_split_used": false,
+  "target_cumulative_decisions": 2000,
+  "resumed_from": "runs/realtime_split_dqn_v22/stage_1750/checkpoint_step_001750.pt",
+  "scheduler": "hybrid_edf_drr; no updates"
+}

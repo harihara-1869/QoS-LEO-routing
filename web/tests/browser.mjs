@@ -17,35 +17,32 @@ page.on("pageerror", (e) => {
 });
 await page.goto(process.env.LEO_TEST_URL ?? "http://127.0.0.1:5173");
 await expect(
-  page.getByRole("heading", { name: "Mission control." }),
+  page.getByRole("heading", { name: "Mission control", exact: false }),
 ).toBeVisible();
-await page.waitForTimeout(2500);
-if (
-  await page
-    .getByRole("button", { name: "Pause playback", exact: true })
-    .count()
-)
-  await page
-    .getByRole("button", { name: "Pause playback", exact: true })
-    .click();
-await page.getByRole("button", { name: "Toggle camera rotation" }).click();
-await page.screenshot({ path: "/tmp/apogee-desktop.png", fullPage: true });
-await page.getByRole("button", { name: "Toggle 2D map" }).click();
-await expect(
-  page.getByRole("img", { name: "Two-dimensional satellite map" }),
-).toBeVisible();
-await page.getByRole("button", { name: "Toggle 2D map" }).click();
+await expect(page.getByText("No mission has been started.")).toBeVisible();
+await expect(page.getByLabel("Mission timeline")).toHaveCount(0);
 await page
   .getByRole("button", { name: "Constellation studio", exact: true })
   .click();
+await page.waitForTimeout(2500);
+if (
+  await page
+    .getByRole("button", { name: "Pause", exact: true })
+    .count()
+)
+  await page
+    .getByRole("button", { name: "Pause", exact: true })
+    .click();
+await page.getByRole("button", { name: "Toggle camera rotation" }).click();
+await page.screenshot({ path: "/tmp/apogee-desktop.png", fullPage: true });
 await expect(
-  page.getByRole("heading", { name: "Build your orbit." }),
+  page.getByRole("heading", { name: "Build your orbit", exact: true }),
 ).toBeVisible();
-await page.getByLabel("Altitude", { exact: true }).fill("570");
-await expect(page.getByLabel("Altitude", { exact: true })).toHaveValue("570");
+await page.getByLabel("Altitude (km)", { exact: true }).fill("570");
+await expect(page.getByLabel("Altitude (km)", { exact: true })).toHaveValue("570");
 await page.getByRole("button", { name: "Ground", exact: true }).click();
 await page
-  .getByRole("button", { name: "Add ground station", exact: true })
+  .getByRole("button", { name: "Add station", exact: true })
   .click();
 await expect(page.getByLabel("Station 5 name")).toBeVisible();
 const previewResponse = page.waitForResponse((r) =>
@@ -62,39 +59,38 @@ expect(preview.frames.every((f) => f.metrics === null)).toBe(true);
 await page.screenshot({ path: "/tmp/apogee-studio.png", fullPage: true });
 await page.getByRole("button", { name: "Policy lab", exact: true }).click();
 await expect(
-  page.getByRole("heading", { name: "A place for learned intelligence." }),
+  page.getByRole("heading", { name: "One network. Different decisions." }),
 ).toBeVisible();
-await expect(page.locator(".policy-card")).toHaveCount(6);
+await expect(page.locator("main .pol button")).toHaveCount(8);
 await page.getByRole("button", { name: "Run library", exact: true }).click();
 await expect(
   page.getByRole("heading", { name: "Every mission. Preserved." }),
 ).toBeVisible();
 await page.getByLabel("Search runs").fill("nothing-matches");
-await expect(page.getByText("No matching missions")).toBeVisible();
+await expect(page.getByText("No matching missions found.")).toBeVisible();
 await page.getByLabel("Search runs").fill("");
-await page.getByRole("button", { name: "Import bundle", exact: true }).click();
 await page
   .locator("input[type=file]")
   .setInputFiles(
     fileURLToPath(new URL("../public/data/demo.json", import.meta.url)),
   );
 await expect(
-  page.getByRole("heading", { name: "Mission control." }),
+  page.getByRole("heading", { name: "Mission control", exact: false }),
 ).toBeVisible({ timeout: 30000 });
 await page.waitForTimeout(1000);
 await page.getByRole("button", { name: "Run library", exact: true }).click();
-console.log("run rows", await page.locator(".run-row").count());
-const checks = page.locator(".check-button");
+console.log("mission rows", await page.locator("main tbody tr").count());
+const checks = page.getByRole("checkbox");
 await checks.nth(0).click();
 await checks.nth(1).click();
 await page.getByRole("button", { name: "Compare (2/2)", exact: true }).click();
 await expect(
-  page.getByRole("heading", { name: "Compare missions." }),
+  page.getByRole("heading", { name: "Compare missions", exact: true }),
 ).toBeVisible();
-await expect(page.getByText("Matched scenario", { exact: true })).toBeVisible();
+await expect(page.getByText("Mission A", { exact: true })).toBeVisible();
+await expect(page.getByText("Mission B", { exact: true })).toBeVisible();
 await page.screenshot({ path: "/tmp/apogee-compare.png", fullPage: true });
 await page.setViewportSize({ width: 390, height: 844 });
-await page.getByRole("button", { name: "Open navigation" }).click();
 await page
   .getByRole("button", { name: "Mission control", exact: true })
   .click();

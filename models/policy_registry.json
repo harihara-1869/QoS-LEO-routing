@@ -1,0 +1,12 @@
+{
+  "selected": {
+    "am_ddqn": {
+      "checkpoint": "models/am_ddqn/checkpoint.pt",
+      "sha256": "0a8eb416e896152d951414446ba388ff8c528c371f65075e0945e97bd5b2158f"
+    },
+    "linear_q": {
+      "checkpoint": "models/linear_q/checkpoint.json",
+      "sha256": "c9075e0515051b4f9bde73aa3e32570e93949aa69683ac920da9fe1279320ddf"
+    }
+  }
+}

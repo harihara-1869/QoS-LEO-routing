@@ -1,0 +1,30 @@
+{
+  "full_resumable_state.pt": {
+    "bytes": 2696495,
+    "sha256": "c72fee9a43d11c5059fb5843402c83712a5805c79f1b593fb5651a1ee7f8af4d"
+  },
+  "checkpoint.pt": {
+    "bytes": 2737173,
+    "sha256": "0a8eb416e896152d951414446ba388ff8c528c371f65075e0945e97bd5b2158f"
+  },
+  "feature_normalizer.json": {
+    "bytes": 3878,
+    "sha256": "5d2fe8272c8c93473c14184c7bdaf427d251b482fe470dd41ee83b2449cdda1a"
+  },
+  "architecture.json": {
+    "bytes": 264,
+    "sha256": "af8897924c8982a215bce0b6a5add9480dd9a48d7beae0899a5fa67d12e5dc4a"
+  },
+  "weights_only.pt": {
+    "bytes": 43454,
+    "sha256": "0070e6374186cadb719727469d854b30bf8e7544bad33b23b2e1ffff16f9ff02"
+  },
+  "training_diagnostics.json": {
+    "bytes": 1890,
+    "sha256": "de09cb98bf60fad9e87dcbba4a00482fe724ea127f26c7c51fbd1c336f771c91"
+  },
+  "training_configuration.json": {
+    "bytes": 1349,
+    "sha256": "84f19676cf0e454b9f7061380505da97f3ef89ab89490a93bb0cc756c581edd1"
+  }
+}

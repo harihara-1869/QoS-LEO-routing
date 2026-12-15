@@ -207,6 +207,15 @@ function Network({ run, time, flow, selected, links, focusPath }: GlobeProps) {
             />
           ),
         )}
+      {links && current?.alternate_path && current.alternate_path.length > 1 && (
+        <Line
+          points={current.alternate_path.filter((i) => positions[i]).map((i) => positions[i])}
+          color="#f3b55b"
+          lineWidth={2}
+          transparent
+          opacity={0.9}
+        />
+      )}
       {links && current && current.path.length > 1 && (
         <Line
           points={current.path
