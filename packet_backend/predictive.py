@@ -49,10 +49,11 @@ def path_edges(routes, source, destination, edge_pairs):
 
 
 class PredictivePolicy:
-    def __init__(self, mode, config, orbital=None):
+    def __init__(self, mode, config, orbital=None, *, safeguards=True):
         if mode not in MODES:
             raise ValueError(f'Unknown predictive mode {mode}')
         self.mode, self.config, self.orbital = mode, deepcopy(config), orbital
+        self.safeguards = bool(safeguards)
         self.name = f'packet_backend.predictive.{mode}'
         self.reset()
 
@@ -101,10 +102,10 @@ class PredictivePolicy:
 
                 def preferred_cost(edge, direction, a, b, penalty=True):
                     lifetime = links[edge['id']]['lifetime_lower_s']
-                    if use_links and lifetime is not None and lifetime <= budget+self.config['link_guard_s']:
+                    if self.safeguards and use_links and lifetime is not None and lifetime <= budget+self.config['link_guard_s']:
                         return None
                     share = edge['capacity_bps']*weights[name]/sum(weights.values())
-                    if name=='BULK' and share/all_bulk < minimum:
+                    if self.safeguards and name=='BULK' and share/all_bulk < minimum:
                         return None
                     value = delay(edge, direction)
                     old = self.previous.get((c, a, dst))
@@ -130,7 +131,7 @@ class PredictivePolicy:
                             reasons.add('insufficient_link_lifetime')
                     return sorted(reasons)
 
-                reasons = violations(selected)
+                reasons = violations(selected) if self.safeguards else []
                 if reasons:
                     # Deadline/lifetime safeguards override the switching penalty.
                     selected = tree(obs['nodes'], dst, obs['links'], lambda e, d, a, b: preferred_cost(e, d, a, b, False), obs.get('non_transit_nodes',()))

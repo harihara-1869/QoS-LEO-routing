@@ -1,0 +1,464 @@
+{
+  "schema_version": 1,
+  "epoch": "2025-01-01T00:00:00+00:00",
+  "seed": 7,
+  "duration_s": 20.0,
+  "orbital_start_s": 12.0,
+  "step_s": 1.0,
+  "control_interval_s": 0.5,
+  "allow_ground_transit": false,
+  "record_control_details": false,
+  "constellation": {
+    "n_planes": 20,
+    "sats_per_plane": 50,
+    "inclination": 53,
+    "altitude_km": 550
+  },
+  "links": {
+    "isl_max_km": 5000,
+    "min_elev_deg": 5,
+    "iol_cone_deg": 60,
+    "enable_iol": false,
+    "isl_capacity_bps": 10000000,
+    "ground_capacity_bps": 2000000,
+    "ground_links_per_station": 2,
+    "ground_beams_per_satellite": 2,
+    "isl_terminals_per_satellite": 4,
+    "ground_acquisition_s": 0.15,
+    "isl_acquisition_s": 1.0,
+    "ground_hysteresis_deg": 0.5,
+    "ground_min_dwell_s": 0.5,
+    "initial_links_ready": true
+  },
+  "ground_stations": [
+    [
+      "GS_INDIA",
+      28.6139,
+      77.209,
+      0
+    ],
+    [
+      "GS_USA",
+      37.7749,
+      -122.4194,
+      0
+    ],
+    [
+      "GS_BRAZIL",
+      -23.5505,
+      -46.6333,
+      0
+    ],
+    [
+      "GS_AUSTRALIA",
+      -33.8688,
+      151.2093,
+      0
+    ],
+    [
+      "GS_G00",
+      -70,
+      -150,
+      0
+    ],
+    [
+      "GS_G01",
+      -70,
+      -100,
+      0
+    ],
+    [
+      "GS_G02",
+      -70,
+      -50,
+      0
+    ],
+    [
+      "GS_G03",
+      -70,
+      0,
+      0
+    ],
+    [
+      "GS_G04",
+      -70,
+      50,
+      0
+    ],
+    [
+      "GS_G05",
+      -70,
+      100,
+      0
+    ],
+    [
+      "GS_G06",
+      -70,
+      150,
+      0
+    ],
+    [
+      "GS_G07",
+      -50,
+      -150,
+      0
+    ],
+    [
+      "GS_G08",
+      -50,
+      -100,
+      0
+    ],
+    [
+      "GS_G09",
+      -50,
+      -50,
+      0
+    ],
+    [
+      "GS_G10",
+      -50,
+      0,
+      0
+    ],
+    [
+      "GS_G11",
+      -50,
+      50,
+      0
+    ],
+    [
+      "GS_G12",
+      -50,
+      100,
+      0
+    ],
+    [
+      "GS_G13",
+      -50,
+      150,
+      0
+    ],
+    [
+      "GS_G14",
+      -30,
+      -150,
+      0
+    ],
+    [
+      "GS_G15",
+      -30,
+      -100,
+      0
+    ],
+    [
+      "GS_G16",
+      -30,
+      -50,
+      0
+    ],
+    [
+      "GS_G17",
+      -30,
+      0,
+      0
+    ],
+    [
+      "GS_G18",
+      -30,
+      50,
+      0
+    ],
+    [
+      "GS_G19",
+      -30,
+      100,
+      0
+    ],
+    [
+      "GS_G20",
+      -30,
+      150,
+      0
+    ],
+    [
+      "GS_G21",
+      -10,
+      -150,
+      0
+    ],
+    [
+      "GS_G22",
+      -10,
+      -100,
+      0
+    ],
+    [
+      "GS_G23",
+      -10,
+      -50,
+      0
+    ],
+    [
+      "GS_G24",
+      -10,
+      0,
+      0
+    ],
+    [
+      "GS_G25",
+      -10,
+      50,
+      0
+    ],
+    [
+      "GS_G26",
+      -10,
+      100,
+      0
+    ],
+    [
+      "GS_G27",
+      -10,
+      150,
+      0
+    ],
+    [
+      "GS_G28",
+      10,
+      -150,
+      0
+    ],
+    [
+      "GS_G29",
+      10,
+      -100,
+      0
+    ],
+    [
+      "GS_G30",
+      10,
+      -50,
+      0
+    ],
+    [
+      "GS_G31",
+      10,
+      0,
+      0
+    ],
+    [
+      "GS_G32",
+      10,
+      50,
+      0
+    ],
+    [
+      "GS_G33",
+      10,
+      100,
+      0
+    ],
+    [
+      "GS_G34",
+      10,
+      150,
+      0
+    ],
+    [
+      "GS_G35",
+      30,
+      -150,
+      0
+    ],
+    [
+      "GS_G36",
+      30,
+      -100,
+      0
+    ],
+    [
+      "GS_G37",
+      30,
+      -50,
+      0
+    ],
+    [
+      "GS_G38",
+      30,
+      0,
+      0
+    ],
+    [
+      "GS_G39",
+      30,
+      50,
+      0
+    ],
+    [
+      "GS_G40",
+      30,
+      100,
+      0
+    ],
+    [
+      "GS_G41",
+      30,
+      150,
+      0
+    ],
+    [
+      "GS_G42",
+      50,
+      -150,
+      0
+    ],
+    [
+      "GS_G43",
+      50,
+      -100,
+      0
+    ],
+    [
+      "GS_G44",
+      50,
+      -50,
+      0
+    ],
+    [
+      "GS_G45",
+      50,
+      0,
+      0
+    ],
+    [
+      "GS_G46",
+      50,
+      50,
+      0
+    ],
+    [
+      "GS_G47",
+      50,
+      100,
+      0
+    ],
+    [
+      "GS_G48",
+      50,
+      150,
+      0
+    ],
+    [
+      "GS_G49",
+      70,
+      -150,
+      0
+    ],
+    [
+      "GS_G50",
+      70,
+      -100,
+      0
+    ],
+    [
+      "GS_G51",
+      70,
+      -50,
+      0
+    ],
+    [
+      "GS_G52",
+      70,
+      0,
+      0
+    ],
+    [
+      "GS_G53",
+      70,
+      50,
+      0
+    ],
+    [
+      "GS_G54",
+      70,
+      100,
+      0
+    ],
+    [
+      "GS_G55",
+      70,
+      150,
+      0
+    ]
+  ],
+  "network": {
+    "queue_packets": 40,
+    "mtu_bytes": 9000,
+    "ttl": 32
+  },
+  "qos": {},
+  "flows": [
+    {
+      "flow_id": 1,
+      "flow_type": "CONTROL",
+      "protocol": "udp",
+      "src": "GS_INDIA",
+      "dst": "GS_AUSTRALIA",
+      "start_time": 0.5001,
+      "end_time": 19.0,
+      "packet_size_bytes": 128,
+      "data_rate_bps": 500000
+    },
+    {
+      "flow_id": 2,
+      "flow_type": "REALTIME",
+      "protocol": "udp",
+      "src": "GS_INDIA",
+      "dst": "GS_USA",
+      "start_time": 0.5002,
+      "end_time": 19.0,
+      "packet_size_bytes": 800,
+      "data_rate_bps": 1500000
+    },
+    {
+      "flow_id": 3,
+      "flow_type": "BULK",
+      "protocol": "udp",
+      "src": "GS_USA",
+      "dst": "GS_BRAZIL",
+      "start_time": 0.5003,
+      "end_time": 19.0,
+      "packet_size_bytes": 1200,
+      "data_rate_bps": 3000000
+    },
+    {
+      "flow_id": 4,
+      "flow_type": "BULK",
+      "protocol": "udp",
+      "src": "GS_BRAZIL",
+      "dst": "GS_AUSTRALIA",
+      "start_time": 0.5004,
+      "end_time": 19.0,
+      "packet_size_bytes": 1200,
+      "data_rate_bps": 3000000
+    },
+    {
+      "flow_id": 5,
+      "flow_type": "BULK",
+      "protocol": "udp",
+      "src": "GS_INDIA",
+      "dst": "GS_USA",
+      "start_time": 0.5005,
+      "end_time": 19.0,
+      "packet_size_bytes": 1200,
+      "data_rate_bps": 2000000
+    }
+  ],
+  "prediction": {
+    "queue_horizon_s": 0.1,
+    "orbital_horizon_s": 1.0,
+    "orbital_step_s": 1.0,
+    "link_guard_s": 0.05
+  }
+}

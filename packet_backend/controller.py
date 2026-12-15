@@ -88,7 +88,8 @@ def resolve_policy(policy, plan=None, output=None):
         return PredictivePolicy(policy, plan['prediction'], orbital)
     if policy == 'simpler_rl':
         from packet_backend.learning.simpler_rl import SimplerRLPolicy
-        return SimplerRLPolicy()
+        checkpoint = Path('results/simpler_rl/checkpoint.json')
+        return SimplerRLPolicy(weight_file=checkpoint if checkpoint.is_file() else None)
     if policy.startswith('learned:') or policy.startswith('ns_crpo:') or policy == 'ns_crpo':
         if ':' in policy:
             name, checkpoint = policy.split(':', 1)

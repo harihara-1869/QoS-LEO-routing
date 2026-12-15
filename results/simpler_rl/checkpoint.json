@@ -1,0 +1,39 @@
+{
+  "name": "packet_backend.learning.simpler_rl",
+  "weights": [
+    -0.02,
+    -1.826940334258102,
+    -0.02,
+    -0.1
+  ],
+  "weights_mode": "frozen",
+  "training": {
+    "method": "seeded random search over linear edge-cost weights",
+    "train_seed": 101,
+    "validation_seed": 113,
+    "scenarios": [
+      "normal",
+      "burst",
+      "overload"
+    ],
+    "objective": "0.40*realtime_on_time + 0.25*control_on_time + 0.15*overall_pdr + 0.20*min(bulk_goodput_kbps,6000)/60",
+    "candidates": 16,
+    "selected_candidate": 1,
+    "selected_hyperparameters": {
+      "hop": 0.02,
+      "delay": 1.826940334258102,
+      "queue": 0.02,
+      "drop": 0.1
+    },
+    "train_score": 50.43177203421764,
+    "validation_score": 49.57647705159261,
+    "default_weights": [
+      -0.0,
+      -1.0,
+      -0.005,
+      -0.1
+    ],
+    "default_train_score": 47.55278537896912,
+    "default_validation_score": null
+  }
+}

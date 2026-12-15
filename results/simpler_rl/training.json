@@ -1,0 +1,710 @@
+{
+  "candidates": [
+    {
+      "index": 0,
+      "weights": [
+        -0.0,
+        -1.0,
+        -0.005,
+        -0.1
+      ],
+      "hyperparameters": {
+        "hop": 0.0,
+        "delay": 1.0,
+        "queue": 0.005,
+        "drop": 0.1
+      },
+      "train_score": 47.55278537896912,
+      "validation_score": null
+    },
+    {
+      "index": 1,
+      "weights": [
+        -0.02,
+        -1.826940334258102,
+        -0.02,
+        -0.1
+      ],
+      "hyperparameters": {
+        "hop": 0.02,
+        "delay": 1.826940334258102,
+        "queue": 0.02,
+        "drop": 0.1
+      },
+      "train_score": 50.43177203421764,
+      "validation_score": 49.57647705159261
+    },
+    {
+      "index": 2,
+      "weights": [
+        -0.002,
+        -2.058030797711751,
+        -0.001,
+        -0.1
+      ],
+      "hyperparameters": {
+        "hop": 0.002,
+        "delay": 2.058030797711751,
+        "queue": 0.001,
+        "drop": 0.1
+      },
+      "train_score": 48.6406386239297,
+      "validation_score": null
+    },
+    {
+      "index": 3,
+      "weights": [
+        -0.005,
+        -1.0562877625910265,
+        -0.02,
+        -0.02
+      ],
+      "hyperparameters": {
+        "hop": 0.005,
+        "delay": 1.0562877625910265,
+        "queue": 0.02,
+        "drop": 0.02
+      },
+      "train_score": 46.87173419667931,
+      "validation_score": null
+    },
+    {
+      "index": 4,
+      "weights": [
+        -0.02,
+        -0.8301827450732894,
+        -0.005,
+        -0.25
+      ],
+      "hyperparameters": {
+        "hop": 0.02,
+        "delay": 0.8301827450732894,
+        "queue": 0.005,
+        "drop": 0.25
+      },
+      "train_score": 47.49146252143163,
+      "validation_score": null
+    },
+    {
+      "index": 5,
+      "weights": [
+        -0.01,
+        -0.9597523613571867,
+        -0.002,
+        -0.05
+      ],
+      "hyperparameters": {
+        "hop": 0.01,
+        "delay": 0.9597523613571867,
+        "queue": 0.002,
+        "drop": 0.05
+      },
+      "train_score": 48.588818298435356,
+      "validation_score": null
+    },
+    {
+      "index": 6,
+      "weights": [
+        -0.002,
+        -1.5206550058350377,
+        -0.01,
+        -0.05
+      ],
+      "hyperparameters": {
+        "hop": 0.002,
+        "delay": 1.5206550058350377,
+        "queue": 0.01,
+        "drop": 0.05
+      },
+      "train_score": 49.76585587534308,
+      "validation_score": 49.53796926313296
+    },
+    {
+      "index": 7,
+      "weights": [
+        -0.0,
+        -1.5092905141262365,
+        -0.01,
+        -0.0
+      ],
+      "hyperparameters": {
+        "hop": 0.0,
+        "delay": 1.5092905141262365,
+        "queue": 0.01,
+        "drop": 0.0
+      },
+      "train_score": 49.167570809207824,
+      "validation_score": null
+    },
+    {
+      "index": 8,
+      "weights": [
+        -0.002,
+        -1.0733491756987945,
+        -0.01,
+        -0.5
+      ],
+      "hyperparameters": {
+        "hop": 0.002,
+        "delay": 1.0733491756987945,
+        "queue": 0.01,
+        "drop": 0.5
+      },
+      "train_score": 48.862605996264485,
+      "validation_score": null
+    },
+    {
+      "index": 9,
+      "weights": [
+        -0.005,
+        -0.9662719322049313,
+        -0.002,
+        -0.25
+      ],
+      "hyperparameters": {
+        "hop": 0.005,
+        "delay": 0.9662719322049313,
+        "queue": 0.002,
+        "drop": 0.25
+      },
+      "train_score": 47.80430748203591,
+      "validation_score": null
+    },
+    {
+      "index": 10,
+      "weights": [
+        -0.02,
+        -1.089010749774478,
+        -0.002,
+        -0.0
+      ],
+      "hyperparameters": {
+        "hop": 0.02,
+        "delay": 1.089010749774478,
+        "queue": 0.002,
+        "drop": 0.0
+      },
+      "train_score": 39.93957508325769,
+      "validation_score": null
+    },
+    {
+      "index": 11,
+      "weights": [
+        -0.0,
+        -0.6863253911967824,
+        -0.005,
+        -0.02
+      ],
+      "hyperparameters": {
+        "hop": 0.0,
+        "delay": 0.6863253911967824,
+        "queue": 0.005,
+        "drop": 0.02
+      },
+      "train_score": 46.84190803829087,
+      "validation_score": null
+    },
+    {
+      "index": 12,
+      "weights": [
+        -0.0,
+        -2.551745160305923,
+        -0.005,
+        -0.1
+      ],
+      "hyperparameters": {
+        "hop": 0.0,
+        "delay": 2.551745160305923,
+        "queue": 0.005,
+        "drop": 0.1
+      },
+      "train_score": 48.26652374687282,
+      "validation_score": null
+    },
+    {
+      "index": 13,
+      "weights": [
+        -0.01,
+        -1.5697965659343673,
+        -0.01,
+        -0.05
+      ],
+      "hyperparameters": {
+        "hop": 0.01,
+        "delay": 1.5697965659343673,
+        "queue": 0.01,
+        "drop": 0.05
+      },
+      "train_score": 50.39035443120527,
+      "validation_score": 49.4674859973197
+    },
+    {
+      "index": 14,
+      "weights": [
+        -0.0,
+        -2.272712647633646,
+        -0.001,
+        -0.25
+      ],
+      "hyperparameters": {
+        "hop": 0.0,
+        "delay": 2.272712647633646,
+        "queue": 0.001,
+        "drop": 0.25
+      },
+      "train_score": 43.020411472584286,
+      "validation_score": null
+    },
+    {
+      "index": 15,
+      "weights": [
+        -0.005,
+        -2.6701681765407312,
+        -0.001,
+        -0.5
+      ],
+      "hyperparameters": {
+        "hop": 0.005,
+        "delay": 2.6701681765407312,
+        "queue": 0.001,
+        "drop": 0.5
+      },
+      "train_score": 48.65992104403571,
+      "validation_score": null
+    }
+  ],
+  "search_rows": [
+    {
+      "candidate": 0,
+      "case": "normal",
+      "overall_pdr_pct": 88.85140562248996,
+      "control_on_time_pct": 12.442396313364055,
+      "realtime_on_time_pct": 87.84648187633263,
+      "bulk_goodput_kbps": 5070.72,
+      "failed": false
+    },
+    {
+      "candidate": 0,
+      "case": "burst",
+      "overall_pdr_pct": 73.67433930093776,
+      "control_on_time_pct": 10.321257689678742,
+      "realtime_on_time_pct": 50.3727369542066,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 0,
+      "case": "overload",
+      "overall_pdr_pct": 56.3731709380022,
+      "control_on_time_pct": 3.557951482479784,
+      "realtime_on_time_pct": 7.968574635241302,
+      "bulk_goodput_kbps": 4519.68,
+      "failed": false
+    },
+    {
+      "candidate": 1,
+      "case": "normal",
+      "overall_pdr_pct": 93.23694779116465,
+      "control_on_time_pct": 11.418330773169483,
+      "realtime_on_time_pct": 87.42004264392324,
+      "bulk_goodput_kbps": 5600.64,
+      "failed": false
+    },
+    {
+      "candidate": 1,
+      "case": "burst",
+      "overall_pdr_pct": 75.14066496163683,
+      "control_on_time_pct": 23.376623376623375,
+      "realtime_on_time_pct": 52.18317358892439,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 1,
+      "case": "overload",
+      "overall_pdr_pct": 58.85139135583185,
+      "control_on_time_pct": 7.466307277628033,
+      "realtime_on_time_pct": 9.090909090909092,
+      "bulk_goodput_kbps": 4709.76,
+      "failed": false
+    },
+    {
+      "candidate": 2,
+      "case": "normal",
+      "overall_pdr_pct": 87.02008032128514,
+      "control_on_time_pct": 16.38504864311316,
+      "realtime_on_time_pct": 84.7547974413646,
+      "bulk_goodput_kbps": 4849.92,
+      "failed": false
+    },
+    {
+      "candidate": 2,
+      "case": "burst",
+      "overall_pdr_pct": 74.98721227621483,
+      "control_on_time_pct": 21.770334928229666,
+      "realtime_on_time_pct": 51.43769968051119,
+      "bulk_goodput_kbps": 3822.72,
+      "failed": false
+    },
+    {
+      "candidate": 2,
+      "case": "overload",
+      "overall_pdr_pct": 57.15977332318362,
+      "control_on_time_pct": 7.3854447439353095,
+      "realtime_on_time_pct": 8.473625140291807,
+      "bulk_goodput_kbps": 4465.92,
+      "failed": false
+    },
+    {
+      "candidate": 3,
+      "case": "normal",
+      "overall_pdr_pct": 92.91566265060241,
+      "control_on_time_pct": 9.728622631848438,
+      "realtime_on_time_pct": 70.1492537313433,
+      "bulk_goodput_kbps": 5556.48,
+      "failed": false
+    },
+    {
+      "candidate": 3,
+      "case": "burst",
+      "overall_pdr_pct": 74.47570332480818,
+      "control_on_time_pct": 22.932330827067666,
+      "realtime_on_time_pct": 51.75718849840255,
+      "bulk_goodput_kbps": 3763.2,
+      "failed": false
+    },
+    {
+      "candidate": 3,
+      "case": "overload",
+      "overall_pdr_pct": 59.73949082297217,
+      "control_on_time_pct": 7.439353099730458,
+      "realtime_on_time_pct": 1.3468013468013467,
+      "bulk_goodput_kbps": 4846.08,
+      "failed": false
+    },
+    {
+      "candidate": 4,
+      "case": "normal",
+      "overall_pdr_pct": 87.63052208835342,
+      "control_on_time_pct": 26.06246799795187,
+      "realtime_on_time_pct": 70.57569296375267,
+      "bulk_goodput_kbps": 4922.88,
+      "failed": false
+    },
+    {
+      "candidate": 4,
+      "case": "burst",
+      "overall_pdr_pct": 74.62915601023018,
+      "control_on_time_pct": 21.838687628161313,
+      "realtime_on_time_pct": 51.75718849840255,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 4,
+      "case": "overload",
+      "overall_pdr_pct": 56.855282077306946,
+      "control_on_time_pct": 5.202156334231806,
+      "realtime_on_time_pct": 7.4074074074074066,
+      "bulk_goodput_kbps": 4567.68,
+      "failed": false
+    },
+    {
+      "candidate": 5,
+      "case": "normal",
+      "overall_pdr_pct": 89.84738955823293,
+      "control_on_time_pct": 29.237071172555044,
+      "realtime_on_time_pct": 68.44349680170576,
+      "bulk_goodput_kbps": 5187.84,
+      "failed": false
+    },
+    {
+      "candidate": 5,
+      "case": "burst",
+      "overall_pdr_pct": 74.2540494458653,
+      "control_on_time_pct": 23.000683526999318,
+      "realtime_on_time_pct": 51.01171458998935,
+      "bulk_goodput_kbps": 3813.12,
+      "failed": false
+    },
+    {
+      "candidate": 5,
+      "case": "overload",
+      "overall_pdr_pct": 57.218979954326315,
+      "control_on_time_pct": 7.574123989218329,
+      "realtime_on_time_pct": 11.22334455667789,
+      "bulk_goodput_kbps": 4602.24,
+      "failed": false
+    },
+    {
+      "candidate": 6,
+      "case": "normal",
+      "overall_pdr_pct": 91.88755020080322,
+      "control_on_time_pct": 15.821812596006144,
+      "realtime_on_time_pct": 86.88699360341151,
+      "bulk_goodput_kbps": 5431.68,
+      "failed": false
+    },
+    {
+      "candidate": 6,
+      "case": "burst",
+      "overall_pdr_pct": 75.17476555839727,
+      "control_on_time_pct": 23.684210526315788,
+      "realtime_on_time_pct": 51.118210862619804,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 6,
+      "case": "overload",
+      "overall_pdr_pct": 57.84487862640616,
+      "control_on_time_pct": 7.439353099730458,
+      "realtime_on_time_pct": 6.565656565656567,
+      "bulk_goodput_kbps": 4527.36,
+      "failed": false
+    },
+    {
+      "candidate": 7,
+      "case": "normal",
+      "overall_pdr_pct": 92.03212851405623,
+      "control_on_time_pct": 13.876088069636458,
+      "realtime_on_time_pct": 82.72921108742004,
+      "bulk_goodput_kbps": 5450.88,
+      "failed": false
+    },
+    {
+      "candidate": 7,
+      "case": "burst",
+      "overall_pdr_pct": 73.35038363171356,
+      "control_on_time_pct": 13.84142173615858,
+      "realtime_on_time_pct": 51.6506922257721,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 7,
+      "case": "overload",
+      "overall_pdr_pct": 60.864416814683246,
+      "control_on_time_pct": 8.167115902964959,
+      "realtime_on_time_pct": 4.994388327721661,
+      "bulk_goodput_kbps": 5362.56,
+      "failed": false
+    },
+    {
+      "candidate": 8,
+      "case": "normal",
+      "overall_pdr_pct": 87.8714859437751,
+      "control_on_time_pct": 16.180235535074246,
+      "realtime_on_time_pct": 86.99360341151386,
+      "bulk_goodput_kbps": 4951.68,
+      "failed": false
+    },
+    {
+      "candidate": 8,
+      "case": "burst",
+      "overall_pdr_pct": 74.83375959079284,
+      "control_on_time_pct": 22.693096377306905,
+      "realtime_on_time_pct": 51.01171458998935,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 8,
+      "case": "overload",
+      "overall_pdr_pct": 56.46620992979785,
+      "control_on_time_pct": 5.741239892183288,
+      "realtime_on_time_pct": 7.12682379349046,
+      "bulk_goodput_kbps": 4560.0,
+      "failed": false
+    },
+    {
+      "candidate": 9,
+      "case": "normal",
+      "overall_pdr_pct": 86.79518072289157,
+      "control_on_time_pct": 17.7163338453661,
+      "realtime_on_time_pct": 84.32835820895522,
+      "bulk_goodput_kbps": 4824.96,
+      "failed": false
+    },
+    {
+      "candidate": 9,
+      "case": "burst",
+      "overall_pdr_pct": 74.4075021312873,
+      "control_on_time_pct": 13.533834586466165,
+      "realtime_on_time_pct": 52.07667731629393,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 9,
+      "case": "overload",
+      "overall_pdr_pct": 54.91837942992472,
+      "control_on_time_pct": 3.1536388140161726,
+      "realtime_on_time_pct": 9.37149270482604,
+      "bulk_goodput_kbps": 4560.0,
+      "failed": false
+    },
+    {
+      "candidate": 10,
+      "case": "normal",
+      "overall_pdr_pct": 89.83132530120481,
+      "control_on_time_pct": 20.43010752688172,
+      "realtime_on_time_pct": 18.86993603411514,
+      "bulk_goodput_kbps": 5232.0,
+      "failed": false
+    },
+    {
+      "candidate": 10,
+      "case": "burst",
+      "overall_pdr_pct": 73.07757885763,
+      "control_on_time_pct": 21.189336978810662,
+      "realtime_on_time_pct": 50.58572949946751,
+      "bulk_goodput_kbps": 3801.6,
+      "failed": false
+    },
+    {
+      "candidate": 10,
+      "case": "overload",
+      "overall_pdr_pct": 58.14936987228284,
+      "control_on_time_pct": 5.633423180592992,
+      "realtime_on_time_pct": 2.525252525252525,
+      "bulk_goodput_kbps": 4782.72,
+      "failed": false
+    },
+    {
+      "candidate": 11,
+      "case": "normal",
+      "overall_pdr_pct": 91.16465863453816,
+      "control_on_time_pct": 13.620071684587815,
+      "realtime_on_time_pct": 77.82515991471215,
+      "bulk_goodput_kbps": 5345.28,
+      "failed": false
+    },
+    {
+      "candidate": 11,
+      "case": "burst",
+      "overall_pdr_pct": 73.64023870417732,
+      "control_on_time_pct": 12.303485987696513,
+      "realtime_on_time_pct": 47.92332268370607,
+      "bulk_goodput_kbps": 3838.08,
+      "failed": false
+    },
+    {
+      "candidate": 11,
+      "case": "overload",
+      "overall_pdr_pct": 57.54884547069272,
+      "control_on_time_pct": 4.743935309973046,
+      "realtime_on_time_pct": 7.687991021324354,
+      "bulk_goodput_kbps": 4656.0,
+      "failed": false
+    },
+    {
+      "candidate": 12,
+      "case": "normal",
+      "overall_pdr_pct": 88.35341365461848,
+      "control_on_time_pct": 14.644137224782385,
+      "realtime_on_time_pct": 88.80597014925374,
+      "bulk_goodput_kbps": 5011.2,
+      "failed": false
+    },
+    {
+      "candidate": 12,
+      "case": "burst",
+      "overall_pdr_pct": 73.67433930093776,
+      "control_on_time_pct": 10.902255639097744,
+      "realtime_on_time_pct": 51.863684771033014,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 12,
+      "case": "overload",
+      "overall_pdr_pct": 56.880656347796666,
+      "control_on_time_pct": 7.654986522911051,
+      "realtime_on_time_pct": 7.575757575757576,
+      "bulk_goodput_kbps": 4458.24,
+      "failed": false
+    },
+    {
+      "candidate": 13,
+      "case": "normal",
+      "overall_pdr_pct": 92.16064257028113,
+      "control_on_time_pct": 12.64720942140297,
+      "realtime_on_time_pct": 87.95309168443497,
+      "bulk_goodput_kbps": 5464.32,
+      "failed": false
+    },
+    {
+      "candidate": 13,
+      "case": "burst",
+      "overall_pdr_pct": 75.17476555839727,
+      "control_on_time_pct": 22.624743677375257,
+      "realtime_on_time_pct": 52.18317358892439,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 13,
+      "case": "overload",
+      "overall_pdr_pct": 58.597648650934616,
+      "control_on_time_pct": 7.412398921832884,
+      "realtime_on_time_pct": 9.988776655443322,
+      "bulk_goodput_kbps": 4663.68,
+      "failed": false
+    },
+    {
+      "candidate": 14,
+      "case": "normal",
+      "overall_pdr_pct": 87.6144578313253,
+      "control_on_time_pct": 8.19252432155658,
+      "realtime_on_time_pct": 60.66098081023454,
+      "bulk_goodput_kbps": 4922.88,
+      "failed": false
+    },
+    {
+      "candidate": 14,
+      "case": "burst",
+      "overall_pdr_pct": 72.6001705029838,
+      "control_on_time_pct": 3.998632946001367,
+      "realtime_on_time_pct": 51.43769968051119,
+      "bulk_goodput_kbps": 3840.0,
+      "failed": false
+    },
+    {
+      "candidate": 14,
+      "case": "overload",
+      "overall_pdr_pct": 55.49352956102512,
+      "control_on_time_pct": 4.097035040431267,
+      "realtime_on_time_pct": 9.483726150392817,
+      "bulk_goodput_kbps": 4437.12,
+      "failed": false
+    },
+    {
+      "candidate": 15,
+      "case": "normal",
+      "overall_pdr_pct": 87.64658634538152,
+      "control_on_time_pct": 24.782386072708654,
+      "realtime_on_time_pct": 89.23240938166312,
+      "bulk_goodput_kbps": 4924.8,
+      "failed": false
+    },
+    {
+      "candidate": 15,
+      "case": "burst",
+      "overall_pdr_pct": 73.70843989769821,
+      "control_on_time_pct": 6.288448393711551,
+      "realtime_on_time_pct": 52.715654952076676,
+      "bulk_goodput_kbps": 3795.84,
+      "failed": false
+    },
+    {
+      "candidate": 15,
+      "case": "overload",
+      "overall_pdr_pct": 56.63537173306268,
+      "control_on_time_pct": 4.097035040431267,
+      "realtime_on_time_pct": 9.14702581369248,
+      "bulk_goodput_kbps": 4494.72,
+      "failed": false
+    }
+  ]
+}
