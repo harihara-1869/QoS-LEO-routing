@@ -3,7 +3,7 @@
 Produces the raw summary data for RESULTS.md:
   * multi-seed matched comparisons across all policies and four scenarios
   * a 1,000+ satellite / 50+ ground-station long-duration experiment
-  * heuristic, NS-CRPO and SimplerRL ablations
+  * heuristic, NS-CRPO, SimplerRL, Linear Q and AM-DDQN ablations
 
 Raw ns-3 artifacts are written to a scratch directory and deleted after the
 summary metrics are extracted, so only compact JSON/CSV summaries are kept in
@@ -181,6 +181,11 @@ def large_scale_config() -> dict:
 def telemetry_v2_for(policy_spec) -> bool:
     if isinstance(policy_spec, str):
         return policy_spec.split(":", 1)[0] in ("linear_q", "am_ddqn")
+    if isinstance(policy_spec, dict):
+        return (
+            policy_spec.get("kind") in ("linear_q_ablation", "am_ddqn_fixed_split")
+            or bool(policy_spec.get("telemetry_v2"))
+        )
     return False
 
 
@@ -244,11 +249,63 @@ class ZeroPotentialPolicy:
         return routes
 
 
+class FixedRealtimeSplitPolicy:
+    """AM-DDQN ablation: keep the QoS Current tree and force one alternate share."""
+
+    def __init__(self, share, name="am_ddqn_fixed_split", max_alternate_share=0.75):
+        from packet_backend.learning.multipath import AMDDNNPathDecoder
+
+        self.share = float(share)
+        self.name = name
+        self.decoder = AMDDNNPathDecoder(max_alternate_share=float(max_alternate_share))
+        self.inference_seconds = 0.0
+        self.last_diagnostics = {}
+
+    @property
+    def flow_splits(self):
+        return self.decoder.flow_splits
+
+    @property
+    def scheduler_weights(self):
+        return None
+
+    def reset(self):
+        self.decoder.reset()
+        self.last_diagnostics = {}
+
+    def __call__(self, observation):
+        routes = self.decoder.decode(observation, [self.share])
+        self.last_diagnostics = dict(self.decoder.last_diagnostics)
+        return routes
+
+
 def build_policy(spec, plan: dict, output: Path):
     if callable(spec):
         return spec
     if isinstance(spec, dict):
         kind = spec.get("kind")
+        if kind == "linear_q_ablation":
+            from packet_backend.learning.linear_q import LinearQPolicy
+
+            checkpoint = (
+                None
+                if spec.get("untrained")
+                else ROOT / spec.get("checkpoint", "models/linear_q/checkpoint.json")
+            )
+            orbital = None if spec.get("no_orbital") else make_orbital(plan, output)
+            policy = LinearQPolicy(
+                weight_file=checkpoint,
+                orbital_forecaster=orbital,
+                prediction_config=plan.get("prediction", {}),
+            )
+            policy.name = spec.get("name", "linear_q_ablation")
+            return policy
+        if kind == "am_ddqn_fixed_split":
+            return FixedRealtimeSplitPolicy(
+                spec["share"],
+                spec.get("name", "am_ddqn_fixed_split"),
+                max_alternate_share=spec.get("max_alternate_share", 0.75),
+            )
         if kind == "simpler_rl_weights":
             import numpy as np
             from packet_backend.learning.simpler_rl import SimplerRLPolicy
@@ -1016,6 +1073,28 @@ def ablation_variants() -> list[dict]:
         },
         {"label": "Simpler RL (trained)", "spec": {"kind": "simpler_rl_trained", "name": "simpler_rl_trained"}, "group": "simpler_rl"},
         {"label": "Simpler RL (default weights)", "spec": {"kind": "simpler_rl_default", "name": "simpler_rl_default"}, "group": "simpler_rl"},
+        {"label": "Linear Q (full)", "spec": "linear_q", "group": "linear_q"},
+        {
+            "label": "Linear Q current-state",
+            "spec": {"kind": "linear_q_ablation", "name": "linear_q_current_state", "no_orbital": True},
+            "group": "linear_q",
+        },
+        {
+            "label": "Linear Q untrained (zero weights)",
+            "spec": {"kind": "linear_q_ablation", "name": "linear_q_untrained", "untrained": True},
+            "group": "linear_q",
+        },
+        {"label": "AM-DDQN (full)", "spec": "am_ddqn", "group": "am_ddqn"},
+        {
+            "label": "AM-DDQN fixed 0%",
+            "spec": {"kind": "am_ddqn_fixed_split", "name": "am_ddqn_fixed_0", "share": 0.0},
+            "group": "am_ddqn",
+        },
+        {
+            "label": "AM-DDQN fixed 40%",
+            "spec": {"kind": "am_ddqn_fixed_split", "name": "am_ddqn_fixed_40", "share": 0.4},
+            "group": "am_ddqn",
+        },
     ]
 
 
@@ -1038,7 +1117,7 @@ def cmd_ablations(args) -> None:
                     {
                         "config": config,
                         "policy": variant["spec"],
-                        "telemetry_v2": False,
+                        "telemetry_v2": telemetry_v2_for(variant["spec"]),
                         "output": str(tmp_root / f"{case}_{seed}_{slug}"),
                         "binary": binary,
                     }

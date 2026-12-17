@@ -1,12 +1,12 @@
 # Paper results — multi-seed, large-scale and ablation experiments
 
-Generated 2026-12-15 from the merged `main` branch (LENS calibration `v1.1.0` + `RL_training` integration) using the real compiled ns-3 3.44 packet engine. All numbers below are derived directly from the checked-in summary data under `results/paper/` and `results/simpler_rl/`.
+Generated 2026-12-17 from the merged `main` branch (LENS calibration `v1.1.0` + `RL_training` integration) using the real compiled ns-3 3.44 packet engine. All numbers below are derived directly from the checked-in summary data under `results/paper/` and `results/simpler_rl/`. **AM-DDQN is the primary learned controller**; `Linear Q`, `Simpler RL`, and `NS-CRPO` are learned baselines.
 
 ## 1. Experimental setup
 
 ### 1.1 Algorithms
 
-The eight evaluated algorithms are the six conventional heuristics and two learned policies already present on `main`:
+The ten evaluated algorithms are the six conventional heuristics and four learned policies:
 
 1. `Propagation` — propagation-delay Dijkstra.
 2. `Congestion` — current propagation + directed queue-wire-bytes cost.
@@ -14,10 +14,10 @@ The eight evaluated algorithms are the six conventional heuristics and two learn
 4. `Lifetime` — orbital link-lifetime forecast routing.
 5. `Queue Forecast` — EWMA queue forecast routing.
 6. `Predictive` — combined orbital lifetime + queue forecast routing with class safeguards.
-7. `Simpler RL` — trained linear Q-learning baseline (weights fitted on training seeds 101/113; see §5.3).
-8. `NS-CRPO` — frozen PPO-Lagrangian checkpoint `results/learning_nscrpo/best_model.pt` (4,331,803 parameters, SHA-256 `89367ed8…f6c208`).
-
-The two learned policies added by the merged `RL_training` branch are reported as supplementary rows under the same matched conditions: `Linear Q` (`models/linear_q/checkpoint.json`) and `AM-DDQN` (`models/am_ddqn/checkpoint.pt`, 9,925 parameters). They are not part of the eight-algorithm baseline set.
+7. `AM-DDQN` — **primary learned controller**. Frozen 9,925-parameter Double-DQN (`models/am_ddqn/checkpoint.pt`, SHA-256 `0a8eb416…b2158f`) that selects the Realtime alternate-path share from `{0%, 25%, 40%, 50%, 75%}` every 200 ms while Control/Bulk keep the QoS Current tree and `hybrid_edf_drr` scheduling.
+8. `Linear Q` — trained Linear Q-learning baseline (`models/linear_q/checkpoint.json`, SHA-256 `c9075e05…9320ddf`) selecting among seven calibrated routing-factor presets.
+9. `Simpler RL` — trained linear Q-learning baseline (weights fitted on training seeds 101/113; see §5.3).
+10. `NS-CRPO` — frozen PPO-Lagrangian checkpoint `results/learning_nscrpo/best_model.pt` (4,331,803 parameters, SHA-256 `89367ed8…f6c208`).
 
 ## 2. Matched scenarios, metrics and statistics
 
@@ -52,7 +52,7 @@ Raw summaries: `results/paper/multi_seed.json` / `multi_seed_metrics.csv`, `resu
 
 ## 3. Multi-seed experiments (evaluation plan item 3)
 
-All eight algorithms, plus the two merged RL additions, were run on the same five seeds for each of the four scenarios (200 runs total, 0 failures). Each table cell is **mean ± 95% CI** over n = 5 seeds.
+All ten algorithms were run on the same five seeds for each of the four scenarios (200 runs total, 0 failures). Each table cell is **mean ± 95% CI** over n = 5 seeds.
 
 ### 3.1 Normal scenario
 
@@ -64,6 +64,8 @@ All eight algorithms, plus the two merged RL additions, were run on the same fiv
 | Lifetime | 5.47 ± 1.30 | 71.90 ± 15.96 | 89.40 ± 0.74 | 5229 ± 75 | 111.3 ± 7.5 | 0.943 ± 0.004 | 398.8 ± 3.1 |
 | Queue Forecast | 5.42 ± 0.94 | 65.44 ± 6.80 | 90.27 ± 0.43 | 5273 ± 69 | 114.7 ± 3.9 | 0.934 ± 0.004 | 401.8 ± 2.2 |
 | Predictive | 5.38 ± 1.05 | 65.05 ± 7.42 | 90.13 ± 0.68 | 5260 ± 94 | 115.2 ± 4.7 | 0.934 ± 0.005 | 401.2 ± 3.8 |
+| AM-DDQN | 5.72 ± 1.58 | 92.45 ± 5.48 | 89.73 ± 0.52 | 5248 ± 50 | 98.4 ± 5.8 | 0.941 ± 0.005 | 395.4 ± 3.1 |
+| Linear Q | 12.98 ± 3.40 | 71.19 ± 3.18 | 91.02 ± 0.54 | 5330 ± 65 | 121.7 ± 2.1 | 0.951 ± 0.010 | 320.4 ± 2.6 |
 | Simpler RL | 12.17 ± 3.34 | 80.53 ± 8.92 | 92.42 ± 1.12 | 5498 ± 135 | 112.7 ± 4.4 | 0.955 ± 0.008 | 340.8 ± 20.4 |
 | NS-CRPO | 9.12 ± 3.01 | 79.30 ± 12.62 | 94.47 ± 0.52 | 5748 ± 48 | 118.1 ± 13.9 | 0.964 ± 0.006 | 328.4 ± 5.5 |
 
@@ -77,6 +79,8 @@ All eight algorithms, plus the two merged RL additions, were run on the same fiv
 | Lifetime | 15.01 ± 7.46 | 51.60 ± 1.50 | 73.93 ± 0.20 | 3817 ± 21 | 162.1 ± 4.3 | 0.971 ± 0.001 | 246.4 ± 59.0 |
 | Queue Forecast | 14.09 ± 3.06 | 52.52 ± 1.54 | 71.51 ± 0.81 | 3601 ± 27 | 163.1 ± 1.3 | 0.973 ± 0.001 | 436.0 ± 17.6 |
 | Predictive | 14.02 ± 3.22 | 52.28 ± 1.76 | 71.51 ± 0.80 | 3603 ± 23 | 163.1 ± 1.1 | 0.973 ± 0.001 | 437.2 ± 19.9 |
+| AM-DDQN | 17.06 ± 5.42 | 50.72 ± 0.73 | 72.65 ± 0.46 | 3825 ± 14 | 158.1 ± 3.3 | 0.970 ± 0.000 | 252.4 ± 38.5 |
+| Linear Q | 17.03 ± 2.46 | 51.73 ± 0.86 | 71.85 ± 0.53 | 3599 ± 17 | 167.4 ± 8.8 | 0.973 ± 0.000 | 343.6 ± 13.4 |
 | Simpler RL | 21.98 ± 3.06 | 52.64 ± 0.49 | 74.46 ± 0.50 | 3839 ± 2 | 168.7 ± 5.3 | 0.970 ± 0.000 | 288.8 ± 82.8 |
 | NS-CRPO | 20.60 ± 3.55 | 53.05 ± 0.99 | 73.97 ± 0.18 | 3839 ± 3 | 175.0 ± 4.7 | 0.969 ± 0.001 | 338.8 ± 7.5 |
 
@@ -90,6 +94,8 @@ All eight algorithms, plus the two merged RL additions, were run on the same fiv
 | Lifetime | 2.59 ± 0.72 | 2.13 ± 0.92 | 56.33 ± 0.34 | 4689 ± 43 | 176.2 ± 6.2 | 0.818 ± 0.007 | 401.2 ± 3.4 |
 | Queue Forecast | 2.92 ± 0.19 | 2.09 ± 0.52 | 57.44 ± 0.36 | 4970 ± 41 | 176.3 ± 3.2 | 0.786 ± 0.007 | 405.4 ± 1.1 |
 | Predictive | 2.96 ± 0.20 | 1.68 ± 0.45 | 57.40 ± 0.44 | 4959 ± 56 | 187.4 ± 6.9 | 0.787 ± 0.010 | 405.0 ± 2.3 |
+| AM-DDQN | 2.83 ± 0.34 | 1.18 ± 0.14 | 55.98 ± 0.45 | 4703 ± 47 | 188.8 ± 4.6 | 0.816 ± 0.005 | 397.6 ± 3.8 |
+| Linear Q | 3.92 ± 1.00 | 2.81 ± 0.74 | 59.27 ± 0.21 | 4888 ± 34 | 190.1 ± 4.9 | 0.833 ± 0.010 | 382.6 ± 3.4 |
 | Simpler RL | 6.64 ± 1.42 | 7.52 ± 1.97 | 58.27 ± 0.62 | 4665 ± 177 | 177.7 ± 8.3 | 0.888 ± 0.025 | 369.8 ± 17.6 |
 | NS-CRPO | 5.27 ± 2.00 | 6.49 ± 3.31 | 61.35 ± 0.32 | 5440 ± 84 | 206.7 ± 7.4 | 0.850 ± 0.007 | 348.0 ± 18.9 |
 
@@ -103,10 +109,12 @@ All eight algorithms, plus the two merged RL additions, were run on the same fiv
 | Lifetime | 0.03 ± 0.03 | 42.92 ± 11.63 | 89.09 ± 0.24 | 5205 ± 40 | 120.9 ± 4.6 | 0.947 ± 0.003 | 398.0 ± 2.0 |
 | Queue Forecast | 0.01 ± 0.03 | 42.35 ± 7.82 | 89.74 ± 0.42 | 5263 ± 55 | 122.8 ± 3.8 | 0.936 ± 0.005 | 401.4 ± 2.6 |
 | Predictive | 0.01 ± 0.03 | 42.56 ± 7.64 | 89.67 ± 0.46 | 5259 ± 65 | 122.9 ± 3.8 | 0.936 ± 0.004 | 401.0 ± 3.2 |
+| AM-DDQN | 0.06 ± 0.10 | 75.48 ± 12.87 | 89.01 ± 0.55 | 5191 ± 47 | 109.2 ± 2.9 | 0.943 ± 0.003 | 395.2 ± 3.1 |
+| Linear Q | 0.03 ± 0.06 | 52.47 ± 3.05 | 90.78 ± 0.51 | 5324 ± 60 | 129.3 ± 1.6 | 0.950 ± 0.008 | 323.4 ± 0.7 |
 | Simpler RL | 0.07 ± 0.17 | 60.26 ± 15.88 | 91.62 ± 1.16 | 5427 ± 123 | 121.6 ± 2.6 | 0.955 ± 0.014 | 334.6 ± 17.4 |
 | NS-CRPO | 0.07 ± 0.13 | 60.79 ± 13.20 | 94.24 ± 0.65 | 5744 ± 69 | 126.0 ± 11.6 | 0.964 ± 0.003 | 331.6 ± 7.6 |
 
-### 3.5 Macro average across the four scenarios (8 algorithms)
+### 3.5 Macro average across the four scenarios (10 algorithms)
 
 | Policy | Ctrl on-time % | RT on-time % | Overall PDR % | Bulk goodput (kbps) | RT p95 (ms) | Bulk Jain | Route churn |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -116,36 +124,20 @@ All eight algorithms, plus the two merged RL additions, were run on the same fiv
 | Lifetime | 5.77 ± 2.22 | 42.14 ± 7.33 | 77.19 ± 0.24 | 4735 ± 36 | 142.6 ± 5.3 | 0.920 ± 0.003 | 361.1 ± 15.2 |
 | Queue Forecast | 5.61 ± 0.98 | 40.60 ± 3.91 | 77.24 ± 0.43 | 4777 ± 42 | 144.2 ± 2.2 | 0.907 ± 0.003 | 411.1 ± 3.3 |
 | Predictive | 5.59 ± 1.02 | 40.39 ± 4.02 | 77.18 ± 0.53 | 4770 ± 54 | 147.1 ± 1.1 | 0.908 ± 0.004 | 411.1 ± 3.7 |
+| AM-DDQN | 6.42 ± 1.66 | 54.96 ± 4.61 | 76.84 ± 0.27 | 4742 ± 36 | 138.6 ± 1.9 | 0.918 ± 0.003 | 360.1 ± 10.0 |
+| Linear Q | 8.49 ± 1.67 | 44.55 ± 1.33 | 78.23 ± 0.17 | 4785 ± 20 | 152.1 ± 2.7 | 0.927 ± 0.007 | 342.5 ± 4.2 |
 | Simpler RL | 10.22 ± 1.72 | 50.24 ± 6.53 | 79.19 ± 0.30 | 4858 ± 36 | 145.2 ± 4.9 | 0.942 ± 0.011 | 333.5 ± 14.5 |
 | NS-CRPO | 8.77 ± 2.12 | 49.91 ± 7.07 | 81.01 ± 0.30 | 5193 ± 35 | 156.5 ± 8.3 | 0.937 ± 0.003 | 336.7 ± 6.2 |
 
-### 3.6 Supplementary: merged RL-training policies on the same seeds/scenarios
+### 3.6 Multi-seed interpretation
 
-| Policy | Ctrl on-time % | RT on-time % | Overall PDR % | Bulk goodput (kbps) | RT p95 (ms) | Bulk Jain | Route churn |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Linear Q (macro) | 8.49 ± 1.67 | 44.55 ± 1.33 | 78.23 ± 0.17 | 4785 ± 20 | 152.1 ± 2.7 | 0.927 ± 0.007 | 342.5 ± 4.2 |
-| AM-DDQN (macro) | 6.42 ± 1.66 | 54.96 ± 4.61 | 76.84 ± 0.27 | 4742 ± 36 | 138.6 ± 1.9 | 0.918 ± 0.003 | 360.1 ± 10.0 |
-
-Key per-scenario values for the supplementary policies:
-
-| Policy / scenario | Ctrl on-time % | RT on-time % | Overall PDR % | Bulk goodput (kbps) |
-|---|---:|---:|---:|---:|
-| Linear Q / normal | 12.98 ± 3.40 | 71.19 ± 3.18 | 91.02 ± 0.54 | 5330 ± 65 |
-| AM-DDQN / normal | 5.72 ± 1.58 | 92.45 ± 5.48 | 89.73 ± 0.52 | 5248 ± 50 |
-| Linear Q / burst | 17.03 ± 2.46 | 51.73 ± 0.86 | 71.85 ± 0.53 | 3599 ± 17 |
-| AM-DDQN / burst | 17.06 ± 5.42 | 50.72 ± 0.73 | 72.65 ± 0.46 | 3825 ± 14 |
-| Linear Q / overload | 3.92 ± 1.00 | 2.81 ± 0.74 | 59.27 ± 0.21 | 4888 ± 34 |
-| AM-DDQN / overload | 2.83 ± 0.34 | 1.18 ± 0.14 | 55.98 ± 0.45 | 4703 ± 47 |
-| Linear Q / leo5 | 0.03 ± 0.06 | 52.47 ± 3.05 | 90.78 ± 0.51 | 5324 ± 60 |
-| AM-DDQN / leo5 | 0.06 ± 0.10 | 75.48 ± 12.87 | 89.01 ± 0.55 | 5191 ± 47 |
-
-### 3.7 Multi-seed interpretation
-
-- **Favorable:** `NS-CRPO` and trained `Simpler RL` are the strongest of the eight on overall delivery and Bulk goodput; `NS-CRPO` reaches 94.47% overall PDR and 5748 kbps Bulk goodput on `normal`. `AM-DDQN` gives the highest Realtime on-time on `normal` (92.45%) and `leo5` (75.48%), and the lowest Realtime p95 latency on those scenarios.
+- **Primary result — AM-DDQN:** AM-DDQN records the highest Realtime on-time on `normal` (92.45%) and `leo5` (75.48%) and the highest macro Realtime on-time (54.96% ± 4.61) among all ten policies, with the lowest macro Realtime p95 latency (138.6 ms) and the lowest Realtime p95 on `normal` (98.4 ms) and `leo5` (109.2 ms). Its advantage is concentrated in Realtime deadline compliance rather than overall delivery or Bulk service: macro overall PDR is 76.84% (below NS-CRPO 81.01%, Simpler RL 79.19%, Linear Q 78.23%) and macro Bulk goodput is 4742 kbps (below NS-CRPO 5193, Simpler RL 4858, Linear Q 4785).
+- **Unfavorable AM-DDQN cases:** In `burst`, AM-DDQN's Realtime on-time is 50.72%, mid-pack within the 49–53% band, and in `overload` it drops to 1.18%, below `Linear Q` (2.81%), `NS-CRPO` (6.49%), and `Simpler RL` (7.52%). `AM-DDQN`'s macro PDR is the lowest of the four learned policies. Do not describe it as universally best; its headline gain is the `normal`/`leo5` Realtime deadline improvement.
+- **Other learned baselines:** `NS-CRPO` and trained `Simpler RL` are the strongest on overall delivery and Bulk goodput (`NS-CRPO` reaches 94.47% overall PDR and 5748 kbps on `normal`, 94.24% / 5744 on `leo5`). `Simpler RL` has the highest macro Control on-time (10.22%); `Linear Q` reaches 71.19% Realtime on-time on `normal` and 52.47% on `leo5`, and is the strongest learned policy on large-scale Control (§4).
 - **Unfavorable / no separation:** Control on-time remains low everywhere (≤~15% except Simpler RL/NS-CRPO up to ~22% in burst and Linear Q 32.5% in large-scale), so the 50 ms Control target is still largely infeasible in this stress configuration. Prediction-based heuristics (`Lifetime`, `Queue Forecast`, `Predictive`) do not beat `QoS Current` on Realtime on-time in aggregate; their confidence intervals overlap. `Predictive` and `Queue Forecast` are essentially indistinguishable in burst (RT on-time 52.28% vs 52.52%; PDR 71.51% for both).
-- **LEO5 calibration:** Applying `lens_victoria_seattle_v1` (ground access delay/jitter/loss) cuts achieved PDR/on-time modestly relative to uncalibrated `normal` for the heuristics (e.g., `QoS Current` RT on-time 71.83% → 42.88%), while learned policies retain a larger relative advantage (`Simpler RL` 80.53% → 60.26%; `NS-CRPO` 79.30% → 60.79%). The calibration only changes aggregate endpoint channel behavior; differences between absolute probabilities and measured operator service remain out of scope.
-- **Burst/overload:** In `burst`, all policies converge to RT on-time in a narrow 49–53% band and differ mainly in Control (Simpler RL/NS-CRPO highest ~21–22%) and churn (QoS Current ~248 vs Queue Forecast/Predictive ~436). In `overload`, all six heuristics drop to ≤2.2% RT on-time; `Simpler RL`/`NS-CRPO` retain 6.5–7.5% (supplementary `Linear Q` 2.81%, `AM-DDQN` 1.18%). `NS-CRPO` achieves the highest Bulk goodput in `overload` (5440 kbps), followed by `Congestion` (5132 kbps); `Predictive` has worse Realtime tail latency than `QoS Current` (187.4 vs 176.3 ms).
-- **Confidence intervals:** Several policy differences are within overlapping 95% CIs (notably `QoS Current`/`Lifetime`/`Queue Forecast`/`Predictive`, and `NS-CRPO` vs `Simpler RL`). We therefore do not claim statistical superiority from these five-seed runs; the broader pattern (learned policies > heuristics on Realtime QoS, propagation far below) is consistent across all four scenarios.
+- **LEO5 calibration:** Applying `lens_victoria_seattle_v1` (ground access delay/jitter/loss) cuts achieved PDR/on-time modestly relative to uncalibrated `normal` for the heuristics (e.g., `QoS Current` RT on-time 71.83% → 42.88%), while learned policies retain a larger relative advantage (`AM-DDQN` 92.45% → 75.48% remains highest; `Linear Q` 71.19% → 52.47%; `Simpler RL` 80.53% → 60.26%; `NS-CRPO` 79.30% → 60.79%). The calibration only changes aggregate endpoint channel behavior; differences between absolute probabilities and measured operator service remain out of scope.
+- **Burst/overload:** In `burst`, all policies converge to RT on-time in a narrow 49–53% band and differ mainly in Control (`Simpler RL`/`NS-CRPO` highest ~21–22%; `AM-DDQN` 17.06% ties `Linear Q` 17.03%) and churn (`QoS Current` ~248 vs `Queue Forecast`/`Predictive` ~436; `AM-DDQN` ~252). In `overload`, all six heuristics drop to ≤2.2% RT on-time; `Simpler RL`/`NS-CRPO` retain 6.5–7.5%, `Linear Q` 2.81%, and `AM-DDQN` 1.18%. `NS-CRPO` achieves the highest Bulk goodput in `overload` (5440 kbps), followed by `Congestion` (5132 kbps); `Predictive` has worse Realtime tail latency than `QoS Current` (187.4 vs 176.3 ms).
+- **Confidence intervals:** Several policy differences lie within overlapping 95% CIs (notably `QoS Current`/`Lifetime`/`Queue Forecast`/`Predictive`; `NS-CRPO` vs `Simpler RL`; and `AM-DDQN` vs `Simpler RL` on `normal`/macro). We therefore do not claim statistical superiority from these five-seed runs; the broader pattern (learned policies > heuristics on Realtime QoS, propagation far below) is consistent across all four scenarios.
 
 ---
 
@@ -164,7 +156,7 @@ Constructed from the orbital model and exported to the shared prepared plan (`re
 
 ### 4.2 Per-policy results (same topology and traffic)
 
-Core eight algorithms:
+All ten evaluated algorithms:
 
 | Policy | Status | Ctrl on-time % | RT on-time % | Overall PDR % | RT PDR % | Bulk goodput (kbps) | RT mean / p95 (ms) | Bulk Jain | Route churn | Controller decision mean / p95 (ms) | Controller total (s) | Execute wall (s) | Worker peak RSS (MB) | Engine child peak RSS (MB) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -174,15 +166,12 @@ Core eight algorithms:
 | Lifetime | OK | 0.27 | 2.01 | 70.31 | 70.85 | 4082 | 169.9 / 208.4 | 0.874 | 188 | 906 / 1556 | 36.24 | 47.5 | 2880 | 591 |
 | Queue Forecast | OK | 0.27 | 2.01 | 69.64 | 70.85 | 3995 | 169.9 / 208.4 | 0.863 | 187 | 281 / 425 | 11.23 | 22.2 | 2526 | 252 |
 | Predictive | OK | 0.27 | 2.01 | 70.09 | 70.85 | 4044 | 169.9 / 208.4 | 0.861 | 187 | 910 / 1672 | 36.39 | 47.1 | 2913 | 592 |
+| AM-DDQN | OK | 0.27 | 10.29 | 70.29 | 75.76 | 3907 | 123.0 / 172.2 | 0.834 | 186 | 1551 / 2254 | 62.05 | 73.2 | 2910 | 605 |
+| Linear Q | OK | 32.47 | 4.47 | 67.76 | 81.34 | 3334 | 144.6 / 200.1 | 0.786 | 148 | 911 / 1611 | 36.42 | 46.6 | 2854 | 594 |
 | Simpler RL | OK | 15.41 | 0.21 | 62.95 | 20.64 | 3937 | 168.0 / 200.3 | 0.889 | 140 | 127 / 216 | 5.10 | 14.6 | 2386 | 253 |
 | NS-CRPO | **FAILED** | — | — | — | — | — | — | — | — | — | — | 4.6 | — | — |
 
-Merged RL additions (not part of the eight-algorithm set):
-
-| Policy | Status | Ctrl on-time % | RT on-time % | Overall PDR % | Bulk goodput (kbps) | RT mean / p95 (ms) | Bulk Jain | Churn | Decision mean / p95 (ms) | Controller total (s) | Execute wall (s) | Worker RSS (MB) | Engine child RSS (MB) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Linear Q | OK | 32.47 | 4.47 | 67.76 | 3334 | 144.6 / 200.1 | 0.786 | 148 | 911 / 1611 | 36.42 | 46.6 | 2854 | 594 |
-| AM-DDQN | OK | 0.27 | 10.29 | 70.29 | 3907 | 123.0 / 172.2 | 0.834 | 186 | 1551 / 2254 | 62.05 | 73.2 | 2910 | 605 |
+At 1,000 satellites, AM-DDQN (primary) retains the highest Realtime on-time (10.29%) and lowest Realtime latency (123.0 ms mean / 172.2 ms p95); Linear Q reaches the highest Control on-time (32.47%).
 
 **Failure record (explicit):** `NS-CRPO` fails immediately on the 1,000-satellite topology:
 
@@ -267,7 +256,7 @@ Scaling from the 200-satellite / 4-station (204 nodes, ~388 links, 5 s) multi-se
 
 ## 5. Ablation studies (evaluation plan item 5)
 
-All ablations use the same `normal`, `burst`, `overload` and `leo5` scenario generator with seeds `7, 19, 31` (n = 3 seeds × 4 scenarios = 180 runs; 0 failures). Cells are mean ± 95% CI of the **macro average across the four scenarios per seed** (n = 3). Macro averages are equal-weight across cases; per-case values are in `results/paper/ablations.json`.
+All ablations use the same `normal`, `burst`, `overload` and `leo5` scenario generator with seeds `7, 19, 31` (n = 3 seeds × 4 scenarios; 21 variants = 252 runs, 0 failures). Cells are mean ± 95% CI of the **macro average across the four scenarios per seed** (n = 3). Macro averages are equal-weight across cases; per-case values are in `results/paper/ablations.json`.
 
 ### 5.1 Heuristic component ablations
 
@@ -317,6 +306,37 @@ All ablations use the same `normal`, `burst`, `overload` and `leo5` scenario gen
 
 The trained baseline improves Control on-time (+3.3 pp), overall PDR (+1.35 pp), Bulk goodput (+129 kbps), RT p95 (−2.3 ms) and churn (−21.5), while RT on-time is statistically indistinguishable (49.56 vs 50.23, overlapping CIs). On overload, trained weights give 7.20% RT on-time vs 6.27% default, 58.28% vs 57.52% PDR and 4658 vs 4642 kbps Bulk. This is a modest, honest training gain on the selected linear model, not a new algorithm claim.
 
+### 5.4 AM-DDQN ablations (primary learned controller)
+
+The fixed-share controls force the multipath decoder to split every active Realtime UDP flow at a constant alternate share while keeping the QoS Current tree. `AM-DDQN fixed 0%` is the parity control and matches `QoS Current` exactly on every run for the reported metrics (the learned controllers do not expose heuristic fallback diagnostics, so fallback counts are omitted). `AM-DDQN (full)` uses the frozen checkpoint's online action from live observations.
+
+| Variant | Ctrl on-time % | RT on-time % | Overall PDR % | Bulk goodput (kbps) | RT p95 (ms) | Bulk Jain | Route churn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| QoS Current (reference) | 6.40 ± 5.36 | 42.00 ± 16.80 | 77.26 ± 0.31 | 4741 ± 88 | 142.3 ± 10.2 | 0.918 ± 0.008 | 356.5 ± 28.5 |
+| AM-DDQN fixed 0% | 6.40 ± 5.36 | 42.00 ± 16.80 | 77.26 ± 0.31 | 4741 ± 88 | 142.3 ± 10.2 | 0.918 ± 0.008 | 356.5 ± 28.5 |
+| AM-DDQN (full) | 6.47 ± 4.61 | 55.13 ± 10.39 | 76.80 ± 0.71 | 4740 ± 102 | 138.3 ± 2.7 | 0.918 ± 0.007 | 360.3 ± 17.9 |
+| AM-DDQN fixed 40% | 6.82 ± 5.60 | 57.99 ± 1.58 | 76.81 ± 0.49 | 4746 ± 92 | 140.9 ± 4.3 | 0.919 ± 0.006 | 351.0 ± 15.9 |
+
+**Findings (honest, including unfavorable):**
+
+- **Multipath splitting is the main gain:** both splitting variants raise macro Realtime on-time by ~13–16 pp over `QoS Current`/fixed 0% (42.00% → 55.13% full, 57.99% fixed 40%) and lower Realtime p95 latency (142.3 → 138.3/140.9 ms), with nearly unchanged overall PDR (76.80–76.81% vs 77.26%) and Bulk goodput (4740–4746 vs 4741 kbps).
+- **Unfavorable adaptive result:** on these three seeds the fixed 40% control is slightly ahead of the learned adaptive policy on macro Realtime on-time (57.99% vs 55.13%) and on `normal` (94.78% vs 92.57%) and `leo5` (85.15% vs 76.05%); the full policy is higher only in `overload` (1.25% vs 0.88%). The learned action selection therefore does not add a clear aggregate gain over a fixed 40% split here. This matches the historical confirmation finding that fixed 40% captures almost all of the benefit (AM-DDQN was +0.60 pp over fixed 40% there). Report the primary gain as multipath splitting, not the adaptive increment.
+- **Per-case AM-DDQN vs fixed 0%:** `normal` 92.57% vs 72.64% RT on-time, `leo5` 76.05% vs 41.83%, `burst` 50.66% vs 51.33% (no gain), and `overload` 1.25% vs 2.21% (worse on this legacy `orbital_workload` overload scenario). The overload training headroom in §1 refers to the separate V2 training overload fixtures, not these multi-seed cases.
+- **No PDR/Bulk illusion:** the splitting trade-off can slightly reduce overall PDR and Bulk goodput in particular cases; read Realtime on-time alongside Realtime PDR and Bulk service rather than treating the composite macro as a universal win.
+
+### 5.5 Linear Q ablations
+
+| Variant | Ctrl on-time % | RT on-time % | Overall PDR % | Bulk goodput (kbps) | RT p95 (ms) | Bulk Jain | Route churn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Linear Q (full) | 8.83 ± 4.14 | 45.09 ± 2.47 | 78.25 ± 0.44 | 4783 ± 44 | 151.5 ± 5.8 | 0.926 ± 0.017 | 343.5 ± 9.0 |
+| Linear Q current-state (no orbital forecaster) | 8.77 ± 4.38 | 45.07 ± 2.55 | 78.24 ± 0.46 | 4783 ± 42 | 151.6 ± 6.1 | 0.926 ± 0.017 | 343.5 ± 9.0 |
+| Linear Q untrained (zero weights → preset 0) | 8.64 ± 4.01 | 50.04 ± 8.25 | 80.92 ± 0.77 | 5202 ± 126 | 160.6 ± 8.2 | 0.938 ± 0.002 | 271.6 ± 3.6 |
+
+**Findings:**
+
+- **Orbital forecaster is not contributing:** disabling it (`current-state`) leaves every macro metric identical within rounding (RT on-time 45.07% vs 45.09%; overall PDR 78.24% vs 78.25%; Bulk 4783 kbps for both; churn 343.5 for both). This matches the NS-CRPO and heuristic ablation findings.
+- **Unfavorable training result:** the untrained zero-weight policy ties all Q values and therefore selects preset 0 (propagation-focused). It beats the trained checkpoint on macro Realtime on-time (50.04% vs 45.09%), overall PDR (80.92% vs 78.25%), Bulk goodput (5202 vs 4783 kbps) and route churn (271.6 vs 343.5), while the trained checkpoint has lower RT p95 (151.5 vs 160.6 ms) and slightly higher Control on-time (8.83% vs 8.64%). Per-case, untrained is higher on RT on-time in `normal` (78.04% vs 72.71%), `burst` (52.96% vs 51.86%), `overload` (9.02% vs 3.05%) and `leo5` (60.13% vs 52.74%). The trained Linear Q checkpoint therefore does not improve the aggregate objective over a simple preset-0 policy on these seeds; report this honestly.
+
 ---
 
 ## 6. Reproducibility
@@ -330,7 +350,7 @@ LEO_BUILD_DIR=/tmp/leo-build .venv/bin/python -m experiments.paper_eval train-si
 # 2. Multi-seed (200 matched runs -> results/paper/multi_seed.json + CSV)
 LEO_BUILD_DIR=/tmp/leo-build .venv/bin/python -m experiments.paper_eval multi-seed --workers 12
 
-# 3. Ablations (180 runs -> results/paper/ablations.json + CSV)
+# 3. Ablations (252 runs across 21 variants, including Linear Q and AM-DDQN -> results/paper/ablations.json + CSV)
 LEO_BUILD_DIR=/tmp/leo-build .venv/bin/python -m experiments.paper_eval ablations --workers 12
 
 # 4. Large-scale 1,000-sat / 60-station / 20 s experiment (sequential -> results/paper/large_scale.json)
@@ -343,5 +363,7 @@ Output files:
 - `results/paper/large_scale.json`, `results/paper/scenarios/large_scale_1000sat.json`
 - `results/paper/ablations.json`, `results/paper/ablations_metrics.csv`
 - `results/simpler_rl/checkpoint.json`, `results/simpler_rl/training.json`
+
+The checked-in `multi_seed.json` and `large_scale.json` already contain all ten policies. The 2026-12-17 ablation run extended `ablations.json`/CSV to 21 variants (252 runs, 0 failures), adding the Linear Q and AM-DDQN ablations in §5.4–§5.5; checkpoint hashes in the result rows match the frozen `models/linear_q/checkpoint.json` and `models/am_ddqn/checkpoint.pt`.
 
 Verification: the Python test suite on the merged branch passes (`123 tests, OK (skipped=1)`; the skipped test only requires a non-checked-in `sim_scratch` artifact). See `README.md` for the full setup and test commands.
